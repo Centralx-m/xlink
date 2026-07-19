@@ -1,7 +1,16 @@
-import { dom, messages, isLoggedIn, showLoginModal } from '../app.js';
-import { updateBalance } from './balance.js';
+// ============================================================
+// js/modules/chat.js
+// Chat Page - Messages and sending
+// ============================================================
+
+import { isLoggedIn, showLoginModal, messages, updateBalance } from '../app.js';
 
 export function renderMessages(messageData) {
+  const messagesArea = document.getElementById('messagesArea');
+  if (!messagesArea) return;
+  
+  const typingIndicator = document.getElementById('typingIndicator');
+  
   const msgsHtml = messageData.map(msg => `
     <div class="message-row ${msg.sender === 'user' ? 'sent' : 'received'}">
       <div class="bubble ${msg.sender === 'user' ? 'sent' : 'received'}">
@@ -15,25 +24,11 @@ export function renderMessages(messageData) {
     </div>
   `).join('');
   
-  dom.messagesArea.innerHTML = msgsHtml;
-  dom.messagesArea.appendChild(dom.typingIndicator);
-  dom.messagesArea.scrollTop = dom.messagesArea.scrollHeight;
-}
-
-export function openChat(chat) {
-  if (!isLoggedIn) {
-    showLoginModal();
-    return;
+  messagesArea.innerHTML = msgsHtml;
+  if (typingIndicator) {
+    messagesArea.appendChild(typingIndicator);
   }
-  dom.chatPartnerName.textContent = chat.name;
-  dom.chatAvatar.textContent = chat.avatar;
-  dom.chatStatus.textContent = chat.isBot ? '🟢 Online · ₦0.50/msg' : '🟢 Online';
-  dom.chatView.classList.add('active');
-  dom.messageInput.focus();
-}
-
-export function closeChat() {
-  dom.chatView.classList.remove('active');
+  messagesArea.scrollTop = messagesArea.scrollHeight;
 }
 
 export function sendMessage(text) {
@@ -41,7 +36,7 @@ export function sendMessage(text) {
     showLoginModal();
     return;
   }
-  if (!text.trim() || !dom.chatView.classList.contains('active')) return;
+  if (!text.trim()) return;
   
   const msg = {
     id: Date.now(),
@@ -53,13 +48,18 @@ export function sendMessage(text) {
   messages.push(msg);
   updateBalance(0.50);
   renderMessages(messages);
-  dom.messageInput.value = '';
+  document.getElementById('messageInput').value = '';
   
-  dom.typingIndicator.classList.remove('hidden');
-  dom.messagesArea.scrollTop = dom.messagesArea.scrollHeight;
+  const typingIndicator = document.getElementById('typingIndicator');
+  if (typingIndicator) {
+    typingIndicator.classList.remove('hidden');
+  }
+  document.getElementById('messagesArea').scrollTop = document.getElementById('messagesArea').scrollHeight;
   
   setTimeout(() => {
-    dom.typingIndicator.classList.add('hidden');
+    if (typingIndicator) {
+      typingIndicator.classList.add('hidden');
+    }
     const botReplies = [
       "That's a great point! Let me think about that.",
       "I understand. Here's what I recommend.",
@@ -78,6 +78,6 @@ export function sendMessage(text) {
     messages.push(botMsg);
     updateBalance(0.50);
     renderMessages(messages);
-    dom.messagesArea.scrollTop = dom.messagesArea.scrollHeight;
+    document.getElementById('messagesArea').scrollTop = document.getElementById('messagesArea').scrollHeight;
   }, 1500);
 }
