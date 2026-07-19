@@ -1,0 +1,13 @@
+:root {
+  --primary-green: #2E7D32;
+  --light-green: #4CAF50;
+  --dark-green: #1B5E20;
+  --gold: #FFA000;
+  --white: #FFFFFF;
+  --light-gray: #F5F5F5;
+  --medium-gray: #E0E0E0;
+  --dark-gray: #424242;
+  --shadow: 0 4px 20px rgba(0,0,0,0.15);
+  --sent-bubble: #2E7D32;
+  --received-bubble: #FFFFFF;
+}
