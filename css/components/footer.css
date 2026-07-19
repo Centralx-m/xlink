@@ -3,9 +3,10 @@
   justify-content: space-around;
   align-items: center;
   background: var(--white);
-  padding: 6px 0 12px 0;
+  padding: 6px 0 10px 0;
   border-top: 1px solid var(--medium-gray);
   flex-shrink: 0;
+  z-index: 10;
 }
 .footer-item {
   display: flex;
@@ -14,15 +15,15 @@
   background: transparent;
   border: none;
   color: var(--dark-gray);
-  font-size: 10px;
+  font-size: 11px;
   cursor: pointer;
   opacity: 0.5;
   transition: 0.2s;
-  padding: 4px 8px;
-  gap: 1px;
+  padding: 4px 12px;
+  gap: 2px;
 }
 .footer-item i {
-  font-size: 20px;
+  font-size: 22px;
 }
 .footer-item.active {
   color: var(--primary-green);
