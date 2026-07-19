@@ -1,79 +1,68 @@
 // ============================================================
 // js/app.js
-// Main Application - Loads all components
+// Main Application with Firebase Integration
 // ============================================================
 
-import { renderChatList } from './modules/sidebar.js';
-import { renderMessages, sendMessage } from './modules/chat.js';
-import { 
-  showLoginModal, showSignupModal, closeAllModals,
-  checkAuth
-} from './auth.js';
-import { chats, initialMessages } from './data/mockData.js';
+import { initAuth, currentUser, isLoggedIn, loginUser, signupUser, logoutUser } from './auth.js';
+import { loadComponent, navigateTo, showLoginModal, showSignupModal, closeAllModals } from './modules/navigation.js';
+import { renderChatList, loadChats } from './modules/sidebar.js';
+import { loadMessages, sendMessage, listenToMessages } from './modules/chat.js';
+import { loadProfile, updateProfileUI } from './modules/profile.js';
+import { db, doc, getDoc, updateDoc, onSnapshot } from './firebase/config.js';
 
 // ============================================================
 // STATE
 // ============================================================
-export let currentBalance = 342.50;
-export let messages = [...initialMessages];
+export let currentBalance = 0;
 export let currentChatId = null;
-export let isLoggedIn = false;
-export let currentUser = null;
 
 // ============================================================
-// LOAD COMPONENTS
+// DOM REFS
 // ============================================================
-async function loadComponent(id, url) {
-  try {
-    const response = await fetch(url);
-    const html = await response.text();
-    const container = document.getElementById(id);
-    if (container) {
-      container.innerHTML = html;
-    }
-    return true;
-  } catch (error) {
-    console.error(`Failed to load ${url}:`, error);
-    return false;
-  }
-}
-
-async function loadAllComponents() {
-  await loadComponent('headerContainer', 'components/ui/Header.html');
-  await loadComponent('sidebarContainer', 'components/ui/Sidebar.html');
-  await loadComponent('footerContainer', 'components/ui/Footer.html');
-  
-  // Re-initialize after components are loaded
-  initApp();
-}
+export const dom = {
+  header: document.getElementById('headerContainer'),
+  sidebar: document.getElementById('sidebarContainer'),
+  footer: document.getElementById('footerContainer'),
+  pageContent: document.getElementById('pageContent'),
+  chatView: document.getElementById('chatView'),
+  messagesArea: document.getElementById('messagesArea'),
+  messageInput: document.getElementById('messageInput'),
+  sendBtn: document.getElementById('sendBtn'),
+  closeChat: document.getElementById('closeChat'),
+  searchInput: document.getElementById('searchInput'),
+  typingIndicator: document.getElementById('typingIndicator'),
+  chatPartnerName: document.getElementById('chatPartnerName'),
+  chatStatus: document.getElementById('chatStatus'),
+  chatAvatar: document.getElementById('chatAvatar'),
+  hamburgerBtn: document.getElementById('hamburgerBtn'),
+  sidebarOverlay: document.getElementById('sidebarOverlay'),
+  sidebarBalance: document.getElementById('sidebarBalanceDisplay'),
+  sidebarAvatar: document.getElementById('sidebarAvatar'),
+  sidebarName: document.getElementById('sidebarName'),
+  authButtons: document.getElementById('authButtons'),
+  showLoginBtn: document.getElementById('showLoginBtn'),
+  showSignupBtn: document.getElementById('showSignupBtn'),
+};
 
 // ============================================================
 // SIDEBAR CONTROLS
 // ============================================================
 export function toggleSidebar() {
-  const sidebar = document.getElementById('sidebarContainer');
-  const overlay = document.getElementById('sidebarOverlay');
-  if (sidebar) {
-    sidebar.classList.toggle('open');
-    overlay.classList.toggle('active');
-  }
+  dom.sidebar.classList.toggle('open');
+  dom.sidebarOverlay.classList.toggle('active');
 }
 
 export function closeSidebar() {
-  const sidebar = document.getElementById('sidebarContainer');
-  const overlay = document.getElementById('sidebarOverlay');
-  if (sidebar) {
-    sidebar.classList.remove('open');
-    overlay.classList.remove('active');
-  }
+  dom.sidebar.classList.remove('open');
+  dom.sidebarOverlay.classList.remove('active');
 }
 
 // ============================================================
-// AUTH UI UPDATE
+// UPDATE UI BASED ON AUTH
 // ============================================================
 export function updateAuthUI() {
-  const authBtns = document.getElementById('authButtons');
-  const sendBtn = document.getElementById('sendBtn');
+  const authBtns = dom.authButtons;
+  const sendBtn = dom.sendBtn;
   
   if (isLoggedIn && currentUser) {
     if (authBtns) authBtns.style.display = 'none';
@@ -81,142 +70,160 @@ export function updateAuthUI() {
       sendBtn.disabled = false;
       sendBtn.textContent = 'Send';
     }
+    if (dom.sidebarAvatar) dom.sidebarAvatar.textContent = currentUser.displayName?.charAt(0).toUpperCase() || 'U';
+    if (dom.sidebarName) dom.sidebarName.textContent = currentUser.displayName || 'User';
     document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('disabled'));
-    // Update sidebar profile
-    const avatar = document.getElementById('sidebarAvatar');
-    const name = document.getElementById('sidebarName');
-    if (avatar) avatar.textContent = currentUser.avatar || currentUser.name.charAt(0).toUpperCase();
-    if (name) name.textContent = currentUser.name || 'John Doe';
-    // Update balance
-    const balanceDisplay = document.getElementById('sidebarBalanceDisplay');
-    if (balanceDisplay) balanceDisplay.textContent = `₦${currentBalance.toFixed(2)}`;
+    
+    // Load user balance
+    loadUserBalance();
   } else {
     if (authBtns) authBtns.style.display = 'flex';
     if (sendBtn) {
       sendBtn.disabled = true;
-      sendBtn.textContent = '🔒 Login to Chat';
+      sendBtn.textContent = '🔒 Login';
     }
     document.querySelectorAll('.chat-item').forEach(el => el.classList.add('disabled'));
+    if (dom.sidebarBalance) dom.sidebarBalance.textContent = '₦0.00';
   }
 }
 
 // ============================================================
-// GLOBAL FUNCTIONS
+// LOAD USER BALANCE
 // ============================================================
-window.goToProfile = function() {
-  if (!isLoggedIn) {
-    showLoginModal();
-    return;
+async function loadUserBalance() {
+  if (!currentUser) return;
+  try {
+    const userRef = doc(db, 'users', currentUser.uid);
+    const userDoc = await getDoc(userRef);
+    if (userDoc.exists()) {
+      const data = userDoc.data();
+      currentBalance = data.balance || 0;
+      if (dom.sidebarBalance) dom.sidebarBalance.textContent = `₦${currentBalance.toFixed(2)}`;
+    }
+  } catch (error) {
+    console.error('Error loading balance:', error);
   }
-  window.location.href = 'profile.html';
-};
+}
 
-window.goToSettings = function() {
-  window.location.href = 'settings.html';
-};
-
-window.handleLogout = function() {
-  if (confirm('Are you sure you want to sign out?')) {
-    localStorage.removeItem('tchat_user');
-    isLoggedIn = false;
-    currentUser = null;
-    currentBalance = 0;
-    updateAuthUI();
-    window.location.href = 'index.html';
+// ============================================================
+// UPDATE BALANCE
+// ============================================================
+export async function updateBalance(amount) {
+  if (!currentUser) return;
+  try {
+    const userRef = doc(db, 'users', currentUser.uid);
+    currentBalance += amount;
+    await updateDoc(userRef, {
+      balance: currentBalance,
+      totalEarned: (await getDoc(userRef)).data().totalEarned + amount
+    });
+    if (dom.sidebarBalance) dom.sidebarBalance.textContent = `₦${currentBalance.toFixed(2)}`;
+  } catch (error) {
+    console.error('Error updating balance:', error);
   }
-};
+}
 
-window.openChat = function(chatId) {
-  if (!isLoggedIn) {
-    showLoginModal();
-    return;
-  }
-  window.location.href = `chat.html?id=${chatId}`;
-};
+// ============================================================
+// OPEN CHAT
+// ============================================================
+export function openChat(chatId, chatName, chatAvatar, isBot = false) {
+  if (!isLoggedIn) { showLoginModal(); return; }
+  
+  currentChatId = chatId;
+  dom.chatPartnerName.textContent = chatName || 'Unknown';
+  dom.chatAvatar.textContent = chatAvatar || '👤';
+  dom.chatStatus.textContent = isBot ? '🟢 Online · ₦0.50/msg' : '🟢 Online';
+  dom.chatView.classList.add('active');
+  
+  // Load messages
+  loadMessages(chatId);
+  listenToMessages(chatId);
+  dom.messageInput.focus();
+  closeSidebar();
+}
+
+// ============================================================
+// CLOSE CHAT
+// ============================================================
+export function closeChat() {
+  dom.chatView.classList.remove('active');
+  currentChatId = null;
+}
 
 // ============================================================
 // INITIALIZE APP
 // ============================================================
-export function initApp() {
-  // Check auth state
-  const authState = checkAuth();
-  isLoggedIn = authState.isLoggedIn;
-  currentUser = authState.user;
-  
-  // Update UI
-  updateAuthUI();
-  
-  // Render chat list if on home page
-  const chatList = document.getElementById('chatList');
-  if (chatList) {
-    renderChatList(chats, isLoggedIn);
-  }
-  
-  // Render messages if on chat page
-  const messagesArea = document.getElementById('messagesArea');
-  if (messagesArea) {
-    renderMessages(messages);
-  }
-  
+export async function initApp() {
+  // Initialize auth
+  initAuth((user) => {
+    updateAuthUI();
+    if (user) {
+      loadChats();
+      loadUserBalance();
+    } else {
+      // Show login modal if not on auth page
+      const path = window.location.pathname;
+      if (!path.includes('index.html') && !path.includes('login') && !path.includes('signup')) {
+        // showLoginModal();
+      }
+    }
+  });
+
+  // Load components
+  await loadComponent('headerContainer', 'components/ui/Header.html');
+  await loadComponent('sidebarContainer', 'components/ui/Sidebar.html');
+  await loadComponent('footerContainer', 'components/ui/Footer.html');
+
   // ============================================================
   // EVENT LISTENERS
   // ============================================================
   
-  // Send message (chat page)
-  const sendBtn = document.getElementById('sendBtn');
-  const messageInput = document.getElementById('messageInput');
-  
-  sendBtn?.addEventListener('click', () => {
+  // Send message
+  dom.sendBtn.addEventListener('click', () => {
     if (!isLoggedIn) { showLoginModal(); return; }
-    sendMessage(messageInput.value);
+    sendMessage(dom.messageInput.value);
   });
   
-  messageInput?.addEventListener('keypress', (e) => {
+  dom.messageInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') {
       if (!isLoggedIn) { showLoginModal(); return; }
-      sendMessage(messageInput.value);
+      sendMessage(dom.messageInput.value);
     }
   });
   
-  // Search (home page)
-  const searchInput = document.getElementById('searchInput');
-  searchInput?.addEventListener('input', (e) => {
-    const filtered = chats.filter(c => 
-      c.name.toLowerCase().includes(e.target.value.toLowerCase())
-    );
-    renderChatList(filtered, isLoggedIn);
-  });
+  // Close chat
+  dom.closeChat.addEventListener('click', closeChat);
   
   // Hamburger menu
-  document.getElementById('hamburgerBtn')?.addEventListener('click', toggleSidebar);
-  document.getElementById('sidebarOverlay')?.addEventListener('click', closeSidebar);
+  dom.hamburgerBtn?.addEventListener('click', toggleSidebar);
+  dom.sidebarOverlay?.addEventListener('click', closeSidebar);
   
-  // Login/Signup buttons
-  document.getElementById('showLoginBtn')?.addEventListener('click', showLoginModal);
-  document.getElementById('showSignupBtn')?.addEventListener('click', showSignupModal);
+  // Auth buttons
+  dom.showLoginBtn?.addEventListener('click', showLoginModal);
+  dom.showSignupBtn?.addEventListener('click', showSignupModal);
   
+  // Search
+  dom.searchInput?.addEventListener('input', (e) => {
+    // Filter chat list
+    loadChats(e.target.value);
+  });
+
   // Withdraw button
   document.getElementById('sidebarWithdrawBtn')?.addEventListener('click', function() {
-    if (!isLoggedIn) {
-      showLoginModal();
-      return;
-    }
-    alert(`💳 Withdraw ₦${currentBalance.toFixed(2)}\n\nMinimum: ₦5.00`);
+    if (!isLoggedIn) { showLoginModal(); return; }
+    alert(`💳 Withdraw ₦${currentBalance.toFixed(2)}\n\nMinimum: ₦5.00\n\nProcessing time: 1-3 business days`);
   });
-  
-  // New Chat button
+
+  // New chat button
   document.getElementById('newChatBtn')?.addEventListener('click', function() {
-    if (!isLoggedIn) {
-      showLoginModal();
-      return;
-    }
-    alert('✏️ Start a new chat (demo)');
+    if (!isLoggedIn) { showLoginModal(); return; }
+    alert('✏️ Start a new chat\n\nSearch for users to start a conversation.');
   });
-  
-  console.log('🌾 Tchat loaded - Everything is in the Sidebar!');
+
+  console.log('🌾 Tchat with Firebase initialized!');
 }
 
 // ============================================================
 // START APP
 // ============================================================
-loadAllComponents();
+document.addEventListener('DOMContentLoaded', initApp);
