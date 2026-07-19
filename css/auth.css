@@ -1,0 +1,112 @@
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1B5E20, #2E7D32);
+  padding: 20px;
+}
+.auth-card {
+  background: var(--white);
+  border-radius: 24px;
+  padding: 40px 32px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.auth-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.auth-logo i {
+  font-size: 40px;
+  color: var(--gold);
+  display: block;
+  margin-bottom: 8px;
+}
+.auth-logo h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--primary-green);
+}
+.auth-logo p {
+  font-size: 14px;
+  color: var(--dark-gray);
+  opacity: 0.6;
+  margin-top: 4px;
+}
+.auth-form h2 {
+  font-size: 22px;
+  color: var(--dark-gray);
+  margin-bottom: 4px;
+}
+.auth-subtitle {
+  font-size: 14px;
+  color: var(--dark-gray);
+  opacity: 0.6;
+  margin-bottom: 24px;
+}
+.form-group {
+  margin-bottom: 18px;
+}
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark-gray);
+  margin-bottom: 6px;
+}
+.form-group label i {
+  margin-right: 6px;
+  color: var(--primary-green);
+}
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--medium-gray);
+  border-radius: 12px;
+  font-size: 15px;
+  transition: 0.2s;
+  background: var(--white);
+  color: var(--dark-gray);
+}
+.form-group input:focus {
+  border-color: var(--primary-green);
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+}
+.password-wrapper {
+  position: relative;
+}
+.password-wrapper input {
+  padding-right: 44px;
+}
+.toggle-password {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--dark-gray);
+  opacity: 0.5;
+  cursor: pointer;
+  font-size: 16px;
+}
+.toggle-password:hover {
+  opacity: 1;
+}
+.password-hint {
+  display: block;
+  font-size: 12px;
+  color: var(--dark-gray);
+  opacity: 0.5;
+  margin-top: 4px;
+}
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align
