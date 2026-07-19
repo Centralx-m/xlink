@@ -1,10 +1,46 @@
+/* ============================================================
+   css/components/sidebar.css
+   Sidebar with mobile slide effect
+   ============================================================ */
+
 .tchat-sidebar {
   flex: 1;
   overflow-y: auto;
   background: var(--off-white);
   padding: 4px 0;
+  transition: transform 0.3s ease;
 }
 
+/* Mobile Sidebar Slide */
+@media (max-width: 500px) {
+  .tchat-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 80%;
+    max-width: 320px;
+    background: var(--white);
+    z-index: 60;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    box-shadow: var(--shadow-hover);
+    border-radius: 0 16px 16px 0;
+    padding-top: 60px;
+  }
+  
+  .tchat-sidebar.open {
+    transform: translateX(0);
+  }
+  
+  .search-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+}
+
+/* Search Bar */
 .search-bar {
   background: var(--white);
   padding: 10px 16px;
@@ -29,6 +65,7 @@
   color: var(--text-light);
 }
 
+/* Chat Items */
 .chat-item {
   display: flex;
   align-items: center;
@@ -48,6 +85,17 @@
 .chat-item.disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.chat-item.disabled:hover {
+  transform: none;
+  background: var(--white);
+}
+
+/* Chat Avatar */
+.chat-avatar {
+  position: relative;
+  flex-shrink: 0;
 }
 
 .avatar-circle {
@@ -78,6 +126,18 @@
   padding: 2px 6px;
   border-radius: 12px;
   font-weight: 700;
+}
+
+/* Chat Info */
+.chat-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-info .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .chat-info .name {
