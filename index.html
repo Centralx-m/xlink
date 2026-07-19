@@ -10,124 +10,71 @@
 <body>
   <div class="tchat-app" id="app">
 
-    <!-- ========================================================== -->
-    <!-- HEADER                                                     -->
-    <!-- ========================================================== -->
-    <header class="tchat-header" id="mainHeader">
-      <!-- Left: Hamburger + Brand -->
-      <div class="header-left">
-        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle menu">
-          <span class="bar"></span>
-          <span class="bar"></span>
-          <span class="bar"></span>
-        </button>
-        <div class="brand">
-          <i class="fas fa-seedling"></i>
-          <h1>Tchat</h1>
-        </div>
-      </div>
+    <!-- ===== HEADER COMPONENT ===== -->
+    <div id="headerContainer"></div>
 
-      <!-- Right: Actions -->
-      <div class="header-actions">
-        <i class="fas fa-camera"></i>
-        <i class="fas fa-ellipsis-v"></i>
-        
-        <!-- User avatar (hidden when logged out) -->
-        <div class="user-avatar-header" id="userAvatarHeader" style="display:none;">
-          <div class="avatar-circle small" id="headerAvatar" onclick="openProfileModal()">JD</div>
-        </div>
-        
-        <!-- Auth buttons (shown when logged out) -->
-        <div class="auth-buttons" id="authButtons">
-          <button class="auth-btn-header" id="showLoginBtn">Login</button>
-          <button class="auth-btn-header primary" id="showSignupBtn">Sign Up</button>
-        </div>
-      </div>
-    </header>
+    <!-- ===== SIDEBAR OVERLAY ===== -->
+    <div id="sidebarOverlayContainer"></div>
 
-    <!-- ========================================================== -->
-    <!-- SIDEBAR OVERLAY (for hamburger menu)                       -->
-    <!-- ========================================================== -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-content" id="mainContent">
+      <!-- ===== SIDEBAR COMPONENT ===== -->
+      <div id="sidebarContainer"></div>
 
-    <!-- ========================================================== -->
-    <!-- SEARCH BAR                                                 -->
-    <!-- ========================================================== -->
-    <div class="search-bar">
-      <i class="fas fa-search"></i>
-      <input type="text" placeholder="Search or start new chat" id="searchInput" />
-    </div>
-
-    <!-- ========================================================== -->
-    <!-- SIDEBAR (Chat List)                                        -->
-    <!-- ========================================================== -->
-    <div class="tchat-sidebar" id="chatSidebar">
-      <!-- Chat items injected by JS -->
-    </div>
-
-    <!-- ========================================================== -->
-    <!-- FOOTER                                                     -->
-    <!-- ========================================================== -->
-    <footer class="tchat-footer" id="mainFooter">
-      <button class="footer-item active" data-tab="chats">
-        <i class="fas fa-comment-dots"></i><span>Chats</span>
-      </button>
-      <button class="footer-item" data-tab="status">
-        <i class="fas fa-circle"></i><span>Status</span>
-      </button>
-      <button class="footer-item" data-tab="calls">
-        <i class="fas fa-phone"></i><span>Calls</span>
-      </button>
-      <button class="footer-item" data-tab="camera">
-        <i class="fas fa-camera"></i><span>Camera</span>
-      </button>
-      <button class="footer-item" data-tab="settings">
-        <i class="fas fa-cog"></i><span>Settings</span>
-      </button>
-    </footer>
-
-    <!-- ========================================================== -->
-    <!-- CHAT VIEW OVERLAY                                          -->
-    <!-- ========================================================== -->
-    <div class="chat-view" id="chatView">
-      <div class="chat-view-header">
-        <button class="back-btn" id="closeChat"><i class="fas fa-arrow-left"></i></button>
-        <div class="chat-user">
-          <div class="avatar-circle small bot" id="chatAvatar">🤖</div>
-          <div class="info">
-            <span class="name" id="chatPartnerName">TAAGC Bot</span>
-            <span class="status" id="chatStatus">🟢 Online · ₦0.50/msg</span>
+      <!-- ===== PAGE CONTENT ===== -->
+      <div class="page-content" id="pageContent">
+        <!-- Home Page (default) -->
+        <div class="page active" id="page-home">
+          <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search or start new chat" id="searchInput" />
+          </div>
+          <div class="chat-list" id="chatList">
+            <!-- Chat items injected by JS -->
           </div>
         </div>
-        <div class="actions">
-          <i class="fas fa-search"></i>
-          <i class="fas fa-ellipsis-v"></i>
+
+        <!-- Chat View (overlay) -->
+        <div class="chat-view" id="chatView">
+          <div class="chat-view-header">
+            <button class="back-btn" id="closeChat"><i class="fas fa-arrow-left"></i></button>
+            <div class="chat-user">
+              <div class="avatar-circle small bot" id="chatAvatar">🤖</div>
+              <div class="info">
+                <span class="name" id="chatPartnerName">TAAGC Bot</span>
+                <span class="status" id="chatStatus">🟢 Online · ₦0.50/msg</span>
+              </div>
+            </div>
+            <div class="actions">
+              <i class="fas fa-search"></i>
+              <i class="fas fa-ellipsis-v"></i>
+            </div>
+          </div>
+          <div class="messages-area" id="messagesArea">
+            <div class="typing-indicator hidden" id="typingIndicator">
+              <div class="typing-dots"><span></span><span></span><span></span></div>
+              <span class="typing-text">TAAGC Bot is typing...</span>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <button><i class="fas fa-paperclip"></i></button>
+            <button><i class="fas fa-camera"></i></button>
+            <div class="input-wrapper">
+              <input type="text" placeholder="Type a message" id="messageInput" />
+            </div>
+            <button class="send-btn" id="sendBtn">🔒 Login to Chat</button>
+          </div>
         </div>
-      </div>
-      <div class="messages-area" id="messagesArea">
-        <div class="typing-indicator hidden" id="typingIndicator">
-          <div class="typing-dots"><span></span><span></span><span></span></div>
-          <span class="typing-text">TAAGC Bot is typing...</span>
-        </div>
-      </div>
-      <div class="chat-input-area">
-        <button><i class="fas fa-paperclip"></i></button>
-        <button><i class="fas fa-camera"></i></button>
-        <div class="input-wrapper">
-          <input type="text" placeholder="Type a message" id="messageInput" />
-        </div>
-        <button class="send-btn" id="sendBtn">🔒 Login to Chat</button>
       </div>
     </div>
 
-    <!-- ========================================================== -->
-    <!-- PROFILE MODAL (with Balance inside)                       -->
-    <!-- ========================================================== -->
+    <!-- ===== FOOTER COMPONENT ===== -->
+    <div id="footerContainer"></div>
+
+    <!-- ===== PROFILE MODAL ===== -->
     <div class="profile-modal" id="profileModal">
       <div class="profile-modal-content">
         <button class="profile-modal-close" id="closeProfileModal"><i class="fas fa-times"></i></button>
-        
-        <!-- Profile Header -->
         <div class="profile-header">
           <div class="profile-avatar-large">
             <div class="avatar-circle large" id="profileAvatarLarge">JD</div>
@@ -136,8 +83,6 @@
           <h2 id="profileName">John Doe</h2>
           <span class="profile-status-badge" id="profileStatusBadge">🟢 Online</span>
         </div>
-
-        <!-- Balance Section (Inside Profile) -->
         <div class="profile-balance">
           <div class="balance-card">
             <div class="balance-icon"><i class="fas fa-wallet"></i></div>
@@ -150,8 +95,6 @@
             </button>
           </div>
         </div>
-
-        <!-- Stats -->
         <div class="profile-stats">
           <div class="stat-item">
             <span class="stat-value" id="totalEarned">₦342.50</span>
@@ -168,41 +111,24 @@
             <span class="stat-label">Day Streak</span>
           </div>
         </div>
-
-        <!-- Settings List -->
         <div class="profile-settings">
           <div class="settings-item" id="editProfileBtn">
-            <i class="fas fa-user-edit"></i>
-            <span>Edit Profile</span>
-            <i class="fas fa-chevron-right"></i>
+            <i class="fas fa-user-edit"></i><span>Edit Profile</span><i class="fas fa-chevron-right"></i>
           </div>
           <div class="settings-item" id="notificationsBtn">
-            <i class="fas fa-bell"></i>
-            <span>Notifications</span>
-            <i class="fas fa-chevron-right"></i>
+            <i class="fas fa-bell"></i><span>Notifications</span><i class="fas fa-chevron-right"></i>
           </div>
           <div class="settings-item" id="privacyBtn">
-            <i class="fas fa-lock"></i>
-            <span>Privacy</span>
-            <i class="fas fa-chevron-right"></i>
-          </div>
-          <div class="settings-item" id="withdrawBtn">
-            <i class="fas fa-arrow-up-right-from-square"></i>
-            <span>Withdraw Earnings</span>
-            <i class="fas fa-chevron-right"></i>
+            <i class="fas fa-lock"></i><span>Privacy</span><i class="fas fa-chevron-right"></i>
           </div>
           <div class="settings-item danger" id="logoutBtn">
-            <i class="fas fa-sign-out-alt"></i>
-            <span>Sign Out</span>
-            <i class="fas fa-chevron-right"></i>
+            <i class="fas fa-sign-out-alt"></i><span>Sign Out</span><i class="fas fa-chevron-right"></i>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ========================================================== -->
-    <!-- LOGIN MODAL                                                -->
-    <!-- ========================================================== -->
+    <!-- ===== LOGIN MODAL ===== -->
     <div class="auth-modal" id="loginModal">
       <div class="auth-modal-content">
         <button class="auth-modal-close" id="closeLoginModal"><i class="fas fa-times"></i></button>
@@ -240,9 +166,7 @@
       </div>
     </div>
 
-    <!-- ========================================================== -->
-    <!-- SIGNUP MODAL                                               -->
-    <!-- ========================================================== -->
+    <!-- ===== SIGNUP MODAL ===== -->
     <div class="auth-modal" id="signupModal">
       <div class="auth-modal-content">
         <button class="auth-modal-close" id="closeSignupModal"><i class="fas fa-times"></i></button>
