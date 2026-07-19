@@ -1,75 +1,137 @@
 // ============================================================
 // js/modules/profile.js
-// Profile with Firestore Data
+// User Profile with Picture, Cover, Follow, etc.
 // ============================================================
 
-import { db, doc, getDoc, updateDoc, serverTimestamp } from '../firebase/config.js';
-import { currentUser, isLoggedIn, currentBalance } from '../app.js';
+import { 
+  db, 
+  storage,
+  ref, 
+  uploadBytes,
+  getDownloadURL,
+  deleteObject,
+  doc, 
+  getDoc, 
+  updateDoc,
+  serverTimestamp
+} from '../firebase/config.js';
 
 // ============================================================
-// LOAD PROFILE
+// UPLOAD PROFILE PICTURE
 // ============================================================
-export async function loadProfile() {
-  if (!isLoggedIn || !currentUser) {
-    window.location.href = 'index.html';
-    return;
-  }
-
+export async function uploadProfilePicture(userId, file) {
   try {
-    const userRef = doc(db, 'users', currentUser.uid);
-    const userDoc = await getDoc(userRef);
+    const storageRef = ref(storage, `users/${userId}/profile.jpg`);
+    await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(storageRef);
     
-    if (userDoc.exists()) {
-      const data = userDoc.data();
-      
-      // Update profile UI
-      document.getElementById('profileAvatarLarge').textContent = data.displayName?.charAt(0).toUpperCase() || 'U';
-      document.getElementById('profileName').textContent = data.displayName || 'User';
-      document.getElementById('profileStatusBadge').textContent = '🟢 Online';
-      document.getElementById('profileBalanceDisplay').textContent = `₦${(data.balance || 0).toFixed(2)}`;
-      document.getElementById('totalEarned').textContent = `₦${(data.totalEarned || 0).toFixed(2)}`;
-      
-      // Stats
-      const messagesSent = data.messagesSent || 0;
-      document.getElementById('messagesSent').textContent = messagesSent;
-      
-      // Streak (placeholder)
-      document.getElementById('chatStreak').textContent = data.streak || 0;
-    }
+    // Update user document
+    const userRef = doc(db, 'users', userId);
+    await updateDoc(userRef, { photoURL: downloadURL });
+    
+    return { success: true, url: downloadURL };
   } catch (error) {
-    console.error('Error loading profile:', error);
+    return { success: false, error: error.message };
   }
 }
 
 // ============================================================
-// UPDATE PROFILE
+// UPLOAD COVER PHOTO
 // ============================================================
-export async function updateProfileUI(balance) {
-  const display = document.getElementById('profileBalanceDisplay');
-  if (display) {
-    display.textContent = `₦${balance.toFixed(2)}`;
-  }
-  const earned = document.getElementById('totalEarned');
-  if (earned) {
-    earned.textContent = `₦${balance.toFixed(2)}`;
-  }
-}
-
-// ============================================================
-// UPDATE USER PROFILE IN FIRESTORE
-// ============================================================
-export async function updateUserProfile(data) {
-  if (!currentUser) return;
-  
+export async function uploadCoverPhoto(userId, file) {
   try {
-    const userRef = doc(db, 'users', currentUser.uid);
-    await updateDoc(userRef, {
-      ...data,
-      updatedAt: serverTimestamp()
-    });
+    const storageRef = ref(storage, `users/${userId}/cover.jpg`);
+    await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(storageRef);
+    
+    const userRef = doc(db, 'users', userId);
+    await updateDoc(userRef, { coverPhoto: downloadURL });
+    
+    return { success: true, url: downloadURL };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+// ============================================================
+// UPDATE USER BIO
+// ============================================================
+export async function updateUserBio(userId, bio) {
+  try {
+    const userRef = doc(db, 'users', userId);
+    await updateDoc(userRef, { bio: bio });
     return { success: true };
   } catch (error) {
-    console.error('Error updating profile:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+// ============================================================
+// UPDATE USER LOCATION
+// ============================================================
+export async function updateUserLocation(userId, location) {
+  try {
+    const userRef = doc(db, 'users', userId);
+    await updateDoc(userRef, { location: location });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+// ============================================================
+// UPDATE USER WEBSITE
+// ============================================================
+export async function updateUserWebsite(userId, website) {
+  try {
+    const userRef = doc(db, 'users', userId);
+    await updateDoc(userRef, { website: website });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+// ============================================================
+// UPDATE USERNAME
+// ============================================================
+export async function updateUsername(userId, username) {
+  try {
+    const userRef = doc(db, 'users', userId);
+    await updateDoc(userRef, { username: username });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+// ============================================================
+// GET USER PROFILE (with follow status)
+// ============================================================
+export async function getUserProfileWithFollowStatus(userId, currentUserId) {
+  try {
+    const userRef = doc(db, 'users', userId);
+    const userDoc = await getDoc(userRef);
+    
+    if (!userDoc.exists()) {
+      return { success: false, error: 'User not found' };
+    }
+    
+    const userData = userDoc.data();
+    
+    // Check if current user follows this user
+    let isFollowing = false;
+    if (currentUserId) {
+      const followerRef = doc(db, 'followers', `${userId}_${currentUserId}`);
+      const followerDoc = await getDoc(followerRef);
+      isFollowing = followerDoc.exists();
+    }
+    
+    return { 
+      success: true, 
+      data: { ...userData, isFollowing } 
+    };
+  } catch (error) {
     return { success: false, error: error.message };
   }
 }
