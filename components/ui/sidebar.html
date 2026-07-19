@@ -1,34 +1,40 @@
 <!-- ============================================================
      components/ui/Sidebar.html
-     Sidebar with Chat List, Search, and Navigation
+     Sidebar with Chat List and Quick Actions
      ============================================================ -->
 <div class="tchat-sidebar" id="chatSidebar">
-  
-  <!-- Search Bar -->
-  <div class="search-bar">
-    <i class="fas fa-search"></i>
-    <input type="text" placeholder="Search or start new chat" id="searchInput" />
+  <!-- User Profile Mini -->
+  <div class="sidebar-profile-mini" id="sidebarProfileMini">
+    <div class="profile-avatar-mini">
+      <div class="avatar-circle small" id="sidebarAvatar">JD</div>
+    </div>
+    <div class="profile-info-mini">
+      <span class="profile-name-mini" id="sidebarName">John Doe</span>
+      <span class="profile-status-mini">🟢 Online</span>
+    </div>
   </div>
 
-  <!-- Chat List -->
-  <div class="chat-list" id="chatList">
-    <!-- Chat items injected by JavaScript -->
-  </div>
-
-  <!-- Sidebar Footer / Quick Actions -->
-  <div class="sidebar-footer">
-    <button class="sidebar-action" id="sidebarProfileBtn">
+  <!-- Navigation Links -->
+  <nav class="sidebar-nav">
+    <a href="home.html" class="nav-link active" data-page="home">
+      <i class="fas fa-comment-dots"></i> Chats
+    </a>
+    <a href="#" class="nav-link" data-page="status" onclick="alert('Status page coming soon')">
+      <i class="fas fa-circle"></i> Status
+    </a>
+    <a href="#" class="nav-link" data-page="calls" onclick="alert('Calls page coming soon')">
+      <i class="fas fa-phone"></i> Calls
+    </a>
+    <a href="profile.html" class="nav-link" data-page="profile">
       <i class="fas fa-user"></i> Profile
-    </button>
-    <button class="sidebar-action" id="sidebarSettingsBtn">
+    </a>
+    <a href="settings.html" class="nav-link" data-page="settings">
       <i class="fas fa-cog"></i> Settings
-    </button>
-    <button class="sidebar-action" id="sidebarLogoutBtn">
-      <i class="fas fa-sign-out-alt"></i> Logout
-    </button>
+    </a>
+  </nav>
+
+  <!-- Logout -->
+  <div class="sidebar-logout" onclick="if(confirm('Sign out?')){localStorage.clear();window.location.href='index.html';}">
+    <i class="fas fa-sign-out-alt"></i> Logout
   </div>
-
 </div>
-
-<!-- Sidebar Overlay (for mobile) -->
-<div class="sidebar-overlay" id="sidebarOverlay"></div>
