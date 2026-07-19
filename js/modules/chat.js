@@ -1,209 +1,230 @@
 // ============================================================
 // js/modules/chat.js
-// Chat with Firestore Messages
+// WhatsApp-Style Chat with Phone Numbers
 // ============================================================
 
-import { db, collection, query, orderBy, onSnapshot, addDoc, doc, updateDoc, serverTimestamp, getDoc } from '../firebase/config.js';
-import { currentUser, isLoggedIn, currentChatId, updateBalance, dom } from '../app.js';
-
-let messageUnsubscribe = null;
+import { 
+  db, 
+  collection, 
+  doc, 
+  setDoc, 
+  getDoc, 
+  getDocs,
+  updateDoc, 
+  deleteDoc,
+  onSnapshot,
+  query,
+  where,
+  orderBy,
+  limit,
+  addDoc,
+  serverTimestamp,
+  arrayUnion,
+  arrayRemove,
+  increment
+} from '../firebase/config.js';
 
 // ============================================================
-// LOAD MESSAGES
+// CREATE CONVERSATION (1-on-1 Chat)
 // ============================================================
-export function loadMessages(conversationId) {
-  if (!conversationId) return;
-  
-  // Mark messages as read
-  markMessagesAsRead(conversationId);
-}
-
-// ============================================================
-// LISTEN TO MESSAGES (Real-time)
-// ============================================================
-export function listenToMessages(conversationId) {
-  if (!conversationId) return;
-  
-  // Unsubscribe from previous listener
-  if (messageUnsubscribe) {
-    messageUnsubscribe();
-    messageUnsubscribe = null;
-  }
-
-  const messagesRef = collection(db, 'conversations', conversationId, 'messages');
-  const q = query(messagesRef, orderBy('createdAt', 'asc'));
-
-  messageUnsubscribe = onSnapshot(q, (snapshot) => {
-    const messages = [];
-    snapshot.forEach((doc) => {
-      messages.push({ id: doc.id, ...doc.data() });
-    });
+export async function createConversation(userId1, userId2, user1Name, user2Name) {
+  try {
+    // Check if conversation already exists
+    const q = query(
+      collection(db, 'conversations'),
+      where('participants', 'array-contains', userId1)
+    );
     
-    renderMessages(messages);
-    
-    // Mark messages as read if current user is in conversation
-    if (isLoggedIn && currentUser) {
-      markMessagesAsRead(conversationId);
+    const snapshot = await getDocs(q);
+    for (const doc of snapshot.docs) {
+      const data = doc.data();
+      if (data.participants.includes(userId2)) {
+        return { success: true, conversationId: doc.id, exists: true };
+      }
     }
-  });
+    
+    // Create new conversation
+    const conversationData = {
+      participants: [userId1, userId2],
+      participantNames: {
+        [userId1]: user1Name,
+        [userId2]: user2Name
+      },
+      createdAt: serverTimestamp(),
+      lastMessage: '',
+      lastMessageAt: serverTimestamp(),
+      lastSenderId: '',
+      unreadCount: {
+        [userId1]: 0,
+        [userId2]: 0
+      },
+      isGroup: false
+    };
+    
+    const docRef = await addDoc(collection(db, 'conversations'), conversationData);
+    return { success: true, conversationId: docRef.id };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
 }
 
 // ============================================================
-// RENDER MESSAGES
+// CREATE GROUP CHAT
 // ============================================================
-export function renderMessages(messages) {
-  const messagesArea = dom.messagesArea;
-  if (!messagesArea) return;
-  
-  const msgsHtml = messages.map(msg => {
-    const isOwn = msg.senderId === currentUser?.uid;
-    return `
-      <div class="message-row ${isOwn ? 'sent' : 'received'}">
-        <div class="bubble ${isOwn ? 'sent' : 'received'}">
-          <div class="message-text">${msg.text || ''}</div>
-          <div class="message-meta">
-            <span>${msg.createdAt ? new Date(msg.createdAt.toDate()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
-            ${isOwn ? '<i class="fas fa-check-double"></i>' : ''}
-          </div>
-        </div>
-        ${msg.earned ? `<div class="earn-badge">💰 +₦${msg.earned.toFixed(2)}</div>` : ''}
-      </div>
-    `;
-  }).join('');
-  
-  messagesArea.innerHTML = msgsHtml;
-  messagesArea.appendChild(dom.typingIndicator);
-  messagesArea.scrollTop = messagesArea.scrollHeight;
+export async function createGroupChat(groupName, participants, createdBy) {
+  try {
+    const groupData = {
+      participants: participants,
+      participantNames: {},
+      groupName: groupName,
+      groupPhoto: null,
+      createdBy: createdBy,
+      createdAt: serverTimestamp(),
+      lastMessage: '',
+      lastMessageAt: serverTimestamp(),
+      lastSenderId: '',
+      unreadCount: {},
+      isGroup: true,
+      admins: [createdBy]
+    };
+    
+    const docRef = await addDoc(collection(db, 'conversations'), groupData);
+    return { success: true, conversationId: docRef.id };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
 }
 
 // ============================================================
 // SEND MESSAGE
 // ============================================================
-export async function sendMessage(text) {
-  if (!isLoggedIn || !currentUser) {
-    showLoginModal();
-    return;
-  }
-  if (!text.trim() || !currentChatId) return;
-  
+export async function sendMessage(conversationId, senderId, senderName, text, type = 'text', fileURL = null) {
   try {
-    const messagesRef = collection(db, 'conversations', currentChatId, 'messages');
+    const messagesRef = collection(db, 'conversations', conversationId, 'messages');
     
     const messageData = {
-      text: text.trim(),
-      senderId: currentUser.uid,
-      senderName: currentUser.displayName || 'User',
+      senderId: senderId,
+      senderName: senderName,
+      text: text || '',
+      type: type, // 'text', 'image', 'video', 'audio', 'file'
+      fileURL: fileURL || null,
       createdAt: serverTimestamp(),
       read: false,
-      earned: 0
+      readBy: [],
+      delivered: false,
+      deliveredTo: [],
+      replyTo: null,
+      reactions: {}
     };
     
-    // Add message
     await addDoc(messagesRef, messageData);
-    
-    // Update conversation last message
-    const convRef = doc(db, 'conversations', currentChatId);
-    await updateDoc(convRef, {
-      lastMessage: text.trim(),
-      lastMessageAt: serverTimestamp(),
-      lastSenderId: currentUser.uid
-    });
-    
-    // Clear input
-    dom.messageInput.value = '';
-    
-    // Auto-earn ₦0.50 per message
-    await updateBalance(0.50);
-    
-    // Show typing indicator
-    dom.typingIndicator.classList.remove('hidden');
-    
-    // Simulate AI response (if bot chat)
-    const convDoc = await getDoc(convRef);
-    const convData = convDoc.data();
-    if (convData?.isBot) {
-      setTimeout(() => {
-        generateBotResponse(currentChatId);
-      }, 1500);
-    } else {
-      dom.typingIndicator.classList.add('hidden');
-    }
-    
-  } catch (error) {
-    console.error('Error sending message:', error);
-    alert('Failed to send message. Please try again.');
-  }
-}
-
-// ============================================================
-// GENERATE BOT RESPONSE
-// ============================================================
-async function generateBotResponse(conversationId) {
-  try {
-    const botReplies = [
-      "That's a great point! Let me think about that.",
-      "I understand. Here's what I recommend.",
-      "Thanks for sharing! That's really interesting.",
-      "Good question! Let me break it down for you.",
-      "I'm here to help. What else would you like to know?",
-      "That makes sense. Let me explain further.",
-      "You're absolutely right about that!",
-      "Let me check that for you."
-    ];
-    
-    const reply = botReplies[Math.floor(Math.random() * botReplies.length)];
-    
-    const messagesRef = collection(db, 'conversations', conversationId, 'messages');
-    await addDoc(messagesRef, {
-      text: reply,
-      senderId: 'ai_bot',
-      senderName: 'TAAGC Bot',
-      createdAt: serverTimestamp(),
-      read: false,
-      earned: 0.50,
-      isBot: true
-    });
     
     // Update conversation
     const convRef = doc(db, 'conversations', conversationId);
     await updateDoc(convRef, {
-      lastMessage: reply,
-      lastMessageAt: serverTimestamp()
+      lastMessage: text || (type === 'image' ? '📷 Image' : type === 'video' ? '🎥 Video' : '📎 File'),
+      lastMessageAt: serverTimestamp(),
+      lastSenderId: senderId
     });
     
-    dom.typingIndicator.classList.add('hidden');
-    
+    return { success: true };
   } catch (error) {
-    console.error('Error generating bot response:', error);
-    dom.typingIndicator.classList.add('hidden');
+    return { success: false, error: error.message };
   }
+}
+
+// ============================================================
+// GET MESSAGES (Real-time)
+// ============================================================
+export function getMessages(conversationId, callback) {
+  const q = query(
+    collection(db, 'conversations', conversationId, 'messages'),
+    orderBy('createdAt', 'asc')
+  );
+  
+  return onSnapshot(q, (snapshot) => {
+    const messages = [];
+    snapshot.forEach((doc) => {
+      messages.push({ id: doc.id, ...doc.data() });
+    });
+    callback(messages);
+  });
 }
 
 // ============================================================
 // MARK MESSAGES AS READ
 // ============================================================
-async function markMessagesAsRead(conversationId) {
-  if (!conversationId || !currentUser) return;
-  
+export async function markMessagesAsRead(conversationId, userId) {
   try {
     const messagesRef = collection(db, 'conversations', conversationId, 'messages');
-    const q = query(messagesRef, where('read', '==', false), where('senderId', '!=', currentUser.uid));
+    const q = query(messagesRef, where('read', '==', false));
     
     const snapshot = await getDocs(q);
-    snapshot.forEach(async (doc) => {
-      await updateDoc(doc.ref, { read: true });
+    const batch = [];
+    snapshot.forEach((doc) => {
+      batch.push(updateDoc(doc.ref, {
+        read: true,
+        readBy: arrayUnion(userId)
+      }));
     });
+    
+    await Promise.all(batch);
+    
+    // Reset unread count
+    const convRef = doc(db, 'conversations', conversationId);
+    await updateDoc(convRef, {
+      [`unreadCount.${userId}`]: 0
+    });
+    
+    return { success: true };
   } catch (error) {
-    console.error('Error marking messages as read:', error);
+    return { success: false, error: error.message };
   }
 }
 
 // ============================================================
-// CLEANUP
+// GET USER CONVERSATIONS
 // ============================================================
-export function cleanupChat() {
-  if (messageUnsubscribe) {
-    messageUnsubscribe();
-    messageUnsubscribe = null;
+export function getUserConversations(userId, callback) {
+  const q = query(
+    collection(db, 'conversations'),
+    where('participants', 'array-contains', userId),
+    orderBy('lastMessageAt', 'desc')
+  );
+  
+  return onSnapshot(q, (snapshot) => {
+    const conversations = [];
+    snapshot.forEach((doc) => {
+      conversations.push({ id: doc.id, ...doc.data() });
+    });
+    callback(conversations);
+  });
+}
+
+// ============================================================
+// ADD REACTION TO MESSAGE
+// ============================================================
+export async function addReaction(conversationId, messageId, userId, emoji) {
+  try {
+    const msgRef = doc(db, 'conversations', conversationId, 'messages', messageId);
+    await updateDoc(msgRef, {
+      [`reactions.${userId}`]: emoji
+    });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+// ============================================================
+// DELETE MESSAGE (for everyone)
+// ============================================================
+export async function deleteMessage(conversationId, messageId) {
+  try {
+    const msgRef = doc(db, 'conversations', conversationId, 'messages', messageId);
+    await deleteDoc(msgRef);
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
   }
 }
