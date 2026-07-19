@@ -10,82 +10,22 @@
 <body>
   <div class="tchat-app" id="app">
 
-    <!-- ===== HEADER COMPONENT ===== -->
+    <!-- ===== HEADER ===== -->
     <div id="headerContainer"></div>
-
-    <!-- ===== SIDEBAR OVERLAY ===== -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- ===== MAIN CONTENT ===== -->
     <div class="main-content" id="mainContent">
-      <!-- ===== SIDEBAR COMPONENT ===== -->
+      <!-- ===== SIDEBAR (EVERYTHING INSIDE) ===== -->
       <div id="sidebarContainer"></div>
 
-      <!-- ===== PAGE CONTENT (loaded via iframe or fetch) ===== -->
+      <!-- ===== PAGE CONTENT ===== -->
       <div class="page-content" id="pageContent">
         <!-- Content loaded dynamically -->
       </div>
     </div>
 
-    <!-- ===== FOOTER COMPONENT ===== -->
+    <!-- ===== FOOTER ===== -->
     <div id="footerContainer"></div>
-
-    <!-- ===== PROFILE MODAL ===== -->
-    <div class="profile-modal" id="profileModal">
-      <div class="profile-modal-content">
-        <button class="profile-modal-close" id="closeProfileModal"><i class="fas fa-times"></i></button>
-        <div class="profile-header">
-          <div class="profile-avatar-large">
-            <div class="avatar-circle large" id="profileAvatarLarge">JD</div>
-            <button class="change-avatar-btn"><i class="fas fa-camera"></i></button>
-          </div>
-          <h2 id="profileName">John Doe</h2>
-          <span class="profile-status-badge" id="profileStatusBadge">🟢 Online</span>
-        </div>
-        <div class="profile-balance">
-          <div class="balance-card">
-            <div class="balance-icon"><i class="fas fa-wallet"></i></div>
-            <div class="balance-info">
-              <span class="balance-label">Total Balance</span>
-              <span class="balance-amount" id="profileBalanceDisplay">₦342.50</span>
-            </div>
-            <button class="withdraw-btn-small" id="profileWithdrawBtn">
-              <i class="fas fa-arrow-up-right-from-square"></i> Withdraw
-            </button>
-          </div>
-        </div>
-        <div class="profile-stats">
-          <div class="stat-item">
-            <span class="stat-value" id="totalEarned">₦342.50</span>
-            <span class="stat-label">Total Earned</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <span class="stat-value" id="messagesSent">1,234</span>
-            <span class="stat-label">Messages Sent</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <span class="stat-value" id="chatStreak">7</span>
-            <span class="stat-label">Day Streak</span>
-          </div>
-        </div>
-        <div class="profile-settings">
-          <div class="settings-item" id="editProfileBtn">
-            <i class="fas fa-user-edit"></i><span>Edit Profile</span><i class="fas fa-chevron-right"></i>
-          </div>
-          <div class="settings-item" id="notificationsBtn">
-            <i class="fas fa-bell"></i><span>Notifications</span><i class="fas fa-chevron-right"></i>
-          </div>
-          <div class="settings-item" id="privacyBtn">
-            <i class="fas fa-lock"></i><span>Privacy</span><i class="fas fa-chevron-right"></i>
-          </div>
-          <div class="settings-item danger" id="logoutBtn">
-            <i class="fas fa-sign-out-alt"></i><span>Sign Out</span><i class="fas fa-chevron-right"></i>
-          </div>
-        </div>
-      </div>
-    </div>
 
     <!-- ===== LOGIN MODAL ===== -->
     <div class="auth-modal" id="loginModal">
