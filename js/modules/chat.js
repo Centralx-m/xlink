@@ -3,7 +3,7 @@
 // Chat Page - Messages and sending
 // ============================================================
 
-import { isLoggedIn, showLoginModal, messages, updateBalance } from '../app.js';
+import { isLoggedIn, showLoginModal, messages, currentBalance, updateAuthUI } from '../app.js';
 
 export function renderMessages(messageData) {
   const messagesArea = document.getElementById('messagesArea');
@@ -80,4 +80,13 @@ export function sendMessage(text) {
     renderMessages(messages);
     document.getElementById('messagesArea').scrollTop = document.getElementById('messagesArea').scrollHeight;
   }, 1500);
+}
+
+export function updateBalance(amount) {
+  // Update global balance
+  const balanceDisplay = document.getElementById('sidebarBalanceDisplay');
+  if (balanceDisplay) {
+    const current = parseFloat(balanceDisplay.textContent.replace('₦', ''));
+    balanceDisplay.textContent = `₦${(current + amount).toFixed(2)}`;
+  }
 }
