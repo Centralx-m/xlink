@@ -108,15 +108,14 @@
       "imports": {
         "firebase/app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js",
         "firebase/auth": "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js",
-        "firebase/firestore": "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js",
-        "firebase/storage": "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js"
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"
       }
     }
   </script>
 
   <script type="module">
     // ============================================================
-    // FIREBASE CONFIG
+    // FIREBASE CONFIG - YOUR CREDENTIALS
     // ============================================================
     import { initializeApp } from 'firebase/app';
     import { 
@@ -126,14 +125,14 @@
     } from 'firebase/auth';
     import { getFirestore, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
-    // 🔥 REPLACE WITH YOUR FIREBASE CONFIG
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyB19fKuMp_E2fXJeoPDK7EhUeTE80SIYnU",
+      authDomain: "tchat-26536.firebaseapp.com",
+      projectId: "tchat-26536",
+      storageBucket: "tchat-26536.firebasestorage.app",
+      messagingSenderId: "880145634022",
+      appId: "1:880145634022:web:38f3bbe5f60487075ae127",
+      measurementId: "G-Y1DTZ1CQ23"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -293,7 +292,7 @@
       }
     });
 
-    console.log('🔐 Login page loaded with Firebase');
+    console.log('🔐 Login page loaded with Firebase (tchat-26536)');
   </script>
 </body>
 </html>
