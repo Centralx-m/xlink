@@ -1,11 +1,17 @@
+/* ============================================================
+   css/components/footer.css
+   FOOTER - Bottom navigation with 5 tabs
+   ============================================================ */
+
 .tchat-footer {
   display: flex;
   justify-content: space-around;
   align-items: center;
   background: var(--white);
-  padding: 8px 0 12px 0;
+  padding: 6px 0 12px 0;
   border-top: 1px solid var(--medium-gray);
   flex-shrink: 0;
+  z-index: 10;
 }
 
 .footer-item {
@@ -15,26 +21,22 @@
   background: transparent;
   border: none;
   color: var(--text-light);
-  font-size: 11px;
+  font-size: 10px;
   cursor: pointer;
   opacity: 0.5;
-  transition: all 0.2s;
-  padding: 4px 12px;
-  gap: 2px;
+  transition: 0.2s;
+  padding: 4px 8px;
+  gap: 1px;
+  text-decoration: none;
 }
 
 .footer-item i {
-  font-size: 22px;
-  transition: 0.2s;
+  font-size: 20px;
 }
 
 .footer-item.active {
   color: var(--gold);
   opacity: 1;
-}
-
-.footer-item.active i {
-  transform: scale(1.1);
 }
 
 .footer-item:hover {
