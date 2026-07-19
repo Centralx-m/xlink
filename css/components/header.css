@@ -1,6 +1,6 @@
 /* ============================================================
    css/components/header.css
-   Header with Hamburger Menu (3-bar) at left corner
+   HEADER - Simple header with hamburger, brand, and actions
    ============================================================ */
 
 .tchat-header {
@@ -12,33 +12,29 @@
   justify-content: space-between;
   flex-shrink: 0;
   border-bottom: 2px solid var(--gold);
-  position: relative;
   z-index: 10;
+  position: relative;
 }
 
-/* ----- Left Section: Hamburger + Brand ----- */
 .header-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-/* Hamburger Menu Button (3-bar) */
 .hamburger-btn {
   background: transparent;
   border: none;
   color: var(--white);
-  font-size: 24px;
   cursor: pointer;
-  padding: 4px;
-  transition: 0.2s;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   align-items: center;
   justify-content: center;
+  transition: 0.2s;
 }
 
 .hamburger-btn:hover {
@@ -48,7 +44,7 @@
 
 .hamburger-btn .bar {
   display: block;
-  width: 24px;
+  width: 22px;
   height: 2.5px;
   background: var(--white);
   border-radius: 4px;
@@ -59,7 +55,6 @@
   background: var(--gold);
 }
 
-/* Hamburger Animation (active state) */
 .hamburger-btn.active .bar:nth-child(1) {
   transform: rotate(45deg) translate(5px, 5px);
 }
@@ -72,7 +67,6 @@
   transform: rotate(-45deg) translate(5px, -5px);
 }
 
-/* Brand */
 .brand {
   display: flex;
   align-items: center;
@@ -93,7 +87,6 @@
   margin: 0;
 }
 
-/* ----- Right Section: Actions ----- */
 .header-actions {
   display: flex;
   align-items: center;
@@ -101,7 +94,7 @@
 }
 
 .header-actions i {
-  font-size: 20px;
+  font-size: 18px;
   cursor: pointer;
   opacity: 0.8;
   transition: 0.2s;
@@ -112,32 +105,9 @@
   color: var(--gold);
 }
 
-/* ----- User Avatar (logged in) ----- */
-.avatar-circle.small {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(255, 184, 0, 0.2);
-  border: 2px solid var(--gold);
-  color: var(--white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.avatar-circle.small:hover {
-  border-color: var(--gold-light);
-  transform: scale(1.05);
-}
-
-/* ----- Auth Buttons (logged out) ----- */
 .auth-buttons {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 
 .auth-btn-header {
@@ -167,40 +137,12 @@
   transform: scale(1.02);
 }
 
-/* ----- Sidebar Overlay (for hamburger menu) ----- */
-.sidebar-overlay {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 50;
-  backdrop-filter: blur(4px);
-}
-
-.sidebar-overlay.active {
-  display: block;
-}
-
-/* Mobile Responsive */
 @media (max-width: 480px) {
   .brand h1 {
     font-size: 16px;
   }
-  
-  .hamburger-btn {
-    width: 26px;
-    height: 26px;
-  }
-  
   .hamburger-btn .bar {
-    width: 20px;
+    width: 18px;
     height: 2px;
-  }
-  
-  .header-actions {
-    gap: 8px;
   }
 }
