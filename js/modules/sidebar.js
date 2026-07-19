@@ -1,10 +1,16 @@
-import { dom } from '../app.js';
-import { openChat } from './chat.js';
+// ============================================================
+// js/modules/sidebar.js
+// Sidebar - Chat List rendering
+// ============================================================
+
 import { isLoggedIn, showLoginModal } from '../app.js';
 
 export function renderChatList(chatData, loggedIn = false) {
-  dom.sidebar.innerHTML = chatData.map(chat => `
-    <div class="chat-item ${!loggedIn ? 'disabled' : ''}" data-id="${chat.id}">
+  const chatList = document.getElementById('chatList');
+  if (!chatList) return;
+  
+  chatList.innerHTML = chatData.map(chat => `
+    <div class="chat-item ${!loggedIn ? 'disabled' : ''}" data-id="${chat.id}" onclick="${loggedIn ? `openChat('${chat.id}')` : 'showLoginModal()'}">
       <div class="chat-avatar">
         <div class="avatar-circle ${chat.isBot ? 'bot' : ''}">
           ${chat.avatar}
@@ -24,15 +30,14 @@ export function renderChatList(chatData, loggedIn = false) {
       </div>
     </div>
   `).join('');
-
-  document.querySelectorAll('.chat-item').forEach(el => {
-    el.addEventListener('click', () => {
-      if (!loggedIn) {
-        showLoginModal();
-        return;
-      }
-      const chat = chatData.find(c => c.id === el.dataset.id);
-      if (chat) openChat(chat);
-    });
-  });
 }
+
+// Make functions globally accessible for onclick
+window.openChat = function(chatId) {
+  window.location.href = `chat.html?id=${chatId}`;
+};
+
+window.showLoginModal = function() {
+  // This will be overridden by app.js
+  document.getElementById('showLoginBtn')?.click();
+};
