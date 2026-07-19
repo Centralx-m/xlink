@@ -1,139 +1,212 @@
 // ============================================================
 // js/auth.js
-// Firebase Authentication Logic
+// Authentication Logic - TAAGC Tchat
 // ============================================================
 
-import { 
-  auth, 
-  onAuthStateChanged, 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword,
-  signOut,
-  updateProfile,
+import {
+  auth,
   db,
+  googleProvider,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  updateProfile,
+  signOut,
+  sendEmailVerification,
+  signInWithPopup,
   doc,
   setDoc,
+  getDoc,
   serverTimestamp
 } from './firebase/config.js';
 
-// ============================================================
-// STATE
-// ============================================================
-export let currentUser = null;
-export let isLoggedIn = false;
-export let authReady = false;
+// ─── State ───
+let currentUser = null;
+let authListeners = [];
 
-// ============================================================
-// AUTH STATE OBSERVER
-// ============================================================
-export function initAuth(onAuthChange) {
-  onAuthStateChanged(auth, async (user) => {
-    authReady = true;
-    
+// ─── Auth State Observer ───
+export function initAuth(callback) {
+  return onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
     if (user) {
       // User is signed in
-      isLoggedIn = true;
-      currentUser = {
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName || user.email?.split('@')[0] || 'User',
-        photoURL: user.photoURL || null
-      };
-      
-      // Update user profile in Firestore if needed
-      const userRef = doc(db, 'users', user.uid);
-      const userDoc = await getDoc(userRef);
-      if (!userDoc.exists()) {
-        await setDoc(userRef, {
-          uid: user.uid,
-          email: user.email,
-          displayName: currentUser.displayName,
-          photoURL: currentUser.photoURL,
-          createdAt: serverTimestamp(),
-          lastSeen: serverTimestamp(),
-          balance: 0,
-          totalEarned: 0
-        });
-      } else {
-        // Update last seen
-        await updateDoc(userRef, {
-          lastSeen: serverTimestamp()
-        });
-      }
-      
-      console.log('✅ User logged in:', currentUser.displayName);
+      await updateUserStatus(user.uid, 'online');
+      console.log('✅ User signed in:', user.email);
     } else {
       // User is signed out
-      isLoggedIn = false;
-      currentUser = null;
-      console.log('❌ User logged out');
+      console.log('❌ User signed out');
     }
-    
-    if (onAuthChange) onAuthChange(currentUser);
+    authListeners.forEach(fn => fn(user));
+    if (callback) callback(user);
   });
 }
 
-// ============================================================
-// LOGIN
-// ============================================================
-export async function loginUser(email, password) {
-  try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    return { success: true, user: userCredential.user };
-  } catch (error) {
-    console.error('Login error:', error);
-    return { success: false, error: error.message };
-  }
+// ─── Register Listener ───
+export function addAuthListener(fn) {
+  authListeners.push(fn);
+  if (currentUser) fn(currentUser);
 }
 
-// ============================================================
-// SIGNUP
-// ============================================================
-export async function signupUser(email, password, displayName) {
-  try {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    // Update profile
-    await updateProfile(userCredential.user, { displayName });
-    
-    // Create user document in Firestore
-    await setDoc(doc(db, 'users', userCredential.user.uid), {
-      uid: userCredential.user.uid,
-      email: email,
-      displayName: displayName,
-      photoURL: null,
-      createdAt: serverTimestamp(),
-      lastSeen: serverTimestamp(),
-      balance: 0,
-      totalEarned: 0
-    });
-    
-    return { success: true, user: userCredential.user };
-  } catch (error) {
-    console.error('Signup error:', error);
-    return { success: false, error: error.message };
-  }
-}
-
-// ============================================================
-// LOGOUT
-// ============================================================
-export async function logoutUser() {
-  try {
-    await signOut(auth);
-    return { success: true };
-  } catch (error) {
-    console.error('Logout error:', error);
-    return { success: false, error: error.message };
-  }
-}
-
-// ============================================================
-// GET CURRENT USER
-// ============================================================
+// ─── Get Current User ───
 export function getCurrentUser() {
   return currentUser;
 }
 
-export function isUserLoggedIn() {
-  return isLoggedIn;
+// ─── Sign Up ───
+export async function signUp(email, password, displayName, phone = '') {
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+    
+    // Update profile
+    await updateProfile(user, { displayName });
+    
+    // Create user document in Firestore
+    await setDoc(doc(db, 'users', user.uid), {
+      uid: user.uid,
+      email: user.email,
+      displayName: displayName || user.email.split('@')[0],
+      phone: phone,
+      photoURL: user.photoURL || '',
+      status: 'online',
+      lastSeen: serverTimestamp(),
+      createdAt: serverTimestamp(),
+      bio: '',
+      role: 'user',
+      preferences: {
+        theme: 'dark',
+        notifications: true,
+        language: 'en'
+      },
+      online: true
+    });
+    
+    // Send email verification
+    await sendEmailVerification(user);
+    
+    return { success: true, user };
+  } catch (error) {
+    console.error('❌ Sign up error:', error);
+    return { success: false, error: error.message };
+  }
 }
+
+// ─── Sign In ───
+export async function signIn(email, password) {
+  try {
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    await updateUserStatus(userCredential.user.uid, 'online');
+    return { success: true, user: userCredential.user };
+  } catch (error) {
+    console.error('❌ Sign in error:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+// ─── Sign In with Google ───
+export async function signInWithGoogle() {
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
+    const user = result.user;
+    
+    // Check if user document exists
+    const userDoc = await getDoc(doc(db, 'users', user.uid));
+    if (!userDoc.exists()) {
+      await setDoc(doc(db, 'users', user.uid), {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName || user.email.split('@')[0],
+        photoURL: user.photoURL || '',
+        status: 'online',
+        lastSeen: serverTimestamp(),
+        createdAt: serverTimestamp(),
+        bio: '',
+        role: 'user',
+        preferences: {
+          theme: 'dark',
+          notifications: true,
+          language: 'en'
+        },
+        online: true
+      });
+    } else {
+      await updateUserStatus(user.uid, 'online');
+    }
+    
+    return { success: true, user };
+  } catch (error) {
+    console.error('❌ Google sign in error:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+// ─── Sign Out ───
+export async function signOutUser() {
+  try {
+    if (currentUser) {
+      await updateUserStatus(currentUser.uid, 'offline');
+    }
+    await signOut(auth);
+    return { success: true };
+  } catch (error) {
+    console.error('❌ Sign out error:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+// ─── Reset Password ───
+export async function resetPassword(email) {
+  try {
+    await sendPasswordResetEmail(auth, email);
+    return { success: true };
+  } catch (error) {
+    console.error('❌ Reset password error:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+// ─── Update User Status ───
+export async function updateUserStatus(uid, status) {
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      status: status,
+      lastSeen: serverTimestamp(),
+      online: status === 'online'
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('❌ Update status error:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+// ─── Get User Data ───
+export async function getUserData(uid) {
+  try {
+    const docSnap = await getDoc(doc(db, 'users', uid));
+    if (docSnap.exists()) {
+      return { success: true, data: docSnap.data() };
+    }
+    return { success: false, error: 'User not found' };
+  } catch (error) {
+    console.error('❌ Get user error:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+// ─── Update User Profile ───
+export async function updateUserProfile(uid, data) {
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      ...data,
+      updatedAt: serverTimestamp()
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('❌ Update profile error:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+console.log('🔐 Auth module loaded');
