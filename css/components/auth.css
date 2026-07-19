@@ -265,7 +265,6 @@
   text-decoration: underline;
 }
 
-/* Auth error/success messages */
 .auth-error {
   background: #FFEBEE;
   color: #C62828;
