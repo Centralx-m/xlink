@@ -1,0 +1,33 @@
+.tchat-footer {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: var(--white);
+  padding: 6px 0 12px 0;
+  border-top: 1px solid var(--medium-gray);
+  flex-shrink: 0;
+}
+.footer-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: var(--dark-gray);
+  font-size: 10px;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: 0.2s;
+  padding: 4px 8px;
+  gap: 1px;
+}
+.footer-item i {
+  font-size: 20px;
+}
+.footer-item.active {
+  color: var(--primary-green);
+  opacity: 1;
+}
+.footer-item:hover {
+  opacity: 0.8;
+}
