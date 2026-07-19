@@ -3,7 +3,7 @@
 // Sidebar - Chat List rendering
 // ============================================================
 
-import { isLoggedIn, showLoginModal } from '../app.js';
+import { isLoggedIn } from '../app.js';
 
 export function renderChatList(chatData, loggedIn = false) {
   const chatList = document.getElementById('chatList');
@@ -31,13 +31,3 @@ export function renderChatList(chatData, loggedIn = false) {
     </div>
   `).join('');
 }
-
-// Make functions globally accessible for onclick
-window.openChat = function(chatId) {
-  window.location.href = `chat.html?id=${chatId}`;
-};
-
-window.showLoginModal = function() {
-  // This will be overridden by app.js
-  document.getElementById('showLoginBtn')?.click();
-};
