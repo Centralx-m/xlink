@@ -1,25 +1,25 @@
 /* ============================================================
    css/themes/taagc-theme.css
-   TAAGC Brand Colors - Updated with luel.ai style
+   TAAGC Brand Colors - luel.ai inspired theme
    ============================================================ */
 
 :root {
-  /* Primary Colors - Deep Navy/Charcoal (like luel.ai) */
+  /* ===== PRIMARY COLORS ===== */
   --primary-dark: #1A1A2E;
   --primary-mid: #16213E;
   --primary-green: #0F3460;
   
-  /* Accent Colors - Gold/Amber (like luel.ai earnings) */
+  /* ===== ACCENT COLORS ===== */
   --gold: #FFB800;
   --gold-light: #FFD700;
   --gold-dark: #E6A500;
   
-  /* Secondary Colors - Teal/Blue (like luel.ai buttons) */
+  /* ===== SECONDARY COLORS ===== */
   --teal: #00B4D8;
   --teal-light: #48CAE4;
   --teal-dark: #0077B6;
   
-  /* Neutrals */
+  /* ===== NEUTRAL COLORS ===== */
   --white: #FFFFFF;
   --off-white: #F8F9FA;
   --light-gray: #F0F0F0;
@@ -28,19 +28,57 @@
   --text-dark: #1A1A2E;
   --text-light: #6B7280;
   
-  /* Shadows & Effects */
-  --shadow: 0 4px 20px rgba(0,0,0,0.12);
-  --shadow-hover: 0 8px 30px rgba(0,0,0,0.18);
-  --shadow-card: 0 2px 12px rgba(0,0,0,0.08);
-  
-  /* Chat Bubbles */
-  --sent-bubble: #0F3460;
-  --received-bubble: #FFFFFF;
-  
-  /* Status Colors */
+  /* ===== STATUS COLORS ===== */
+  --online: #22C55E;
+  --offline: #9CA3AF;
   --success: #22C55E;
   --warning: #FFB800;
   --error: #EF4444;
-  --online: #22C55E;
-  --offline: #9CA3AF;
+  
+  /* ===== SHADOWS ===== */
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.18);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.08);
+  
+  /* ===== CHAT BUBBLES ===== */
+  --sent-bubble: #0F3460;
+  --received-bubble: #FFFFFF;
+  
+  /* ===== BORDER RADIUS ===== */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+}
+
+/* ============================================================
+   FONT FACES
+   ============================================================ */
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter/Inter-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter/Inter-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter/Inter-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter/Inter-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
 }
