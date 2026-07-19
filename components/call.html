@@ -1,0 +1,832 @@
+<!-- ════════════════════════════════════════════════════════════
+     CALL COMPONENT — TCHAT
+     Video & Voice Calling with WebRTC
+     ════════════════════════════════════════════════════════════ -->
+
+<style>
+    /* ─── Call Container ─── */
+    .tc-call-container {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.9);
+        backdrop-filter: blur(20px);
+        z-index: 3000;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        animation: tcFadeIn 0.3s ease;
+    }
+    .tc-call-container.active {
+        display: flex;
+    }
+
+    /* ─── Video Grid ─── */
+    .tc-video-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        width: 90%;
+        max-width: 800px;
+        height: 70vh;
+        max-height: 500px;
+        position: relative;
+    }
+    .tc-video-grid .video-wrapper {
+        background: var(--tc-secondary, #1A2B4C);
+        border-radius: var(--tc-radius-lg, 16px);
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--tc-border, #2A3A5C);
+        transition: border-color 0.3s ease;
+    }
+    .tc-video-grid .video-wrapper.active-speaker {
+        border-color: var(--tc-accent, #6C63FF);
+        box-shadow: 0 0 40px rgba(108, 99, 255, 0.2);
+    }
+    .tc-video-grid .video-wrapper video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        background: var(--tc-secondary, #1A2B4C);
+    }
+    .tc-video-grid .video-wrapper .video-label {
+        position: absolute;
+        bottom: 12px;
+        left: 12px;
+        background: rgba(0, 0, 0, 0.6);
+        padding: 4px 12px;
+        border-radius: var(--tc-radius-full, 9999px);
+        font-size: var(--tc-xs, 11px);
+        color: #fff;
+        backdrop-filter: blur(4px);
+    }
+    .tc-video-grid .video-wrapper .video-muted {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 48px;
+        opacity: 0.5;
+        pointer-events: none;
+    }
+    .tc-video-grid .video-wrapper .avatar-placeholder {
+        font-size: 64px;
+        opacity: 0.3;
+        user-select: none;
+    }
+
+    /* ─── Call Info ─── */
+    .tc-call-info {
+        text-align: center;
+        margin: 20px 0;
+        color: var(--tc-white, #FFFFFF);
+    }
+    .tc-call-info .caller-name {
+        font-size: var(--tc-xl, 22px);
+        font-weight: 600;
+    }
+    .tc-call-info .call-status {
+        font-size: var(--tc-sm, 13px);
+        color: var(--tc-gray, #8E98A3);
+        margin-top: 4px;
+    }
+    .tc-call-info .call-duration {
+        font-size: var(--tc-lg, 18px);
+        font-weight: 500;
+        color: var(--tc-accent, #6C63FF);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ─── Call Controls ─── */
+    .tc-call-controls {
+        display: flex;
+        gap: 16px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .tc-call-controls .call-btn {
+        width: 64px;
+        height: 64px;
+        border-radius: var(--tc-radius-full, 9999px);
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--tc-card, #141E30);
+        color: var(--tc-white, #FFFFFF);
+        border: 1px solid var(--tc-border, #2A3A5C);
+    }
+    .tc-call-controls .call-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--tc-shadow-md, 0 8px 32px rgba(0,0,0,0.4));
+    }
+    .tc-call-controls .call-btn:active {
+        transform: scale(0.92);
+    }
+    .tc-call-controls .call-btn.active {
+        background: var(--tc-accent, #6C63FF);
+        border-color: var(--tc-accent, #6C63FF);
+    }
+    .tc-call-controls .call-btn.danger {
+        background: var(--tc-red, #FF1744);
+        border-color: var(--tc-red, #FF1744);
+    }
+    .tc-call-controls .call-btn.danger:hover {
+        box-shadow: 0 8px 30px rgba(255, 23, 68, 0.4);
+    }
+    .tc-call-controls .call-btn.muted {
+        background: var(--tc-gold, #FFB300);
+        border-color: var(--tc-gold, #FFB300);
+    }
+    .tc-call-controls .call-btn .btn-label {
+        display: none;
+    }
+
+    /* ─── Incoming Call ─── */
+    .tc-incoming-call {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(12px);
+        z-index: 3000;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        animation: tcFadeIn 0.3s ease;
+    }
+    .tc-incoming-call.active {
+        display: flex;
+    }
+    .tc-incoming-call .caller-avatar {
+        font-size: 80px;
+        margin-bottom: 16px;
+        animation: tcPulse 1.5s infinite;
+    }
+    .tc-incoming-call .caller-name {
+        font-size: var(--tc-2xl, 28px);
+        font-weight: 700;
+        color: var(--tc-white, #FFFFFF);
+    }
+    .tc-incoming-call .caller-info {
+        font-size: var(--tc-md, 15px);
+        color: var(--tc-gray, #8E98A3);
+        margin-top: 4px;
+    }
+    .tc-incoming-call .call-actions {
+        display: flex;
+        gap: 24px;
+        margin-top: 32px;
+    }
+    .tc-incoming-call .call-actions button {
+        width: 80px;
+        height: 80px;
+        border-radius: var(--tc-radius-full, 9999px);
+        border: none;
+        font-size: 36px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .tc-incoming-call .call-actions .accept-btn {
+        background: var(--tc-green, #00C853);
+        color: #fff;
+    }
+    .tc-incoming-call .call-actions .accept-btn:hover {
+        box-shadow: 0 8px 30px rgba(0, 200, 83, 0.4);
+        transform: scale(1.05);
+    }
+    .tc-incoming-call .call-actions .reject-btn {
+        background: var(--tc-red, #FF1744);
+        color: #fff;
+    }
+    .tc-incoming-call .call-actions .reject-btn:hover {
+        box-shadow: 0 8px 30px rgba(255, 23, 68, 0.4);
+        transform: scale(1.05);
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+        .tc-video-grid {
+            grid-template-columns: 1fr;
+            height: 50vh;
+            max-height: 300px;
+            width: 95%;
+        }
+        .tc-video-grid .video-wrapper:first-child {
+            order: 2;
+            height: 60%;
+        }
+        .tc-video-grid .video-wrapper:last-child {
+            order: 1;
+            height: 40%;
+        }
+        .tc-call-controls .call-btn {
+            width: 52px;
+            height: 52px;
+            font-size: 22px;
+        }
+        .tc-incoming-call .call-actions button {
+            width: 64px;
+            height: 64px;
+            font-size: 28px;
+        }
+        .tc-incoming-call .caller-name {
+            font-size: var(--tc-xl, 22px);
+        }
+    }
+    @media (max-width: 480px) {
+        .tc-call-controls {
+            gap: 10px;
+        }
+        .tc-call-controls .call-btn {
+            width: 44px;
+            height: 44px;
+            font-size: 18px;
+        }
+        .tc-video-grid {
+            height: 40vh;
+        }
+    }
+</style>
+
+<!-- ════════════════════════════════════════════════════════════
+     HTML
+     ════════════════════════════════════════════════════════════ -->
+
+<!-- ─── Incoming Call ─── -->
+<div class="tc-incoming-call" id="tcIncomingCall">
+    <div class="caller-avatar" id="tcIncomingAvatar">📞</div>
+    <div class="caller-name" id="tcIncomingName">John Doe</div>
+    <div class="caller-info" id="tcIncomingInfo">Incoming voice call...</div>
+    <div class="call-actions">
+        <button class="reject-btn" id="tcIncomingReject">✕</button>
+        <button class="accept-btn" id="tcIncomingAccept">📞</button>
+    </div>
+</div>
+
+<!-- ─── Active Call ─── -->
+<div class="tc-call-container" id="tcCallContainer">
+    <!-- Video Grid -->
+    <div class="tc-video-grid" id="tcVideoGrid">
+        <div class="video-wrapper" id="tcRemoteVideo">
+            <div class="avatar-placeholder" id="tcRemoteAvatar">👤</div>
+            <video id="tcRemoteVideoElement" autoplay playsinline></video>
+            <div class="video-label" id="tcRemoteLabel">Remote</div>
+        </div>
+        <div class="video-wrapper" id="tcLocalVideo">
+            <div class="avatar-placeholder" id="tcLocalAvatar">📷</div>
+            <video id="tcLocalVideoElement" autoplay playsinline muted></video>
+            <div class="video-label">You</div>
+        </div>
+    </div>
+
+    <!-- Call Info -->
+    <div class="tc-call-info">
+        <div class="caller-name" id="tcCallName">John Doe</div>
+        <div class="call-status" id="tcCallStatus">Connecting...</div>
+        <div class="call-duration" id="tcCallDuration">00:00</div>
+    </div>
+
+    <!-- Controls -->
+    <div class="tc-call-controls">
+        <button class="call-btn" id="tcCallMute" title="Mute microphone">
+            🎙️
+        </button>
+        <button class="call-btn" id="tcCallVideo" title="Toggle video">
+            📹
+        </button>
+        <button class="call-btn" id="tcCallScreen" title="Share screen">
+            🖥️
+        </button>
+        <button class="call-btn danger" id="tcCallEnd" title="End call">
+            📴
+        </button>
+        <button class="call-btn" id="tcCallSpeaker" title="Speaker">
+            🔊
+        </button>
+    </div>
+</div>
+
+<script>
+    // ════════════════════════════════════════════════════════════
+    // CALL COMPONENT — WebRTC with Firebase Signaling
+    // ════════════════════════════════════════════════════════════
+
+    (function() {
+        'use strict';
+
+        console.log('📞 Call component loaded');
+
+        // ─── DOM ───
+        const container = document.getElementById('tcCallContainer');
+        const incomingCall = document.getElementById('tcIncomingCall');
+        const remoteVideo = document.getElementById('tcRemoteVideoElement');
+        const localVideo = document.getElementById('tcLocalVideoElement');
+        const callName = document.getElementById('tcCallName');
+        const callStatus = document.getElementById('tcCallStatus');
+        const callDuration = document.getElementById('tcCallDuration');
+        const incomingName = document.getElementById('tcIncomingName');
+        const incomingInfo = document.getElementById('tcIncomingInfo');
+        const incomingAvatar = document.getElementById('tcIncomingAvatar');
+
+        // ─── Control Buttons ───
+        const muteBtn = document.getElementById('tcCallMute');
+        const videoBtn = document.getElementById('tcCallVideo');
+        const screenBtn = document.getElementById('tcCallScreen');
+        const endBtn = document.getElementById('tcCallEnd');
+        const speakerBtn = document.getElementById('tcCallSpeaker');
+        const acceptBtn = document.getElementById('tcIncomingAccept');
+        const rejectBtn = document.getElementById('tcIncomingReject');
+
+        // ─── State ───
+        let callState = {
+            active: false,
+            isMuted: false,
+            isVideoOn: true,
+            isSpeakerOn: false,
+            isScreenSharing: false,
+            duration: 0,
+            timer: null,
+            peerConnection: null,
+            localStream: null,
+            remoteStream: null,
+            callType: 'voice', // 'voice' | 'video'
+            callId: null,
+            callerId: null,
+            receiverId: null
+        };
+
+        // ─── WebRTC Configuration ───
+        const rtcConfig = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { 
+                    urls: 'turn:relay1.expressturn.com:3478',
+                    username: 'efZcXmPT8A3dWmDlR3XH',
+                    credential: 'sz7jZQXr7KPYuLwy'
+                }
+            ]
+        };
+
+        // ─── Initialize ───
+        function init() {
+            setupEventListeners();
+        }
+
+        // ─── Start Call ───
+        async function startCall(calleeId, callType = 'video') {
+            try {
+                callState.callType = callType;
+                callState.receiverId = calleeId;
+                callState.callerId = window.currentUser?.id || 'user1';
+
+                // Get local media
+                const constraints = {
+                    audio: true,
+                    video: callType === 'video'
+                };
+
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                callState.localStream = stream;
+                localVideo.srcObject = stream;
+
+                // Create peer connection
+                const pc = new RTCPeerConnection(rtcConfig);
+                callState.peerConnection = pc;
+
+                // Add local tracks
+                stream.getTracks().forEach(track => {
+                    pc.addTrack(track, stream);
+                });
+
+                // Handle remote tracks
+                pc.ontrack = (event) => {
+                    if (!callState.remoteStream) {
+                        callState.remoteStream = new MediaStream();
+                        remoteVideo.srcObject = callState.remoteStream;
+                    }
+                    callState.remoteStream.addTrack(event.track);
+                };
+
+                // Create offer
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+
+                // Send offer to Firebase
+                document.dispatchEvent(new CustomEvent('sendCallOffer', {
+                    detail: {
+                        calleeId: calleeId,
+                        offer: offer,
+                        callType: callType,
+                        callerId: callState.callerId
+                    }
+                }));
+
+                // Show call UI
+                showCallUI(calleeId, 'Calling...');
+
+                // Update status
+                callStatus.textContent = 'Calling...';
+
+                // Set ICE candidate handling
+                pc.onicecandidate = (event) => {
+                    if (event.candidate) {
+                        document.dispatchEvent(new CustomEvent('sendIceCandidate', {
+                            detail: {
+                                to: calleeId,
+                                candidate: event.candidate
+                            }
+                        }));
+                    }
+                };
+
+                // Listen for answer
+                document.addEventListener('callAnswer', function handler(e) {
+                    if (e.detail.callerId === callState.callerId) {
+                        pc.setRemoteDescription(new RTCSessionDescription(e.detail.answer));
+                        callStatus.textContent = 'Connected';
+                        startTimer();
+                        document.removeEventListener('callAnswer', handler);
+                    }
+                });
+
+                // Listen for ICE candidates
+                document.addEventListener('iceCandidate', function handler(e) {
+                    if (e.detail.from === calleeId) {
+                        pc.addIceCandidate(new RTCIceCandidate(e.detail.candidate));
+                    }
+                });
+
+                return true;
+            } catch (error) {
+                console.error('❌ Start call error:', error);
+                callStatus.textContent = 'Failed to start call';
+                alert('Could not start call. Please check camera/microphone permissions.');
+                return false;
+            }
+        }
+
+        // ─── Answer Call ───
+        async function answerCall(offer, callerId, callType) {
+            try {
+                callState.callType = callType;
+                callState.callerId = callerId;
+
+                // Get local media
+                const constraints = {
+                    audio: true,
+                    video: callType === 'video'
+                };
+
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                callState.localStream = stream;
+                localVideo.srcObject = stream;
+
+                // Create peer connection
+                const pc = new RTCPeerConnection(rtcConfig);
+                callState.peerConnection = pc;
+
+                // Add local tracks
+                stream.getTracks().forEach(track => {
+                    pc.addTrack(track, stream);
+                });
+
+                // Handle remote tracks
+                pc.ontrack = (event) => {
+                    if (!callState.remoteStream) {
+                        callState.remoteStream = new MediaStream();
+                        remoteVideo.srcObject = callState.remoteStream;
+                    }
+                    callState.remoteStream.addTrack(event.track);
+                };
+
+                // Set remote description
+                await pc.setRemoteDescription(new RTCSessionDescription(offer));
+
+                // Create answer
+                const answer = await pc.createAnswer();
+                await pc.setLocalDescription(answer);
+
+                // Send answer
+                document.dispatchEvent(new CustomEvent('sendCallAnswer', {
+                    detail: {
+                        callerId: callerId,
+                        answer: answer
+                    }
+                }));
+
+                // Show call UI
+                showCallUI(callerId, 'Connected');
+
+                // Start timer
+                startTimer();
+
+                // ICE candidates
+                pc.onicecandidate = (event) => {
+                    if (event.candidate) {
+                        document.dispatchEvent(new CustomEvent('sendIceCandidate', {
+                            detail: {
+                                to: callerId,
+                                candidate: event.candidate
+                            }
+                        }));
+                    }
+                };
+
+                // Listen for ICE candidates
+                document.addEventListener('iceCandidate', function handler(e) {
+                    if (e.detail.from === callerId) {
+                        pc.addIceCandidate(new RTCIceCandidate(e.detail.candidate));
+                    }
+                });
+
+                return true;
+            } catch (error) {
+                console.error('❌ Answer call error:', error);
+                callStatus.textContent = 'Failed to answer call';
+                return false;
+            }
+        }
+
+        // ─── Show Call UI ───
+        function showCallUI(name, status) {
+            incomingCall.classList.remove('active');
+            container.classList.add('active');
+            callName.textContent = typeof name === 'string' ? name : 'User';
+            callStatus.textContent = status || 'Connected';
+
+            // Show/hide video elements
+            const isVideo = callState.callType === 'video';
+            document.getElementById('tcLocalVideo').style.display = isVideo ? 'flex' : 'none';
+            document.getElementById('tcRemoteVideo').style.display = isVideo ? 'flex' : 'none';
+            if (!isVideo) {
+                document.getElementById('tcLocalAvatar').textContent = '🎙️';
+                document.getElementById('tcRemoteAvatar').textContent = '🎙️';
+            }
+        }
+
+        // ─── End Call ───
+        function endCall() {
+            // Stop timer
+            if (callState.timer) {
+                clearInterval(callState.timer);
+                callState.timer = null;
+            }
+
+            // Close peer connection
+            if (callState.peerConnection) {
+                callState.peerConnection.close();
+                callState.peerConnection = null;
+            }
+
+            // Stop streams
+            if (callState.localStream) {
+                callState.localStream.getTracks().forEach(track => track.stop());
+                callState.localStream = null;
+            }
+            if (callState.remoteStream) {
+                callState.remoteStream.getTracks().forEach(track => track.stop());
+                callState.remoteStream = null;
+            }
+
+            // Reset UI
+            container.classList.remove('active');
+            incomingCall.classList.remove('active');
+            callState.active = false;
+            callState.duration = 0;
+            callDuration.textContent = '00:00';
+
+            // Dispatch event
+            document.dispatchEvent(new CustomEvent('callEnded', {
+                detail: {
+                    callId: callState.callId,
+                    duration: callState.duration
+                }
+            }));
+
+            // Reset state
+            callState.callId = null;
+            callState.callerId = null;
+            callState.receiverId = null;
+        }
+
+        // ─── Timer ───
+        function startTimer() {
+            callState.duration = 0;
+            callState.timer = setInterval(() => {
+                callState.duration++;
+                const mins = String(Math.floor(callState.duration / 60)).padStart(2, '0');
+                const secs = String(callState.duration % 60).padStart(2, '0');
+                callDuration.textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        // ─── Toggle Mute ───
+        function toggleMute() {
+            callState.isMuted = !callState.isMuted;
+            if (callState.localStream) {
+                callState.localStream.getAudioTracks().forEach(track => {
+                    track.enabled = !callState.isMuted;
+                });
+            }
+            muteBtn.classList.toggle('muted', callState.isMuted);
+            muteBtn.textContent = callState.isMuted ? '🔇' : '🎙️';
+        }
+
+        // ─── Toggle Video ───
+        function toggleVideo() {
+            callState.isVideoOn = !callState.isVideoOn;
+            if (callState.localStream) {
+                callState.localStream.getVideoTracks().forEach(track => {
+                    track.enabled = callState.isVideoOn;
+                });
+            }
+            videoBtn.classList.toggle('active', callState.isVideoOn);
+            videoBtn.textContent = callState.isVideoOn ? '📹' : '🚫';
+        }
+
+        // ─── Toggle Speaker ───
+        function toggleSpeaker() {
+            callState.isSpeakerOn = !callState.isSpeakerOn;
+            if (remoteVideo) {
+                remoteVideo.setSinkId?.(callState.isSpeakerOn ? 'default' : '');
+            }
+            speakerBtn.classList.toggle('active', callState.isSpeakerOn);
+        }
+
+        // ─── Screen Sharing ───
+        async function toggleScreenShare() {
+            if (callState.isScreenSharing) {
+                // Stop screen share
+                const tracks = callState.localStream?.getTracks();
+                if (tracks) {
+                    const screenTrack = tracks.find(t => t.kind === 'video' && t.label.includes('screen'));
+                    if (screenTrack) {
+                        screenTrack.stop();
+                        callState.localStream.removeTrack(screenTrack);
+                    }
+                }
+                callState.isScreenSharing = false;
+                screenBtn.classList.remove('active');
+                // Re-enable camera
+                const cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const videoTrack = cameraStream.getVideoTracks()[0];
+                callState.localStream.addTrack(videoTrack);
+                localVideo.srcObject = callState.localStream;
+                return;
+            }
+
+            try {
+                const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                const videoTrack = screenStream.getVideoTracks()[0];
+                
+                // Replace camera track with screen track
+                const oldVideoTrack = callState.localStream?.getVideoTracks()[0];
+                if (oldVideoTrack) {
+                    callState.localStream.removeTrack(oldVideoTrack);
+                    oldVideoTrack.stop();
+                }
+                callState.localStream.addTrack(videoTrack);
+                localVideo.srcObject = callState.localStream;
+                
+                callState.isScreenSharing = true;
+                screenBtn.classList.add('active');
+
+                // Stop sharing when user ends it
+                videoTrack.onended = () => {
+                    toggleScreenShare();
+                };
+            } catch (error) {
+                console.error('❌ Screen share error:', error);
+                if (error.message.includes('not allowed')) {
+                    alert('Screen sharing permission denied');
+                }
+            }
+        }
+
+        // ─── Show Incoming Call ───
+        function showIncomingCall(callerId, callerName, callType) {
+            incomingName.textContent = callerName || 'Unknown';
+            incomingInfo.textContent = `Incoming ${callType} call...`;
+            incomingAvatar.textContent = callType === 'video' ? '📹' : '📞';
+            incomingCall.classList.add('active');
+            
+            // Store caller info
+            callState.callerId = callerId;
+            callState.callType = callType;
+        }
+
+        // ─── Hide Incoming Call ───
+        function hideIncomingCall() {
+            incomingCall.classList.remove('active');
+        }
+
+        // ─── Setup Event Listeners ───
+        function setupEventListeners() {
+            // Control buttons
+            muteBtn.addEventListener('click', toggleMute);
+            videoBtn.addEventListener('click', toggleVideo);
+            speakerBtn.addEventListener('click', toggleSpeaker);
+            screenBtn.addEventListener('click', toggleScreenShare);
+            endBtn.addEventListener('click', endCall);
+
+            // Incoming call actions
+            acceptBtn.addEventListener('click', async function() {
+                // Get offer from stored state
+                const offer = callState.pendingOffer;
+                if (offer) {
+                    await answerCall(offer, callState.callerId, callState.callType);
+                }
+                hideIncomingCall();
+            });
+
+            rejectBtn.addEventListener('click', function() {
+                document.dispatchEvent(new CustomEvent('callRejected', {
+                    detail: { callerId: callState.callerId }
+                }));
+                hideIncomingCall();
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (!container.classList.contains('active')) return;
+                
+                switch(e.key) {
+                    case 'm':
+                    case 'M':
+                        toggleMute();
+                        break;
+                    case 'v':
+                    case 'V':
+                        toggleVideo();
+                        break;
+                    case 's':
+                    case 'S':
+                        toggleSpeaker();
+                        break;
+                    case 'Escape':
+                        endCall();
+                        break;
+                }
+            });
+
+            // Listen for incoming calls from Firebase
+            document.addEventListener('incomingCall', function(e) {
+                const { callerId, callerName, offer, callType } = e.detail;
+                callState.pendingOffer = offer;
+                showIncomingCall(callerId, callerName, callType);
+            });
+
+            // Listen for call end from remote
+            document.addEventListener('remoteCallEnd', function(e) {
+                if (callState.active) {
+                    endCall();
+                }
+            });
+
+            // Listen for new group from parent
+            document.addEventListener('newGroup', function() {
+                // Group creation is handled by group-management.js
+            });
+
+            console.log('📞 Call component ready');
+        }
+
+        // ─── Public API ───
+        window.tcCall = {
+            startCall,
+            answerCall,
+            endCall,
+            showIncomingCall,
+            hideIncomingCall,
+            toggleMute,
+            toggleVideo,
+            toggleSpeaker,
+            toggleScreenShare,
+            getState: () => callState
+        };
+
+        // ─── Init ───
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+    })();
+</script>
