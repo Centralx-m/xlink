@@ -1,13 +1,46 @@
+/* ============================================================
+   css/themes/taagc-theme.css
+   TAAGC Brand Colors - Updated with luel.ai style
+   ============================================================ */
+
 :root {
-  --primary-green: #2E7D32;
-  --light-green: #4CAF50;
-  --dark-green: #1B5E20;
-  --gold: #FFA000;
+  /* Primary Colors - Deep Navy/Charcoal (like luel.ai) */
+  --primary-dark: #1A1A2E;
+  --primary-mid: #16213E;
+  --primary-green: #0F3460;
+  
+  /* Accent Colors - Gold/Amber (like luel.ai earnings) */
+  --gold: #FFB800;
+  --gold-light: #FFD700;
+  --gold-dark: #E6A500;
+  
+  /* Secondary Colors - Teal/Blue (like luel.ai buttons) */
+  --teal: #00B4D8;
+  --teal-light: #48CAE4;
+  --teal-dark: #0077B6;
+  
+  /* Neutrals */
   --white: #FFFFFF;
-  --light-gray: #F5F5F5;
+  --off-white: #F8F9FA;
+  --light-gray: #F0F0F0;
   --medium-gray: #E0E0E0;
-  --dark-gray: #424242;
-  --shadow: 0 4px 20px rgba(0,0,0,0.15);
-  --sent-bubble: #2E7D32;
+  --dark-gray: #2D2D2D;
+  --text-dark: #1A1A2E;
+  --text-light: #6B7280;
+  
+  /* Shadows & Effects */
+  --shadow: 0 4px 20px rgba(0,0,0,0.12);
+  --shadow-hover: 0 8px 30px rgba(0,0,0,0.18);
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.08);
+  
+  /* Chat Bubbles */
+  --sent-bubble: #0F3460;
   --received-bubble: #FFFFFF;
+  
+  /* Status Colors */
+  --success: #22C55E;
+  --warning: #FFB800;
+  --error: #EF4444;
+  --online: #22C55E;
+  --offline: #9CA3AF;
 }
