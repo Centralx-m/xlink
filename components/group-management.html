@@ -1,10 +1,8 @@
 <!-- ════════════════════════════════════════════════════════════
-     GROUP MANAGEMENT — TCHAT
-     Create, manage, and invite to groups
+     GROUP MANAGEMENT — TCHAT (Updated)
      ════════════════════════════════════════════════════════════ -->
 
 <style>
-    /* ─── Group Modal ─── */
     .tc-group-modal {
         display: none;
         position: fixed;
@@ -23,7 +21,6 @@
     .tc-group-modal.active {
         display: flex;
     }
-
     .tc-group-modal .modal-content {
         background: var(--tc-card, #141E30);
         border: 1px solid var(--tc-border, #2A3A5C);
@@ -33,8 +30,7 @@
         max-height: 90vh;
         overflow-y: auto;
         padding: 32px;
-        box-shadow: var(--tc-shadow-lg, 0 20px 60px rgba(0,0,0,0.5));
-        animation: tcSlideUp 0.3s ease;
+        box-shadow: var(--tc-shadow-lg);
     }
     .tc-group-modal .modal-header {
         display: flex;
@@ -61,7 +57,6 @@
         background: rgba(255,255,255,0.05);
         color: var(--tc-white, #FFFFFF);
     }
-
     .tc-group-modal .form-group {
         margin-bottom: 16px;
     }
@@ -91,13 +86,7 @@
         border-color: var(--tc-accent, #6C63FF);
         box-shadow: 0 0 0 4px var(--tc-accent-glow, rgba(108,99,255,0.15));
     }
-    .tc-group-modal .form-group textarea {
-        resize: vertical;
-        min-height: 60px;
-    }
-
-    /* ─── Member Selection ─── */
-    .tc-member-select {
+    .tc-group-modal .tc-member-select {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
@@ -107,7 +96,7 @@
         border-radius: var(--tc-radius-md, 12px);
         min-height: 44px;
     }
-    .tc-member-select .member-chip {
+    .tc-group-modal .tc-member-select .member-chip {
         display: flex;
         align-items: center;
         gap: 6px;
@@ -118,7 +107,7 @@
         font-size: var(--tc-xs, 11px);
         color: var(--tc-white, #FFFFFF);
     }
-    .tc-member-select .member-chip .remove-btn {
+    .tc-group-modal .tc-member-select .member-chip .remove-btn {
         background: transparent;
         border: none;
         color: var(--tc-gray, #8E98A3);
@@ -127,10 +116,10 @@
         padding: 0 2px;
         transition: color 0.2s;
     }
-    .tc-member-select .member-chip .remove-btn:hover {
+    .tc-group-modal .tc-member-select .member-chip .remove-btn:hover {
         color: var(--tc-red, #FF1744);
     }
-    .tc-member-select .member-input {
+    .tc-group-modal .tc-member-select .member-input {
         flex: 1;
         background: transparent;
         border: none;
@@ -140,12 +129,10 @@
         padding: 4px 8px;
         min-width: 60px;
     }
-    .tc-member-select .member-input:focus {
+    .tc-group-modal .tc-member-select .member-input:focus {
         outline: none;
     }
-
-    /* ─── Search Results ─── */
-    .tc-search-results {
+    .tc-group-modal .tc-search-results {
         max-height: 150px;
         overflow-y: auto;
         margin-top: 4px;
@@ -154,10 +141,10 @@
         border-radius: var(--tc-radius-md, 12px);
         display: none;
     }
-    .tc-search-results.active {
+    .tc-group-modal .tc-search-results.active {
         display: block;
     }
-    .tc-search-results .result-item {
+    .tc-group-modal .tc-search-results .result-item {
         display: flex;
         align-items: center;
         gap: 10px;
@@ -166,13 +153,13 @@
         transition: background 0.2s ease;
         border-bottom: 1px solid var(--tc-border, #2A3A5C);
     }
-    .tc-search-results .result-item:last-child {
+    .tc-group-modal .tc-search-results .result-item:last-child {
         border-bottom: none;
     }
-    .tc-search-results .result-item:hover {
+    .tc-group-modal .tc-search-results .result-item:hover {
         background: rgba(255,255,255,0.05);
     }
-    .tc-search-results .result-item .avatar {
+    .tc-group-modal .tc-search-results .result-item .avatar {
         width: 28px;
         height: 28px;
         border-radius: var(--tc-radius-full, 9999px);
@@ -184,17 +171,11 @@
         color: #fff;
         flex-shrink: 0;
     }
-    .tc-search-results .result-item .name {
+    .tc-group-modal .tc-search-results .result-item .name {
         flex: 1;
         font-size: var(--tc-sm, 13px);
         color: var(--tc-white, #FFFFFF);
     }
-    .tc-search-results .result-item .email {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-    }
-
-    /* ─── Buttons ─── */
     .tc-group-modal .btn-primary {
         width: 100%;
         padding: 12px;
@@ -210,127 +191,31 @@
     }
     .tc-group-modal .btn-primary:hover {
         transform: translateY(-2px);
-        box-shadow: var(--tc-shadow-accent, 0 8px 30px rgba(108,99,255,0.35));
+        box-shadow: var(--tc-shadow-accent);
     }
     .tc-group-modal .btn-primary:disabled {
         opacity: 0.5;
         cursor: not-allowed;
-        transform: none;
     }
-    .tc-group-modal .btn-secondary {
-        padding: 8px 16px;
-        background: transparent;
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        color: var(--tc-gray, #8E98A3);
-        cursor: pointer;
-        font-family: var(--tc-font, 'Inter', sans-serif);
-        transition: all 0.2s ease;
-    }
-    .tc-group-modal .btn-secondary:hover {
-        border-color: var(--tc-accent, #6C63FF);
-        color: var(--tc-white, #FFFFFF);
-    }
-
-    /* ─── Group List ─── */
-    .tc-group-list-item {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 12px 16px;
-        background: var(--tc-card, #141E30);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        margin-bottom: 8px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .tc-group-list-item:hover {
-        border-color: var(--tc-accent, #6C63FF);
-        transform: translateX(4px);
-    }
-    .tc-group-list-item .g-avatar {
-        width: 44px;
-        height: 44px;
-        border-radius: var(--tc-radius-full, 9999px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: var(--tc-lg, 18px);
-        flex-shrink: 0;
-        background: var(--tc-gradient-brand);
-    }
-    .tc-group-list-item .g-info {
-        flex: 1;
-        min-width: 0;
-    }
-    .tc-group-list-item .g-info .g-name {
-        font-weight: 500;
-        color: var(--tc-white, #FFFFFF);
-        font-size: var(--tc-sm, 13px);
-    }
-    .tc-group-list-item .g-info .g-members {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-    }
-    .tc-group-list-item .g-info .g-last-msg {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    .tc-group-list-item .g-meta {
-        text-align: right;
-        flex-shrink: 0;
-    }
-    .tc-group-list-item .g-meta .g-time {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-    }
-    .tc-group-list-item .g-meta .g-unread {
-        display: inline-block;
-        background: var(--tc-accent, #6C63FF);
-        color: #fff;
-        font-size: var(--tc-xs, 11px);
-        font-weight: 600;
-        padding: 1px 8px;
-        border-radius: var(--tc-radius-full, 9999px);
-        margin-top: 4px;
-    }
-
-    /* ─── Responsive ─── */
     @media (max-width: 480px) {
         .tc-group-modal .modal-content {
             padding: 20px;
-            margin: 10px;
-        }
-        .tc-group-modal .modal-header h2 {
-            font-size: var(--tc-lg, 18px);
         }
     }
 </style>
 
-<!-- ════════════════════════════════════════════════════════════
-     HTML
-     ════════════════════════════════════════════════════════════ -->
-
-<!-- ─── Group Modal ─── -->
+<!-- ─── HTML ─── -->
 <div class="tc-group-modal" id="tcGroupModal">
     <div class="modal-content">
         <div class="modal-header">
             <h2 id="tcGroupModalTitle">Create New Group</h2>
             <button class="close-btn" id="tcGroupModalClose">✕</button>
         </div>
-
         <form id="tcGroupForm">
-            <!-- Group Name -->
             <div class="form-group">
                 <label for="tcGroupName">Group Name</label>
                 <input type="text" id="tcGroupName" placeholder="Enter group name..." required maxlength="50" />
             </div>
-
-            <!-- Group Icon (emoji) -->
             <div class="form-group">
                 <label for="tcGroupIcon">Group Icon</label>
                 <select id="tcGroupIcon">
@@ -339,324 +224,192 @@
                     <option value="🏢">🏢 Company</option>
                     <option value="🎓">🎓 Education</option>
                     <option value="🏠">🏠 Family</option>
-                    <option value="🏀">🏀 Sports</option>
-                    <option value="🎮">🎮 Gaming</option>
-                    <option value="📚">📚 Study</option>
                     <option value="💻">💻 Tech</option>
-                    <option value="🌍">🌍 Global</option>
                     <option value="🚀">🚀 Project</option>
                     <option value="🎯">🎯 Goals</option>
                 </select>
             </div>
-
-            <!-- Description -->
             <div class="form-group">
                 <label for="tcGroupDescription">Description (optional)</label>
                 <textarea id="tcGroupDescription" placeholder="What's this group about?" maxlength="200"></textarea>
             </div>
-
-            <!-- Members -->
             <div class="form-group">
                 <label>Add Members</label>
                 <div class="tc-member-select" id="tcMemberSelect">
                     <div id="tcSelectedMembers" style="display:flex;flex-wrap:wrap;gap:4px;flex:1;"></div>
-                    <input type="text" class="member-input" id="tcMemberSearch" placeholder="Search users by name or email..." />
+                    <input type="text" class="member-input" id="tcMemberSearch" placeholder="Search users..." />
                 </div>
                 <div class="tc-search-results" id="tcSearchResults"></div>
-                <div style="font-size:var(--tc-xs,11px);color:var(--tc-gray, #8E98A3);margin-top:4px;">
-                    Start typing to search for users
-                </div>
             </div>
-
-            <!-- Submit -->
-            <button type="submit" class="btn-primary" id="tcGroupSubmit">
-                ✨ Create Group
-            </button>
+            <button type="submit" class="btn-primary" id="tcGroupSubmit">✨ Create Group</button>
         </form>
     </div>
 </div>
 
 <script>
-    // ════════════════════════════════════════════════════════════
-    // GROUP MANAGEMENT — JavaScript
-    // ════════════════════════════════════════════════════════════
+(function() {
+    'use strict';
 
-    (function() {
-        'use strict';
+    const modal = document.getElementById('tcGroupModal');
+    const closeBtn = document.getElementById('tcGroupModalClose');
+    const form = document.getElementById('tcGroupForm');
+    const groupName = document.getElementById('tcGroupName');
+    const groupIcon = document.getElementById('tcGroupIcon');
+    const groupDescription = document.getElementById('tcGroupDescription');
+    const memberSearch = document.getElementById('tcMemberSearch');
+    const searchResults = document.getElementById('tcSearchResults');
+    const selectedMembers = document.getElementById('tcSelectedMembers');
+    const submitBtn = document.getElementById('tcGroupSubmit');
 
-        console.log('👥 Group Management loaded');
+    let selected = [];
+    let searchTimeout = null;
 
-        // ─── DOM ───
-        const modal = document.getElementById('tcGroupModal');
-        const closeBtn = document.getElementById('tcGroupModalClose');
-        const form = document.getElementById('tcGroupForm');
-        const groupName = document.getElementById('tcGroupName');
-        const groupIcon = document.getElementById('tcGroupIcon');
-        const groupDescription = document.getElementById('tcGroupDescription');
-        const memberSearch = document.getElementById('tcMemberSearch');
-        const searchResults = document.getElementById('tcSearchResults');
-        const selectedMembers = document.getElementById('tcSelectedMembers');
-        const submitBtn = document.getElementById('tcGroupSubmit');
-        const modalTitle = document.getElementById('tcGroupModalTitle');
+    // ─── Mock Users ───
+    const mockUsers = [
+        { id: 'user1', displayName: 'John Doe', email: 'john@taagc.site', avatar: 'JD', color: '#6C63FF' },
+        { id: 'user2', displayName: 'Mary Grace', email: 'mary@taagc.site', avatar: 'MG', color: '#3B82F6' },
+        { id: 'user3', displayName: 'Peter Okonkwo', email: 'peter@taagc.site', avatar: 'PO', color: '#00C853' },
+        { id: 'user4', displayName: 'Chioma Eze', email: 'chioma@taagc.site', avatar: 'CE', color: '#FFB300' },
+        { id: 'user5', displayName: 'Samuel Ade', email: 'samuel@taagc.site', avatar: 'SA', color: '#FF1744' },
+    ];
 
-        // ─── State ───
-        let selected = [];
-        let editingGroup = null;
-        let searchTimeout = null;
-        let users = [];
+    function openModal() {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => groupName.focus(), 300);
+    }
 
-        // ─── Mock Users (Firebase Ready) ───
-        function getMockUsers() {
-            return [
-                { id: 'user1', displayName: 'John Doe', email: 'john@taagc.site', avatar: 'JD', color: '#6C63FF' },
-                { id: 'user2', displayName: 'Mary Grace', email: 'mary@taagc.site', avatar: 'MG', color: '#3B82F6' },
-                { id: 'user3', displayName: 'Peter Okonkwo', email: 'peter@taagc.site', avatar: 'PO', color: '#00C853' },
-                { id: 'user4', displayName: 'Chioma Eze', email: 'chioma@taagc.site', avatar: 'CE', color: '#FFB300' },
-                { id: 'user5', displayName: 'Samuel Ade', email: 'samuel@taagc.site', avatar: 'SA', color: '#FF1744' },
-                { id: 'user6', displayName: 'Faith Williams', email: 'faith@taagc.site', avatar: 'FW', color: '#00D4FF' },
-                { id: 'user7', displayName: 'David Okafor', email: 'david@taagc.site', avatar: 'DO', color: '#7B2FBE' },
-            ];
-        }
+    function closeModal() {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+        selected = [];
+        renderSelectedMembers();
+        memberSearch.value = '';
+        searchResults.classList.remove('active');
+        groupName.value = '';
+        groupDescription.value = '';
+    }
 
-        // ─── Open Modal ───
-        function openModal(group = null) {
-            editingGroup = group;
-            if (group) {
-                modalTitle.textContent = 'Edit Group';
-                submitBtn.textContent = '💾 Update Group';
-                groupName.value = group.name || '';
-                groupIcon.value = group.icon || '👥';
-                groupDescription.value = group.description || '';
-                selected = group.members || [];
+    function renderSelectedMembers() {
+        selectedMembers.innerHTML = selected.map(user => `
+            <span class="member-chip">
+                <span>${user.avatar || user.displayName?.slice(0,2).toUpperCase()}</span>
+                ${user.displayName}
+                <button type="button" class="remove-btn" data-user-id="${user.id}">✕</button>
+            </span>
+        `).join('');
+
+        selectedMembers.querySelectorAll('.remove-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = this.dataset.userId;
+                selected = selected.filter(u => u.id !== id);
                 renderSelectedMembers();
-            } else {
-                modalTitle.textContent = 'Create New Group';
-                submitBtn.textContent = '✨ Create Group';
-                resetForm();
-            }
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-            setTimeout(() => groupName.focus(), 300);
-        }
+                updateSearch();
+            });
+        });
+    }
 
-        // ─── Close Modal ───
-        function closeModal() {
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-            resetForm();
-            document.dispatchEvent(new CustomEvent('groupModalClosed'));
-        }
-
-        // ─── Reset Form ───
-        function resetForm() {
-            if (!editingGroup) {
-                groupName.value = '';
-                groupDescription.value = '';
-                selected = [];
-                renderSelectedMembers();
-            }
-            memberSearch.value = '';
+    function updateSearch() {
+        const query = memberSearch.value.trim().toLowerCase();
+        if (!query) {
             searchResults.classList.remove('active');
-            editingGroup = null;
+            return;
         }
 
-        // ─── Render Selected Members ───
-        function renderSelectedMembers() {
-            selectedMembers.innerHTML = selected.map(user => `
-                <span class="member-chip">
-                    <span>${user.avatar || user.displayName?.slice(0,2).toUpperCase() || '??'}</span>
-                    ${user.displayName || user.email}
-                    <button type="button" class="remove-btn" data-user-id="${user.id}">✕</button>
-                </span>
-            `).join('');
+        const results = mockUsers.filter(user => 
+            !selected.some(s => s.id === user.id) &&
+            (user.displayName.toLowerCase().includes(query) || 
+             user.email.toLowerCase().includes(query))
+        );
 
-            // Add remove handlers
-            selectedMembers.querySelectorAll('.remove-btn').forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    const id = this.dataset.userId;
-                    selected = selected.filter(u => u.id !== id);
-                    renderSelectedMembers();
-                    updateSearchResults();
-                });
-            });
-        }
-
-        // ─── Search Users ───
-        function searchUsers(query) {
-            if (!query || query.length < 1) {
-                searchResults.classList.remove('active');
-                return;
-            }
-
-            const q = query.toLowerCase();
-            const allUsers = getMockUsers();
-            const currentUser = window.currentUser || { id: 'user1' };
-            
-            const results = allUsers.filter(user => 
-                user.id !== currentUser.id &&
-                !selected.some(s => s.id === user.id) &&
-                (user.displayName?.toLowerCase().includes(q) || 
-                 user.email?.toLowerCase().includes(q))
-            );
-
-            if (results.length === 0) {
-                searchResults.innerHTML = `
-                    <div style="padding:12px;color:var(--tc-gray);font-size:var(--tc-sm);text-align:center;">
-                        No users found
-                    </div>
-                `;
-                searchResults.classList.add('active');
-                return;
-            }
-
-            searchResults.innerHTML = results.map(user => `
-                <div class="result-item" data-user='${JSON.stringify(user)}'>
-                    <div class="avatar" style="background:${user.color || '#6C63FF'}">
-                        ${user.avatar || user.displayName?.slice(0,2).toUpperCase() || '??'}
-                    </div>
-                    <div class="name">${user.displayName}</div>
-                    <div class="email">${user.email}</div>
-                </div>
-            `).join('');
-
-            // Add click handlers
-            searchResults.querySelectorAll('.result-item').forEach(item => {
-                item.addEventListener('click', function() {
-                    const user = JSON.parse(this.dataset.user);
-                    if (!selected.some(s => s.id === user.id)) {
-                        selected.push(user);
-                        renderSelectedMembers();
-                        memberSearch.value = '';
-                        searchResults.classList.remove('active');
-                        updateSearchResults();
-                    }
-                });
-            });
-
+        if (results.length === 0) {
+            searchResults.innerHTML = `<div style="padding:12px;color:var(--tc-gray);text-align:center;">No users found</div>`;
             searchResults.classList.add('active');
+            return;
         }
 
-        // ─── Update Search Results ───
-        function updateSearchResults() {
-            const query = memberSearch.value.trim();
-            if (query) {
-                searchUsers(query);
-            } else {
-                searchResults.classList.remove('active');
-            }
-        }
+        searchResults.innerHTML = results.map(user => `
+            <div class="result-item" data-user='${JSON.stringify(user)}'>
+                <div class="avatar" style="background:${user.color}">${user.avatar}</div>
+                <div class="name">${user.displayName}</div>
+                <div style="font-size:var(--tc-xs);color:var(--tc-gray);">${user.email}</div>
+            </div>
+        `).join('');
 
-        // ─── Create/Update Group ───
-        function submitGroup(e) {
-            e.preventDefault();
-
-            const name = groupName.value.trim();
-            if (!name) {
-                alert('Please enter a group name');
-                groupName.focus();
-                return;
-            }
-
-            if (selected.length === 0) {
-                alert('Please add at least one member');
-                memberSearch.focus();
-                return;
-            }
-
-            const groupData = {
-                name: name,
-                icon: groupIcon.value,
-                description: groupDescription.value.trim(),
-                members: selected,
-                type: 'group',
-                createdBy: window.currentUser?.id || 'user1',
-                createdAt: new Date().toISOString()
-            };
-
-            console.log('👥 Group data:', groupData);
-
-            // Dispatch to parent for Firebase
-            document.dispatchEvent(new CustomEvent('groupCreated', {
-                detail: { 
-                    group: groupData,
-                    editing: !!editingGroup,
-                    groupId: editingGroup?.id
-                }
-            }));
-
-            // Show success
-            const originalText = submitBtn.textContent;
-            submitBtn.textContent = '✅ ' + (editingGroup ? 'Updated!' : 'Created!');
-            submitBtn.style.background = 'var(--tc-green)';
-            setTimeout(() => {
-                submitBtn.textContent = originalText;
-                submitBtn.style.background = '';
-            }, 2000);
-
-            // Close after success
-            setTimeout(closeModal, 500);
-        }
-
-        // ─── Event Listeners ───
-        function setupEventListeners() {
-            // Close modal
-            closeBtn.addEventListener('click', closeModal);
-            modal.addEventListener('click', function(e) {
-                if (e.target === this) closeModal();
-            });
-
-            // Escape key
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && modal.classList.contains('active')) {
-                    closeModal();
+        searchResults.querySelectorAll('.result-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const user = JSON.parse(this.dataset.user);
+                if (!selected.some(s => s.id === user.id)) {
+                    selected.push(user);
+                    renderSelectedMembers();
+                    memberSearch.value = '';
+                    searchResults.classList.remove('active');
                 }
             });
+        });
 
-            // Search input
-            memberSearch.addEventListener('input', function() {
-                clearTimeout(searchTimeout);
-                searchTimeout = setTimeout(() => {
-                    updateSearchResults();
-                }, 300);
-            });
+        searchResults.classList.add('active');
+    }
 
-            memberSearch.addEventListener('focus', function() {
-                if (this.value.trim()) updateSearchResults();
-            });
-
-            // Form submit
-            form.addEventListener('submit', submitGroup);
-
-            // Keyboard shortcut: Ctrl+G to open group modal
-            document.addEventListener('keydown', function(e) {
-                if ((e.ctrlKey || e.metaKey) && e.key === 'g') {
-                    e.preventDefault();
-                    openModal();
-                }
-            });
-
-            // Listen for "New Group" from parent
-            document.addEventListener('newGroup', function() {
-                openModal();
-            });
+    // ─── Form Submit ───
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = groupName.value.trim();
+        if (!name) {
+            alert('Please enter a group name');
+            groupName.focus();
+            return;
+        }
+        if (selected.length === 0) {
+            alert('Please add at least one member');
+            memberSearch.focus();
+            return;
         }
 
-        // ─── Public API ───
-        window.tcGroupManager = {
-            openModal,
-            closeModal,
-            openEditModal: (group) => openModal(group),
-            getSelectedMembers: () => selected,
-            setUsers: (userList) => { users = userList; }
+        const groupData = {
+            name: name,
+            icon: groupIcon.value,
+            description: groupDescription.value.trim(),
+            members: selected
         };
 
-        // ─── Init ───
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', setupEventListeners);
-        } else {
-            setupEventListeners();
-        }
+        document.dispatchEvent(new CustomEvent('groupCreated', {
+            detail: { group: groupData }
+        }));
 
-    })();
+        closeModal();
+    });
+
+    // ─── Event Listeners ───
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeModal();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'g') {
+            e.preventDefault();
+            openModal();
+        }
+    });
+
+    memberSearch.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(updateSearch, 300);
+    });
+
+    memberSearch.addEventListener('focus', function() {
+        if (this.value.trim()) updateSearch();
+    });
+
+    // ─── Listen for new group event ───
+    document.addEventListener('newGroup', openModal);
+
+    console.log('👥 Group Management loaded');
+
+})();
 </script>
