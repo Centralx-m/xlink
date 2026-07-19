@@ -1,0 +1,237 @@
+<!-- ════════════════════════════════════════════════════════════
+     HEADER COMPONENT — TCHAT
+     Self-contained with inline styles + theme variables
+     ════════════════════════════════════════════════════════════ -->
+
+<style>
+    /* ─── Header Styles (inline) ─── */
+    .tc-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: var(--tc-header-height, 64px);
+        background: rgba(10, 22, 40, 0.92);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--tc-border, #2A3A5C);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        z-index: 1000;
+        transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .tc-header-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    /* ─── Hamburger ─── */
+    .tc-hamburger {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        cursor: pointer;
+        padding: 8px;
+        background: transparent;
+        border: none;
+    }
+    .tc-hamburger span {
+        display: block;
+        width: 24px;
+        height: 2px;
+        background: var(--tc-white, #FFFFFF);
+        border-radius: var(--tc-radius-full, 9999px);
+        transition: all 0.3s ease;
+    }
+    .tc-hamburger.active span:nth-child(1) {
+        transform: rotate(45deg) translate(4px, 4px);
+    }
+    .tc-hamburger.active span:nth-child(2) {
+        opacity: 0;
+    }
+    .tc-hamburger.active span:nth-child(3) {
+        transform: rotate(-45deg) translate(4px, -4px);
+    }
+
+    /* ─── Brand ─── */
+    .tc-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: var(--tc-xl, 22px);
+        font-weight: 800;
+        text-decoration: none;
+        color: var(--tc-white, #FFFFFF);
+    }
+    .tc-brand .icon {
+        font-size: var(--tc-2xl, 28px);
+        background: var(--tc-gradient-brand);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .tc-brand .name {
+        background: var(--tc-gradient-brand);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .tc-brand .badge {
+        font-size: var(--tc-xs, 11px);
+        font-weight: 500;
+        color: var(--tc-gray, #8E98A3);
+        -webkit-text-fill-color: var(--tc-gray, #8E98A3);
+        padding: 2px 10px;
+        border: 1px solid var(--tc-border, #2A3A5C);
+        border-radius: var(--tc-radius-full, 9999px);
+    }
+
+    /* ─── Search ─── */
+    .tc-header-center {
+        flex: 1;
+        max-width: 500px;
+        margin: 0 20px;
+    }
+    .tc-search-wrapper {
+        display: flex;
+        align-items: center;
+        background: rgba(10, 22, 40, 0.6);
+        border: 1px solid var(--tc-border, #2A3A5C);
+        border-radius: var(--tc-radius-full, 9999px);
+        padding: 0 16px;
+        transition: all 0.3s ease;
+    }
+    .tc-search-wrapper:focus-within {
+        border-color: var(--tc-accent, #6C63FF);
+        box-shadow: 0 0 0 4px var(--tc-accent-glow, rgba(108, 99, 255, 0.25));
+    }
+    .tc-search-wrapper .search-icon {
+        font-size: 16px;
+        opacity: 0.5;
+    }
+    .tc-search-wrapper input {
+        width: 100%;
+        padding: 10px 12px;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--tc-white, #FFFFFF);
+        font-size: var(--tc-sm, 13px);
+        font-family: var(--tc-font, 'Inter', sans-serif);
+    }
+    .tc-search-wrapper input::placeholder {
+        color: var(--tc-gray, #8E98A3);
+    }
+
+    /* ─── Header Right ─── */
+    .tc-header-right {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .tc-header-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: transparent;
+        border: none;
+        border-radius: var(--tc-radius-full, 9999px);
+        color: var(--tc-gray, #8E98A3);
+        font-size: 20px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+    .tc-header-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--tc-white, #FFFFFF);
+    }
+    .tc-header-btn .badge-dot {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 8px;
+        height: 8px;
+        background: var(--tc-red, #FF1744);
+        border-radius: var(--tc-radius-full, 9999px);
+        border: 2px solid var(--tc-primary, #0A1628);
+    }
+
+    /* ─── Avatar ─── */
+    .tc-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--tc-radius-full, 9999px);
+        background: var(--tc-gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: var(--tc-sm, 13px);
+        color: var(--tc-white, #FFFFFF);
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+    .tc-avatar:hover {
+        border-color: var(--tc-accent, #6C63FF);
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+        .tc-hamburger { display: flex; }
+        .tc-header-center { display: none; }
+        .tc-header-right .hide-mobile { display: none; }
+        .tc-header { padding: 0 16px; }
+        .tc-brand .badge { display: none; }
+    }
+    @media (max-width: 480px) {
+        .tc-brand .name { font-size: var(--tc-lg, 18px); }
+        .tc-header-right { gap: 2px; }
+        .tc-header-btn { width: 36px; height: 36px; font-size: 18px; }
+    }
+</style>
+
+<!-- ─── HTML ─── -->
+<header class="tc-header" role="banner">
+    <!-- Left -->
+    <div class="tc-header-left">
+        <button class="tc-hamburger" id="tcHamburger" aria-label="Toggle sidebar">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <a href="#" class="tc-brand">
+            <span class="icon">✦</span>
+            <span class="name">TCHAT</span>
+            <span class="badge">v2.0</span>
+        </a>
+    </div>
+
+    <!-- Center -->
+    <div class="tc-header-center">
+        <div class="tc-search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search chats, contacts, files..." id="tcSearchInput" />
+        </div>
+    </div>
+
+    <!-- Right -->
+    <div class="tc-header-right">
+        <button class="tc-header-btn hide-mobile" title="AI Assistant" id="tcAiBtn">🤖</button>
+        <button class="tc-header-btn hide-mobile" title="Tasks" id="tcTasksBtn">📋</button>
+        <button class="tc-header-btn" title="Notifications" id="tcNotifBtn">
+            🔔
+            <span class="badge-dot"></span>
+        </button>
+        <button class="tc-header-btn" title="Settings" id="tcSettingsBtn">⚙️</button>
+        <div class="tc-avatar" title="Profile" id="tcAvatar">JD</div>
+    </div>
+</header>
