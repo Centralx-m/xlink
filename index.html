@@ -35,14 +35,14 @@
     <div class="main-content">
       <!-- Sidebar -->
       <div class="tchat-sidebar" id="chatSidebar">
-        <div class="sidebar-profile" onclick="goToProfile()">
+        <div class="sidebar-profile" id="sidebarProfile">
           <div class="profile-avatar">
-            <div class="avatar-circle" id="sidebarAvatar">JD</div>
+            <div class="avatar-circle" id="sidebarAvatar">G</div>
             <span class="online-dot"></span>
           </div>
           <div class="profile-info">
-            <span class="profile-name" id="sidebarName">John Doe</span>
-            <span class="profile-status">🟢 Online</span>
+            <span class="profile-name" id="sidebarName">Guest</span>
+            <span class="profile-status" id="sidebarStatus">🔴 Offline</span>
           </div>
           <i class="fas fa-chevron-right profile-arrow"></i>
         </div>
@@ -51,7 +51,7 @@
           <div class="balance-icon"><i class="fas fa-wallet"></i></div>
           <div class="balance-info">
             <span class="balance-label">Total Balance</span>
-            <span class="balance-amount" id="sidebarBalanceDisplay">₦342.50</span>
+            <span class="balance-amount" id="sidebarBalanceDisplay">₦0.00</span>
           </div>
           <button class="withdraw-btn-small" id="sidebarWithdrawBtn">
             <i class="fas fa-arrow-up-right-from-square"></i> Withdraw
@@ -65,33 +65,11 @@
         </div>
 
         <div class="sidebar-chat-list" id="chatList">
-          <!-- Chat items will be injected here -->
-          <div class="chat-item" onclick="alert('Login to chat')">
-            <div class="chat-avatar">
-              <div class="avatar-circle bot">🤖</div>
-            </div>
+          <div class="chat-item disabled">
+            <div class="chat-avatar"><div class="avatar-circle">🔒</div></div>
             <div class="chat-info">
-              <div class="row">
-                <span class="name">TAAGC Bot</span>
-                <span class="time">12:45 PM</span>
-              </div>
-              <div class="row">
-                <span class="message-preview">🔒 Login to chat</span>
-              </div>
-            </div>
-          </div>
-          <div class="chat-item" onclick="alert('Login to chat')">
-            <div class="chat-avatar">
-              <div class="avatar-circle">JD</div>
-            </div>
-            <div class="chat-info">
-              <div class="row">
-                <span class="name">John Doe</span>
-                <span class="time">2:30 PM</span>
-              </div>
-              <div class="row">
-                <span class="message-preview">🔒 Login to chat</span>
-              </div>
+              <div class="row"><span class="name">Login to chat</span></div>
+              <div class="row"><span class="message-preview">Sign in to start chatting</span></div>
             </div>
           </div>
         </div>
@@ -104,25 +82,22 @@
         </nav>
 
         <div class="sidebar-actions">
-          <button class="sidebar-action" onclick="goToSettings()">
-            <i class="fas fa-cog"></i> Settings
-          </button>
-          <button class="sidebar-action danger" onclick="handleLogout()">
-            <i class="fas fa-sign-out-alt"></i> Logout
-          </button>
+          <button class="sidebar-action" id="settingsBtn"><i class="fas fa-cog"></i> Settings</button>
+          <button class="sidebar-action danger" id="logoutBtn" style="display:none;"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
       </div>
 
       <!-- Page Content -->
       <div class="page-content" id="pageContent">
-        <div style="padding: 20px; text-align: center; color: var(--text-light);">
-          <i class="fas fa-comment-dots" style="font-size: 48px; opacity: 0.3; margin-bottom: 16px; display: block;"></i>
-          <h3>Welcome to Tchat</h3>
+        <div id="welcomeMessage" style="padding: 40px 20px; text-align: center; color: var(--text-light);">
+          <i class="fas fa-comment-dots" style="font-size: 64px; opacity: 0.2; margin-bottom: 20px; display: block;"></i>
+          <h2 style="color: var(--text-dark);">Welcome to Tchat</h2>
           <p style="max-width: 300px; margin: 8px auto;">Login or sign up to start chatting and earning money</p>
-          <button class="auth-btn primary" style="margin-top: 16px; max-width: 200px;" onclick="showLoginModal()">
+          <button class="auth-btn primary" style="margin-top: 20px; max-width: 200px;" onclick="document.getElementById('showLoginBtn').click()">
             <i class="fas fa-sign-in-alt"></i> Get Started
           </button>
         </div>
+        <div id="chatListContainer" style="display:none;"></div>
       </div>
     </div>
 
@@ -132,10 +107,10 @@
       <a href="#" class="footer-item" onclick="alert('Status coming soon')"><i class="fas fa-circle"></i><span>Status</span></a>
       <a href="#" class="footer-item" onclick="alert('Calls coming soon')"><i class="fas fa-phone"></i><span>Calls</span></a>
       <a href="#" class="footer-item" onclick="alert('Camera coming soon')"><i class="fas fa-camera"></i><span>Camera</span></a>
-      <a href="#" class="footer-item" onclick="goToSettings()"><i class="fas fa-cog"></i><span>Settings</span></a>
+      <a href="#" class="footer-item" id="settingsFooterBtn"><i class="fas fa-cog"></i><span>Settings</span></a>
     </footer>
 
-    <!-- ===== SIDEBAR OVERLAY (Mobile) ===== -->
+    <!-- ===== SIDEBAR OVERLAY ===== -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- ===== CHAT VIEW ===== -->
@@ -155,12 +130,6 @@
         </div>
       </div>
       <div class="messages-area" id="messagesArea">
-        <div class="message-row received">
-          <div class="bubble received">
-            <div class="message-text">Hello! Welcome to Tchat.</div>
-            <div class="message-meta"><span>12:45 PM</span></div>
-          </div>
-        </div>
         <div class="typing-indicator hidden" id="typingIndicator">
           <div class="typing-dots"><span></span><span></span><span></span></div>
           <span class="typing-text">TAAGC Bot is typing...</span>
@@ -242,12 +211,102 @@
 
   </div>
 
-  <script>
-    // ============================================================
-    // SIMPLE JAVASCRIPT FOR DEMO
-    // ============================================================
+  <!-- ========================================================== -->
+  <!-- FIREBASE + APP SCRIPT                                      -->
+  <!-- ========================================================== -->
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js",
+        "firebase/storage": "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js"
+      }
+    }
+  </script>
 
-    // ---- Functions ----
+  <script type="module">
+    // ============================================================
+    // FIREBASE CONFIG - REPLACE WITH YOUR VALUES
+    // ============================================================
+    import { initializeApp } from 'firebase/app';
+    import { 
+      getAuth, 
+      onAuthStateChanged, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword,
+      signOut,
+      updateProfile 
+    } from 'firebase/auth';
+    import { 
+      getFirestore, 
+      collection, 
+      query, 
+      where, 
+      orderBy, 
+      onSnapshot, 
+      addDoc, 
+      doc, 
+      getDoc, 
+      updateDoc, 
+      serverTimestamp,
+      setDoc
+    } from 'firebase/firestore';
+
+    // 🔥 REPLACE THIS WITH YOUR FIREBASE CONFIG
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    console.log('🔥 Firebase initialized');
+
+    // ============================================================
+    // DOM REFS
+    // ============================================================
+    const dom = {
+      sidebarAvatar: document.getElementById('sidebarAvatar'),
+      sidebarName: document.getElementById('sidebarName'),
+      sidebarStatus: document.getElementById('sidebarStatus'),
+      sidebarBalance: document.getElementById('sidebarBalanceDisplay'),
+      authButtons: document.getElementById('authButtons'),
+      loginBtn: document.getElementById('showLoginBtn'),
+      signupBtn: document.getElementById('showSignupBtn'),
+      logoutBtn: document.getElementById('logoutBtn'),
+      settingsBtn: document.getElementById('settingsBtn'),
+      sendBtn: document.getElementById('sendBtn'),
+      messageInput: document.getElementById('messageInput'),
+      chatView: document.getElementById('chatView'),
+      closeChat: document.getElementById('closeChat'),
+      chatList: document.getElementById('chatList'),
+      welcomeMessage: document.getElementById('welcomeMessage'),
+      chatListContainer: document.getElementById('chatListContainer'),
+      hamburgerBtn: document.getElementById('hamburgerBtn'),
+      sidebar: document.getElementById('chatSidebar'),
+      overlay: document.getElementById('sidebarOverlay'),
+    };
+
+    // ============================================================
+    // STATE
+    // ============================================================
+    let currentUser = null;
+    let isLoggedIn = false;
+    let userBalance = 0;
+    let currentChatId = null;
+    let messageUnsubscribe = null;
+
+    // ============================================================
+    // AUTH FUNCTIONS
+    // ============================================================
     function showLoginModal() {
       document.getElementById('loginModal').classList.add('active');
       document.getElementById('signupModal').classList.remove('active');
@@ -263,59 +322,415 @@
       document.getElementById('signupModal').classList.remove('active');
     }
 
-    function goToSettings() {
-      alert('⚙️ Settings page (demo)');
-    }
-
-    function goToProfile() {
-      alert('👤 Profile page (demo)');
-    }
-
-    function handleLogout() {
-      if (confirm('Are you sure you want to sign out?')) {
-        alert('👋 Logged out (demo)');
-      }
-    }
-
-    // ---- Modal Events ----
-    document.getElementById('showLoginBtn').addEventListener('click', showLoginModal);
-    document.getElementById('showSignupBtn').addEventListener('click', showSignupModal);
-    document.getElementById('closeLoginModal').addEventListener('click', closeAllModals);
-    document.getElementById('closeSignupModal').addEventListener('click', closeAllModals);
-    document.getElementById('switchToSignup').addEventListener('click', function(e) {
-      e.preventDefault();
-      showSignupModal();
-    });
-    document.getElementById('switchToLogin').addEventListener('click', function(e) {
-      e.preventDefault();
-      showLoginModal();
-    });
-
-    // ---- Close modals on backdrop click ----
+    // Close modals on backdrop click
     document.querySelectorAll('.auth-modal').forEach(modal => {
       modal.addEventListener('click', function(e) {
         if (e.target === this) closeAllModals();
       });
     });
 
-    // ---- Hamburger menu ----
-    const hamburgerBtn = document.getElementById('hamburgerBtn');
-    const sidebar = document.getElementById('chatSidebar');
-    const overlay = document.getElementById('sidebarOverlay');
+    document.getElementById('closeLoginModal').addEventListener('click', closeAllModals);
+    document.getElementById('closeSignupModal').addEventListener('click', closeAllModals);
 
-    hamburgerBtn.addEventListener('click', function() {
+    document.getElementById('switchToSignup').addEventListener('click', function(e) {
+      e.preventDefault();
+      showSignupModal();
+    });
+
+    document.getElementById('switchToLogin').addEventListener('click', function(e) {
+      e.preventDefault();
+      showLoginModal();
+    });
+
+    dom.loginBtn.addEventListener('click', showLoginModal);
+    dom.signupBtn.addEventListener('click', showSignupModal);
+
+    // ============================================================
+    // LOGIN
+    // ============================================================
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        console.log('✅ Logged in:', userCredential.user.email);
+        closeAllModals();
+        this.reset();
+      } catch (error) {
+        alert('❌ Login failed: ' + error.message);
+      }
+    });
+
+    // ============================================================
+    // SIGNUP
+    // ============================================================
+    document.getElementById('signupForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(userCredential.user, { displayName: name });
+        
+        // Create user document in Firestore
+        await setDoc(doc(db, 'users', userCredential.user.uid), {
+          uid: userCredential.user.uid,
+          email: email,
+          displayName: name,
+          photoURL: null,
+          createdAt: serverTimestamp(),
+          lastSeen: serverTimestamp(),
+          balance: 0,
+          totalEarned: 0
+        });
+        
+        console.log('✅ Account created:', name);
+        closeAllModals();
+        this.reset();
+      } catch (error) {
+        alert('❌ Signup failed: ' + error.message);
+      }
+    });
+
+    // ============================================================
+    // LOGOUT
+    // ============================================================
+    dom.logoutBtn.addEventListener('click', async function() {
+      if (confirm('Are you sure you want to sign out?')) {
+        try {
+          await signOut(auth);
+          console.log('👋 Logged out');
+        } catch (error) {
+          alert('❌ Logout failed: ' + error.message);
+        }
+      }
+    });
+
+    // ============================================================
+    // UPDATE UI BASED ON AUTH STATE
+    // ============================================================
+    function updateUI(user) {
+      if (user) {
+        currentUser = user;
+        isLoggedIn = true;
+        
+        // Show user info in sidebar
+        dom.sidebarAvatar.textContent = user.displayName?.charAt(0).toUpperCase() || 'U';
+        dom.sidebarName.textContent = user.displayName || 'User';
+        dom.sidebarStatus.textContent = '🟢 Online';
+        
+        // Show logout, hide auth buttons
+        dom.authButtons.style.display = 'none';
+        dom.logoutBtn.style.display = 'flex';
+        
+        // Update send button
+        dom.sendBtn.textContent = 'Send';
+        dom.sendBtn.disabled = false;
+        
+        // Load user balance
+        loadUserBalance(user.uid);
+        
+        // Load chats
+        loadChats(user.uid);
+        
+        // Hide welcome, show chat list
+        dom.welcomeMessage.style.display = 'none';
+        dom.chatListContainer.style.display = 'block';
+        
+      } else {
+        currentUser = null;
+        isLoggedIn = false;
+        
+        // Show guest info
+        dom.sidebarAvatar.textContent = 'G';
+        dom.sidebarName.textContent = 'Guest';
+        dom.sidebarStatus.textContent = '🔴 Offline';
+        dom.sidebarBalance.textContent = '₦0.00';
+        
+        // Show auth buttons, hide logout
+        dom.authButtons.style.display = 'flex';
+        dom.logoutBtn.style.display = 'none';
+        
+        // Update send button
+        dom.sendBtn.textContent = '🔒 Login';
+        dom.sendBtn.disabled = true;
+        
+        // Show welcome, hide chat list
+        dom.welcomeMessage.style.display = 'block';
+        dom.chatListContainer.style.display = 'none';
+        dom.chatList.innerHTML = `
+          <div class="chat-item disabled">
+            <div class="chat-avatar"><div class="avatar-circle">🔒</div></div>
+            <div class="chat-info">
+              <div class="row"><span class="name">Login to chat</span></div>
+              <div class="row"><span class="message-preview">Sign in to start chatting</span></div>
+            </div>
+          </div>
+        `;
+        
+        // Close chat view if open
+        dom.chatView.classList.remove('active');
+        if (messageUnsubscribe) {
+          messageUnsubscribe();
+          messageUnsubscribe = null;
+        }
+      }
+    }
+
+    // ============================================================
+    // LOAD USER BALANCE
+    // ============================================================
+    async function loadUserBalance(uid) {
+      try {
+        const userRef = doc(db, 'users', uid);
+        const userDoc = await getDoc(userRef);
+        if (userDoc.exists()) {
+          const data = userDoc.data();
+          userBalance = data.balance || 0;
+          dom.sidebarBalance.textContent = `₦${userBalance.toFixed(2)}`;
+        }
+      } catch (error) {
+        console.error('Error loading balance:', error);
+      }
+    }
+
+    // ============================================================
+    // LOAD CHATS FROM FIRESTORE
+    // ============================================================
+    function loadChats(uid) {
+      const q = query(
+        collection(db, 'conversations'),
+        where('participants', 'array-contains', uid),
+        orderBy('lastMessageAt', 'desc')
+      );
+
+      const unsubscribe = onSnapshot(q, (snapshot) => {
+        const chats = [];
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          chats.push({ id: doc.id, ...data });
+        });
+        renderChatList(chats);
+      });
+
+      return unsubscribe;
+    }
+
+    // ============================================================
+    // RENDER CHAT LIST
+    // ============================================================
+    function renderChatList(chats) {
+      if (chats.length === 0) {
+        dom.chatList.innerHTML = `
+          <div class="chat-item disabled">
+            <div class="chat-avatar"><div class="avatar-circle">💬</div></div>
+            <div class="chat-info">
+              <div class="row"><span class="name">No chats yet</span></div>
+              <div class="row"><span class="message-preview">Start a conversation</span></div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      dom.chatList.innerHTML = chats.map(chat => `
+        <div class="chat-item" data-id="${chat.id}" onclick="window.openChat('${chat.id}')">
+          <div class="chat-avatar">
+            <div class="avatar-circle ${chat.isBot ? 'bot' : ''}">
+              ${chat.avatar || '👤'}
+              ${chat.isBot ? '<span class="ai-badge">AI</span>' : ''}
+            </div>
+          </div>
+          <div class="chat-info">
+            <div class="row">
+              <span class="name">${chat.name || 'Unknown'}</span>
+              <span class="time">${chat.lastMessageTime || ''}</span>
+            </div>
+            <div class="row">
+              <span class="message-preview">${chat.lastMessage || 'Start chatting'}</span>
+              ${chat.unreadCount > 0 ? `<span class="unread">${chat.unreadCount}</span>` : ''}
+            </div>
+            ${chat.earnRate > 0 ? `<div class="earn-tag">💰 ₦${chat.earnRate.toFixed(2)}/msg</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================================
+    // OPEN CHAT
+    // ============================================================
+    window.openChat = function(chatId) {
+      if (!isLoggedIn) { showLoginModal(); return; }
+      
+      currentChatId = chatId;
+      dom.chatView.classList.add('active');
+      
+      // Load messages for this chat
+      loadMessages(chatId);
+    };
+
+    // ============================================================
+    // LOAD MESSAGES
+    // ============================================================
+    function loadMessages(conversationId) {
+      if (messageUnsubscribe) {
+        messageUnsubscribe();
+        messageUnsubscribe = null;
+      }
+
+      const messagesRef = collection(db, 'conversations', conversationId, 'messages');
+      const q = query(messagesRef, orderBy('createdAt', 'asc'));
+
+      messageUnsubscribe = onSnapshot(q, (snapshot) => {
+        const messages = [];
+        snapshot.forEach((doc) => {
+          messages.push({ id: doc.id, ...doc.data() });
+        });
+        renderMessages(messages);
+      });
+    }
+
+    // ============================================================
+    // RENDER MESSAGES
+    // ============================================================
+    function renderMessages(messages) {
+      const area = document.getElementById('messagesArea');
+      if (!area) return;
+
+      const typingIndicator = document.getElementById('typingIndicator');
+      
+      const msgsHtml = messages.map(msg => {
+        const isOwn = msg.senderId === currentUser?.uid;
+        return `
+          <div class="message-row ${isOwn ? 'sent' : 'received'}">
+            <div class="bubble ${isOwn ? 'sent' : 'received'}">
+              <div class="message-text">${msg.text || ''}</div>
+              <div class="message-meta">
+                <span>${msg.createdAt ? new Date(msg.createdAt.toDate()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+                ${isOwn ? '<i class="fas fa-check-double"></i>' : ''}
+              </div>
+            </div>
+            ${msg.earned ? `<div class="earn-badge">💰 +₦${msg.earned.toFixed(2)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      area.innerHTML = msgsHtml;
+      if (typingIndicator) area.appendChild(typingIndicator);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    // ============================================================
+    // SEND MESSAGE
+    // ============================================================
+    dom.sendBtn.addEventListener('click', sendMessage);
+    dom.messageInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    async function sendMessage() {
+      if (!isLoggedIn) { showLoginModal(); return; }
+      if (!currentChatId) return;
+      
+      const text = dom.messageInput.value.trim();
+      if (!text) return;
+
+      try {
+        const messagesRef = collection(db, 'conversations', currentChatId, 'messages');
+        await addDoc(messagesRef, {
+          text: text,
+          senderId: currentUser.uid,
+          senderName: currentUser.displayName || 'User',
+          createdAt: serverTimestamp(),
+          read: false,
+          earned: 0
+        });
+
+        // Update conversation
+        const convRef = doc(db, 'conversations', currentChatId);
+        await updateDoc(convRef, {
+          lastMessage: text,
+          lastMessageAt: serverTimestamp()
+        });
+
+        dom.messageInput.value = '';
+        dom.messageInput.focus();
+
+      } catch (error) {
+        console.error('Error sending message:', error);
+        alert('Failed to send message');
+      }
+    }
+
+    // ============================================================
+    // CLOSE CHAT
+    // ============================================================
+    dom.closeChat.addEventListener('click', function() {
+      dom.chatView.classList.remove('active');
+      if (messageUnsubscribe) {
+        messageUnsubscribe();
+        messageUnsubscribe = null;
+      }
+    });
+
+    // ============================================================
+    // HAMBURGER MENU
+    // ============================================================
+    dom.hamburgerBtn.addEventListener('click', function() {
       this.classList.toggle('active');
-      sidebar.classList.toggle('open');
-      overlay.classList.toggle('active');
+      dom.sidebar.classList.toggle('open');
+      dom.overlay.classList.toggle('active');
     });
 
-    overlay.addEventListener('click', function() {
+    dom.overlay.addEventListener('click', function() {
       this.classList.remove('active');
-      sidebar.classList.remove('open');
-      hamburgerBtn.classList.remove('active');
+      dom.sidebar.classList.remove('open');
+      dom.hamburgerBtn.classList.remove('active');
     });
 
-    // ---- Password toggle ----
+    // ============================================================
+    // SETTINGS
+    // ============================================================
+    dom.settingsBtn.addEventListener('click', function() {
+      if (isLoggedIn) {
+        alert('⚙️ Settings page (coming soon)');
+      } else {
+        showLoginModal();
+      }
+    });
+
+    document.getElementById('settingsFooterBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      if (isLoggedIn) {
+        alert('⚙️ Settings page (coming soon)');
+      } else {
+        showLoginModal();
+      }
+    });
+
+    // ============================================================
+    // WITHDRAW
+    // ============================================================
+    document.getElementById('sidebarWithdrawBtn').addEventListener('click', function() {
+      if (!isLoggedIn) { showLoginModal(); return; }
+      alert(`💳 Withdraw ₦${userBalance.toFixed(2)}\n\nMinimum: ₦5.00\n\nProcessing: 1-3 business days`);
+    });
+
+    // ============================================================
+    // NEW CHAT
+    // ============================================================
+    document.getElementById('newChatBtn').addEventListener('click', function() {
+      if (!isLoggedIn) { showLoginModal(); return; }
+      alert('✏️ Start a new chat (coming soon)');
+    });
+
+    // ============================================================
+    // PASSWORD TOGGLE
+    // ============================================================
     document.querySelectorAll('.toggle-password').forEach(btn => {
       btn.addEventListener('click', function() {
         const input = this.parentElement.querySelector('input');
@@ -330,34 +745,15 @@
       });
     });
 
-    // ---- Chat view ----
-    document.getElementById('closeChat').addEventListener('click', function() {
-      document.getElementById('chatView').classList.remove('active');
+    // ============================================================
+    // AUTH STATE OBSERVER
+    // ============================================================
+    onAuthStateChanged(auth, (user) => {
+      updateUI(user);
     });
 
-    document.querySelectorAll('.chat-item').forEach(item => {
-      item.addEventListener('click', function() {
-        document.getElementById('chatView').classList.add('active');
-      });
-    });
-
-    // ---- Send message ----
-    document.getElementById('sendBtn').addEventListener('click', function() {
-      const input = document.getElementById('messageInput');
-      if (input.value.trim()) {
-        alert('🔒 Please login to send messages');
-        showLoginModal();
-      }
-    });
-
-    document.getElementById('messageInput').addEventListener('keypress', function(e) {
-      if (e.key === 'Enter' && this.value.trim()) {
-        alert('🔒 Please login to send messages');
-        showLoginModal();
-      }
-    });
-
-    console.log('🌾 Tchat loaded successfully!');
+    console.log('🌾 Tchat with Firebase loaded successfully!');
+    console.log('📝 Replace firebaseConfig with your own values');
   </script>
 </body>
 </html>
