@@ -1,6 +1,6 @@
 <!-- ============================================================
      settings.html
-     Settings Page - App Settings
+     SETTINGS PAGE - Only settings content (everything else in sidebar)
      ============================================================ -->
 <!DOCTYPE html>
 <html lang="en">
@@ -13,14 +13,6 @@
 </head>
 <body>
   <div class="settings-page">
-    <!-- Settings Header -->
-    <div class="settings-page-header">
-      <button class="back-btn" onclick="window.location.href='home.html'">
-        <i class="fas fa-arrow-left"></i>
-      </button>
-      <h2>Settings</h2>
-    </div>
-
     <!-- Settings Content -->
     <div class="settings-page-content">
       <!-- Account Section -->
@@ -72,17 +64,22 @@
       </div>
 
       <!-- Logout Button -->
-      <button class="settings-logout-btn" onclick="if(confirm('Are you sure you want to sign out?')){localStorage.clear();window.location.href='index.html';}">
+      <button class="settings-logout-btn" onclick="handleLogout()">
         <i class="fas fa-sign-out-alt"></i> Sign Out
       </button>
 
       <!-- Version -->
-      <div class="settings-version">
-        Version 1.0.0
-      </div>
+      <div class="settings-version">Version 1.0.0</div>
     </div>
   </div>
 
-  <script src="js/modules/settings.js"></script>
+  <script>
+    function handleLogout() {
+      if (confirm('Are you sure you want to sign out?')) {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
 </body>
 </html>
