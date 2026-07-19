@@ -11,21 +11,132 @@
   <div class="tchat-app" id="app">
 
     <!-- ===== HEADER ===== -->
-    <div id="headerContainer"></div>
-
-    <!-- ===== SIDEBAR OVERLAY ===== -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <header class="tchat-header" id="mainHeader">
+      <div class="header-left">
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+        <div class="brand">
+          <i class="fas fa-seedling"></i>
+          <h1>Tchat</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <i class="fas fa-camera"></i>
+        <i class="fas fa-ellipsis-v"></i>
+        <div class="auth-buttons" id="authButtons">
+          <button class="auth-btn-header" id="showLoginBtn">Login</button>
+          <button class="auth-btn-header primary" id="showSignupBtn">Sign Up</button>
+        </div>
+      </div>
+    </header>
 
     <!-- ===== MAIN CONTENT ===== -->
-    <div class="main-content" id="mainContent">
-      <div id="sidebarContainer"></div>
+    <div class="main-content">
+      <!-- Sidebar -->
+      <div class="tchat-sidebar" id="chatSidebar">
+        <div class="sidebar-profile" onclick="goToProfile()">
+          <div class="profile-avatar">
+            <div class="avatar-circle" id="sidebarAvatar">JD</div>
+            <span class="online-dot"></span>
+          </div>
+          <div class="profile-info">
+            <span class="profile-name" id="sidebarName">John Doe</span>
+            <span class="profile-status">🟢 Online</span>
+          </div>
+          <i class="fas fa-chevron-right profile-arrow"></i>
+        </div>
+
+        <div class="sidebar-balance">
+          <div class="balance-icon"><i class="fas fa-wallet"></i></div>
+          <div class="balance-info">
+            <span class="balance-label">Total Balance</span>
+            <span class="balance-amount" id="sidebarBalanceDisplay">₦342.50</span>
+          </div>
+          <button class="withdraw-btn-small" id="sidebarWithdrawBtn">
+            <i class="fas fa-arrow-up-right-from-square"></i> Withdraw
+          </button>
+        </div>
+
+        <div class="sidebar-search">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search chats or users..." id="searchInput" />
+          <button class="new-chat-btn" id="newChatBtn"><i class="fas fa-pen"></i></button>
+        </div>
+
+        <div class="sidebar-chat-list" id="chatList">
+          <!-- Chat items will be injected here -->
+          <div class="chat-item" onclick="alert('Login to chat')">
+            <div class="chat-avatar">
+              <div class="avatar-circle bot">🤖</div>
+            </div>
+            <div class="chat-info">
+              <div class="row">
+                <span class="name">TAAGC Bot</span>
+                <span class="time">12:45 PM</span>
+              </div>
+              <div class="row">
+                <span class="message-preview">🔒 Login to chat</span>
+              </div>
+            </div>
+          </div>
+          <div class="chat-item" onclick="alert('Login to chat')">
+            <div class="chat-avatar">
+              <div class="avatar-circle">JD</div>
+            </div>
+            <div class="chat-info">
+              <div class="row">
+                <span class="name">John Doe</span>
+                <span class="time">2:30 PM</span>
+              </div>
+              <div class="row">
+                <span class="message-preview">🔒 Login to chat</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-link active"><i class="fas fa-comment-dots"></i> Chats</a>
+          <a href="#" class="nav-link" onclick="alert('Status coming soon')"><i class="fas fa-circle"></i> Status</a>
+          <a href="#" class="nav-link" onclick="alert('Calls coming soon')"><i class="fas fa-phone"></i> Calls</a>
+          <a href="#" class="nav-link" onclick="alert('Camera coming soon')"><i class="fas fa-camera"></i> Camera</a>
+        </nav>
+
+        <div class="sidebar-actions">
+          <button class="sidebar-action" onclick="goToSettings()">
+            <i class="fas fa-cog"></i> Settings
+          </button>
+          <button class="sidebar-action danger" onclick="handleLogout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Page Content -->
       <div class="page-content" id="pageContent">
-        <!-- Pages loaded dynamically -->
+        <div style="padding: 20px; text-align: center; color: var(--text-light);">
+          <i class="fas fa-comment-dots" style="font-size: 48px; opacity: 0.3; margin-bottom: 16px; display: block;"></i>
+          <h3>Welcome to Tchat</h3>
+          <p style="max-width: 300px; margin: 8px auto;">Login or sign up to start chatting and earning money</p>
+          <button class="auth-btn primary" style="margin-top: 16px; max-width: 200px;" onclick="showLoginModal()">
+            <i class="fas fa-sign-in-alt"></i> Get Started
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- ===== FOOTER ===== -->
-    <div id="footerContainer"></div>
+    <footer class="tchat-footer" id="mainFooter">
+      <a href="#" class="footer-item active"><i class="fas fa-comment-dots"></i><span>Chats</span></a>
+      <a href="#" class="footer-item" onclick="alert('Status coming soon')"><i class="fas fa-circle"></i><span>Status</span></a>
+      <a href="#" class="footer-item" onclick="alert('Calls coming soon')"><i class="fas fa-phone"></i><span>Calls</span></a>
+      <a href="#" class="footer-item" onclick="alert('Camera coming soon')"><i class="fas fa-camera"></i><span>Camera</span></a>
+      <a href="#" class="footer-item" onclick="goToSettings()"><i class="fas fa-cog"></i><span>Settings</span></a>
+    </footer>
+
+    <!-- ===== SIDEBAR OVERLAY (Mobile) ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- ===== CHAT VIEW ===== -->
     <div class="chat-view" id="chatView">
@@ -34,8 +145,8 @@
         <div class="chat-user">
           <div class="avatar-circle small bot" id="chatAvatar">🤖</div>
           <div class="info">
-            <span class="name" id="chatPartnerName">Loading...</span>
-            <span class="status" id="chatStatus">🟢 Online</span>
+            <span class="name" id="chatPartnerName">TAAGC Bot</span>
+            <span class="status" id="chatStatus">🟢 Online · ₦0.50/msg</span>
           </div>
         </div>
         <div class="actions">
@@ -44,9 +155,15 @@
         </div>
       </div>
       <div class="messages-area" id="messagesArea">
+        <div class="message-row received">
+          <div class="bubble received">
+            <div class="message-text">Hello! Welcome to Tchat.</div>
+            <div class="message-meta"><span>12:45 PM</span></div>
+          </div>
+        </div>
         <div class="typing-indicator hidden" id="typingIndicator">
           <div class="typing-dots"><span></span><span></span><span></span></div>
-          <span class="typing-text">Typing...</span>
+          <span class="typing-text">TAAGC Bot is typing...</span>
         </div>
       </div>
       <div class="chat-input-area">
@@ -59,7 +176,7 @@
       </div>
     </div>
 
-    <!-- ===== AUTH MODALS ===== -->
+    <!-- ===== LOGIN MODAL ===== -->
     <div class="auth-modal" id="loginModal">
       <div class="auth-modal-content">
         <button class="auth-modal-close" id="closeLoginModal"><i class="fas fa-times"></i></button>
@@ -89,6 +206,7 @@
       </div>
     </div>
 
+    <!-- ===== SIGNUP MODAL ===== -->
     <div class="auth-modal" id="signupModal">
       <div class="auth-modal-content">
         <button class="auth-modal-close" id="closeSignupModal"><i class="fas fa-times"></i></button>
@@ -124,6 +242,122 @@
 
   </div>
 
-  <script type="module" src="js/app.js"></script>
+  <script>
+    // ============================================================
+    // SIMPLE JAVASCRIPT FOR DEMO
+    // ============================================================
+
+    // ---- Functions ----
+    function showLoginModal() {
+      document.getElementById('loginModal').classList.add('active');
+      document.getElementById('signupModal').classList.remove('active');
+    }
+
+    function showSignupModal() {
+      document.getElementById('signupModal').classList.add('active');
+      document.getElementById('loginModal').classList.remove('active');
+    }
+
+    function closeAllModals() {
+      document.getElementById('loginModal').classList.remove('active');
+      document.getElementById('signupModal').classList.remove('active');
+    }
+
+    function goToSettings() {
+      alert('⚙️ Settings page (demo)');
+    }
+
+    function goToProfile() {
+      alert('👤 Profile page (demo)');
+    }
+
+    function handleLogout() {
+      if (confirm('Are you sure you want to sign out?')) {
+        alert('👋 Logged out (demo)');
+      }
+    }
+
+    // ---- Modal Events ----
+    document.getElementById('showLoginBtn').addEventListener('click', showLoginModal);
+    document.getElementById('showSignupBtn').addEventListener('click', showSignupModal);
+    document.getElementById('closeLoginModal').addEventListener('click', closeAllModals);
+    document.getElementById('closeSignupModal').addEventListener('click', closeAllModals);
+    document.getElementById('switchToSignup').addEventListener('click', function(e) {
+      e.preventDefault();
+      showSignupModal();
+    });
+    document.getElementById('switchToLogin').addEventListener('click', function(e) {
+      e.preventDefault();
+      showLoginModal();
+    });
+
+    // ---- Close modals on backdrop click ----
+    document.querySelectorAll('.auth-modal').forEach(modal => {
+      modal.addEventListener('click', function(e) {
+        if (e.target === this) closeAllModals();
+      });
+    });
+
+    // ---- Hamburger menu ----
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sidebar = document.getElementById('chatSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    hamburgerBtn.addEventListener('click', function() {
+      this.classList.toggle('active');
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('active');
+    });
+
+    overlay.addEventListener('click', function() {
+      this.classList.remove('active');
+      sidebar.classList.remove('open');
+      hamburgerBtn.classList.remove('active');
+    });
+
+    // ---- Password toggle ----
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const input = this.parentElement.querySelector('input');
+        const icon = this.querySelector('i');
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.className = 'fas fa-eye-slash';
+        } else {
+          input.type = 'password';
+          icon.className = 'fas fa-eye';
+        }
+      });
+    });
+
+    // ---- Chat view ----
+    document.getElementById('closeChat').addEventListener('click', function() {
+      document.getElementById('chatView').classList.remove('active');
+    });
+
+    document.querySelectorAll('.chat-item').forEach(item => {
+      item.addEventListener('click', function() {
+        document.getElementById('chatView').classList.add('active');
+      });
+    });
+
+    // ---- Send message ----
+    document.getElementById('sendBtn').addEventListener('click', function() {
+      const input = document.getElementById('messageInput');
+      if (input.value.trim()) {
+        alert('🔒 Please login to send messages');
+        showLoginModal();
+      }
+    });
+
+    document.getElementById('messageInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && this.value.trim()) {
+        alert('🔒 Please login to send messages');
+        showLoginModal();
+      }
+    });
+
+    console.log('🌾 Tchat loaded successfully!');
+  </script>
 </body>
 </html>
