@@ -13,7 +13,13 @@ import {
   updateProfile,
   signOut,
   updatePassword,
-  sendEmailVerification
+  sendEmailVerification,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithPhoneNumber,
+  RecaptchaVerifier,
+  PhoneAuthProvider,
+  linkWithCredential
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { 
   getFirestore, 
@@ -35,7 +41,8 @@ import {
   arrayUnion,
   arrayRemove,
   increment,
-  runTransaction
+  runTransaction,
+  Timestamp
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { 
   getStorage, 
@@ -61,11 +68,19 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
+// ─── Auth ───
 export const auth = getAuth(app);
+export const googleProvider = new GoogleAuthProvider();
+
+// ─── Firestore ───
 export const db = getFirestore(app);
+
+// ─── Storage ───
 export const storage = getStorage(app);
 
+// ─── Re-export all functions ───
 export {
+  // Auth
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -74,6 +89,13 @@ export {
   signOut,
   updatePassword,
   sendEmailVerification,
+  signInWithPopup,
+  signInWithPhoneNumber,
+  RecaptchaVerifier,
+  PhoneAuthProvider,
+  linkWithCredential,
+  
+  // Firestore
   collection,
   doc,
   setDoc,
@@ -93,6 +115,9 @@ export {
   arrayRemove,
   increment,
   runTransaction,
+  Timestamp,
+  
+  // Storage
   ref,
   uploadBytes,
   getDownloadURL,
@@ -100,4 +125,4 @@ export {
   uploadBytesResumable
 };
 
-console.log('🔥 Firebase initialized - TAAGC Tchat');
+console.log('🔥 Firebase initialized - TAAGC Tchat v2.0');
