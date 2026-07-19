@@ -1,0 +1,87 @@
+<!-- ============================================================
+     profile.html
+     Profile Page - User Profile with Balance
+     ============================================================ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Profile · Tchat</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="profile-page">
+    <!-- Profile Header -->
+    <div class="profile-page-header">
+      <button class="back-btn" onclick="window.location.href='home.html'">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <h2>Profile</h2>
+      <button class="edit-btn"><i class="fas fa-edit"></i></button>
+    </div>
+
+    <!-- Profile Content -->
+    <div class="profile-page-content">
+      <div class="profile-avatar-large">
+        <div class="avatar-circle large" id="profileAvatarLarge">JD</div>
+        <button class="change-avatar-btn"><i class="fas fa-camera"></i></button>
+      </div>
+      <h2 id="profileName">John Doe</h2>
+      <span class="profile-status-badge" id="profileStatusBadge">🟢 Online</span>
+
+      <!-- Balance Card -->
+      <div class="balance-card">
+        <div class="balance-icon"><i class="fas fa-wallet"></i></div>
+        <div class="balance-info">
+          <span class="balance-label">Total Balance</span>
+          <span class="balance-amount" id="profileBalanceDisplay">₦342.50</span>
+        </div>
+        <button class="withdraw-btn-small" id="profileWithdrawBtn">
+          <i class="fas fa-arrow-up-right-from-square"></i> Withdraw
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="profile-stats">
+        <div class="stat-item">
+          <span class="stat-value" id="totalEarned">₦342.50</span>
+          <span class="stat-label">Total Earned</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-value" id="messagesSent">1,234</span>
+          <span class="stat-label">Messages Sent</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-value" id="chatStreak">7</span>
+          <span class="stat-label">Day Streak</span>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="profile-settings">
+        <div class="settings-item" onclick="alert('Edit Profile')">
+          <i class="fas fa-user-edit"></i><span>Edit Profile</span><i class="fas fa-chevron-right"></i>
+        </div>
+        <div class="settings-item" onclick="alert('Notifications')">
+          <i class="fas fa-bell"></i><span>Notifications</span><i class="fas fa-chevron-right"></i>
+        </div>
+        <div class="settings-item" onclick="alert('Privacy')">
+          <i class="fas fa-lock"></i><span>Privacy</span><i class="fas fa-chevron-right"></i>
+        </div>
+        <div class="settings-item" onclick="alert('Withdraw Earnings')">
+          <i class="fas fa-arrow-up-right-from-square"></i><span>Withdraw Earnings</span><i class="fas fa-chevron-right"></i>
+        </div>
+        <div class="settings-item danger" onclick="if(confirm('Sign out?')){localStorage.clear();window.location.href='index.html';}">
+          <i class="fas fa-sign-out-alt"></i><span>Sign Out</span><i class="fas fa-chevron-right"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/modules/profile.js"></script>
+</body>
+</html>
