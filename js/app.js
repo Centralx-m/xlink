@@ -1,6 +1,6 @@
 // ============================================================
 // js/app.js
-// Main Application - Loads all components and pages
+// Main Application - Loads all components and handles routing
 // ============================================================
 
 import { renderChatList } from './modules/sidebar.js';
@@ -55,7 +55,10 @@ async function loadComponent(id, url) {
   try {
     const response = await fetch(url);
     const html = await response.text();
-    document.getElementById(id).innerHTML = html;
+    const container = document.getElementById(id);
+    if (container) {
+      container.innerHTML = html;
+    }
     return true;
   } catch (error) {
     console.error(`Failed to load ${url}:`, error);
@@ -67,7 +70,6 @@ async function loadAllComponents() {
   await loadComponent('headerContainer', 'components/ui/Header.html');
   await loadComponent('sidebarContainer', 'components/ui/Sidebar.html');
   await loadComponent('footerContainer', 'components/ui/Footer.html');
-  await loadComponent('sidebarOverlayContainer', 'components/ui/Sidebar.html');
   
   // Re-initialize after components are loaded
   initApp();
@@ -77,15 +79,6 @@ async function loadAllComponents() {
 // NAVIGATION
 // ============================================================
 export function navigateTo(page) {
-  // Hide all pages
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  
-  // Show target page
-  const target = document.getElementById(`page-${page}`);
-  if (target) {
-    target.classList.add('active');
-  }
-  
   // Update footer active tab
   document.querySelectorAll('.footer-item').forEach(item => {
     item.classList.toggle('active', item.dataset.tab === page);
@@ -100,7 +93,7 @@ export function navigateTo(page) {
 // ============================================================
 export function toggleSidebar() {
   const sidebar = document.getElementById('sidebarContainer');
-  const overlay = document.getElementById('sidebarOverlayContainer');
+  const overlay = document.getElementById('sidebarOverlay');
   if (sidebar) {
     sidebar.classList.toggle('open');
     overlay.classList.toggle('active');
@@ -109,7 +102,7 @@ export function toggleSidebar() {
 
 export function closeSidebar() {
   const sidebar = document.getElementById('sidebarContainer');
-  const overlay = document.getElementById('sidebarOverlayContainer');
+  const overlay = document.getElementById('sidebarOverlay');
   if (sidebar) {
     sidebar.classList.remove('open');
     overlay.classList.remove('active');
@@ -146,6 +139,17 @@ export function updateAuthUI() {
 }
 
 // ============================================================
+// PROFILE FUNCTIONS
+// ============================================================
+export function openProfile() {
+  if (!isLoggedIn) {
+    showLoginModal();
+    return;
+  }
+  window.location.href = 'profile.html';
+}
+
+// ============================================================
 // INITIALIZE APP
 // ============================================================
 export function initApp() {
@@ -157,11 +161,17 @@ export function initApp() {
   // Update UI
   updateAuthUI();
   
-  // Render chat list
-  renderChatList(chats, isLoggedIn);
+  // Render chat list if on home page
+  const chatList = document.getElementById('chatList');
+  if (chatList) {
+    renderChatList(chats, isLoggedIn);
+  }
   
-  // Render messages
-  renderMessages(messages);
+  // Render messages if on chat page
+  const messagesArea = document.getElementById('messagesArea');
+  if (messagesArea) {
+    renderMessages(messages);
+  }
   
   // Set balance if logged in
   if (isLoggedIn) {
@@ -173,7 +183,7 @@ export function initApp() {
   // EVENT LISTENERS
   // ============================================================
   
-  // Send message
+  // Send message (chat page)
   const sendBtn = document.getElementById('sendBtn');
   const messageInput = document.getElementById('messageInput');
   
@@ -190,10 +200,13 @@ export function initApp() {
   });
   
   // Close chat
-  document.getElementById('closeChat')?.addEventListener('click', closeChat);
+  document.getElementById('closeChat')?.addEventListener('click', () => {
+    window.location.href = 'home.html';
+  });
   
-  // Search
-  document.getElementById('searchInput')?.addEventListener('input', (e) => {
+  // Search (home page)
+  const searchInput = document.getElementById('searchInput');
+  searchInput?.addEventListener('input', (e) => {
     const filtered = chats.filter(c => 
       c.name.toLowerCase().includes(e.target.value.toLowerCase())
     );
@@ -202,31 +215,11 @@ export function initApp() {
   
   // Hamburger menu
   document.getElementById('hamburgerBtn')?.addEventListener('click', toggleSidebar);
-  document.getElementById('sidebarOverlayContainer')?.addEventListener('click', closeSidebar);
+  document.getElementById('sidebarOverlay')?.addEventListener('click', closeSidebar);
   
   // Login/Signup buttons
   document.getElementById('showLoginBtn')?.addEventListener('click', showLoginModal);
   document.getElementById('showSignupBtn')?.addEventListener('click', showSignupModal);
-  
-  // Profile button in sidebar
-  document.getElementById('sidebarProfileBtn')?.addEventListener('click', () => {
-    if (!isLoggedIn) { showLoginModal(); return; }
-    openProfileModal();
-    closeSidebar();
-  });
-  
-  // Settings button in sidebar
-  document.getElementById('sidebarSettingsBtn')?.addEventListener('click', () => {
-    navigateTo('settings');
-  });
-  
-  // Logout button in sidebar
-  document.getElementById('sidebarLogoutBtn')?.addEventListener('click', () => {
-    if (confirm('Are you sure you want to sign out?')) {
-      logoutUser();
-      closeSidebar();
-    }
-  });
   
   console.log('🌾 Tchat loaded successfully!');
   console.log('💡 Login/Signup are modal overlays on the same page.');
