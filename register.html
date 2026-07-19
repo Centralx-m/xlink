@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Register · Tchat</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <div class="auth-page">
+    
+    <!-- ===== HEADER ===== -->
+    <header class="tchat-header" id="mainHeader">
+      <div class="header-left">
+        <a href="index.html" class="back-link">
+          <i class="fas fa-arrow-left"></i>
+        </a>
+        <div class="brand">
+          <i class="fas fa-seedling"></i>
+          <h1>Tchat</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="login.html" class="auth-btn-header">Login</a>
+      </div>
+    </header>
+
+    <!-- ===== REGISTER FORM ===== -->
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <i class="fas fa-seedling"></i>
+          <h1>Create Account</h1>
+          <p>Start chatting and earning money today</p>
+        </div>
+
+        <form id="registerForm" class="auth-form">
+          <div id="authMessage" class="auth-message hidden"></div>
+
+          <div class="form-group">
+            <label for="registerName">
+              <i class="fas fa-user"></i> Full Name
+            </label>
+            <input 
+              type="text" 
+              id="registerName" 
+              placeholder="John Doe" 
+              required 
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="registerEmail">
+              <i class="fas fa-envelope"></i> Email Address
+            </label>
+            <input 
+              type="email" 
+              id="registerEmail" 
+              placeholder="you@example.com" 
+              required 
+              autocomplete="email"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="registerPassword">
+              <i class="fas fa-lock"></i> Password
+            </label>
+            <div class="password-wrapper">
+              <input 
+                type="password" 
+                id="registerPassword" 
+                placeholder="Create a strong password" 
+                required 
+                minlength="6"
+                autocomplete="new-password"
+              />
+              <button type="button" class="toggle-password" id="togglePassword">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <span class="password-hint">Must be at least 6 characters</span>
+          </div>
+
+          <div class="form-group">
+            <label for="registerConfirmPassword">
+              <i class="fas fa-check-circle"></i> Confirm Password
+            </label>
+            <div class="password-wrapper">
+              <input 
+                type="password" 
+                id="registerConfirmPassword" 
+                placeholder="Confirm your password" 
+                required 
+                autocomplete="new-password"
+              />
+            </div>
+          </div>
+
+          <div class="form-group terms">
+            <label class="checkbox-label">
+              <input type="checkbox" id="agreeTerms" required />
+              <span>
+                I agree to the <a href="#" target="_blank">Terms of Service</a> 
+                and <a href="#" target="_blank">Privacy Policy</a>
+              </span>
+            </label>
+          </div>
+
+          <button type="submit" class="auth-btn primary" id="registerBtn">
+            <i class="fas fa-user-plus"></i> Create Account
+          </button>
+
+          <div class="auth-divider">
+            <span>or</span>
+          </div>
+
+          <p class="auth-switch">
+            Already have an account? <a href="login.html">Sign In</a>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="tchat-footer" id="mainFooter">
+      <p>&copy; 2026 TAAGC. All rights reserved.</p>
+    </footer>
+
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- FIREBASE + AUTH SCRIPT                                     -->
+  <!-- ========================================================== -->
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    // ============================================================
+    // FIREBASE CONFIG - YOUR CREDENTIALS
+    // ============================================================
+    import { initializeApp } from 'firebase/app';
+    import { 
+      getAuth, 
+      createUserWithEmailAndPassword,
+      updateProfile
+    } from 'firebase/auth';
+    import { 
+      getFirestore, 
+      doc, 
+      setDoc, 
+      serverTimestamp 
+    } from 'firebase/firestore';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB19fKuMp_E2fXJeoPDK7EhUeTE80SIYnU",
+      authDomain: "tchat-26536.firebaseapp.com",
+      projectId: "tchat-26536",
+      storageBucket: "tchat-26536.firebasestorage.app",
+      messagingSenderId: "880145634022",
+      appId: "1:880145634022:web:38f3bbe5f60487075ae127",
+      measurementId: "G-Y1DTZ1CQ23"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ============================================================
+    // DOM REFS
+    // ============================================================
+    const form = document.getElementById('registerForm');
+    const nameInput = document.getElementById('registerName');
+    const emailInput = document.getElementById('registerEmail');
+    const passwordInput = document.getElementById('registerPassword');
+    const confirmInput = document.getElementById('registerConfirmPassword');
+    const registerBtn = document.getElementById('registerBtn');
+    const messageEl = document.getElementById('authMessage');
+    const togglePassword = document.getElementById('togglePassword');
+    const agreeTerms = document.getElementById('agreeTerms');
+
+    // ============================================================
+    // CHECK IF ALREADY LOGGED IN
+    // ============================================================
+    const user = JSON.parse(localStorage.getItem('tchat_user'));
+    if (user && user.loggedIn) {
+      window.location.href = 'home.html';
+    }
+
+    // ============================================================
+    // SHOW MESSAGE
+    // ============================================================
+    function showMessage(message, type = 'error') {
+      messageEl.textContent = message;
+      messageEl.className = `auth-message ${type}`;
+      messageEl.classList.remove('hidden');
+    }
+
+    function hideMessage() {
+      messageEl.classList.add('hidden');
+    }
+
+    // ============================================================
+    // TOGGLE PASSWORD VISIBILITY
+    // ============================================================
+    togglePassword.addEventListener('click', function() {
+      const icon = this.querySelector('i');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        passwordInput.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    });
+
+    // ============================================================
+    // REGISTER SUBMIT
+    // ============================================================
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      hideMessage();
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const confirm = confirmInput.value;
+      const agree = agreeTerms.checked;
+
+      // Validation
+      if (!name || !email || !password || !confirm) {
+        showMessage('Please fill in all fields', 'error');
+        return;
+      }
+
+      if (name.length < 2) {
+        showMessage('Name must be at least 2 characters', 'error');
+        return;
+      }
+
+      if (!email.includes('@')) {
+        showMessage('Please enter a valid email address', 'error');
+        return;
+      }
+
+      if (password.length < 6) {
+        showMessage('Password must be at least 6 characters', 'error');
+        return;
+      }
+
+      if (password !== confirm) {
+        showMessage('Passwords do not match', 'error');
+        return;
+      }
+
+      if (!agree) {
+        showMessage('You must agree to the Terms of Service', 'error');
+        return;
+      }
+
+      // Show loading state
+      registerBtn.disabled = true;
+      registerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        
+        // Update profile
+        await updateProfile(userCredential.user, { displayName: name });
+
+        // Create user document in Firestore
+        await setDoc(doc(db, 'users', userCredential.user.uid), {
+          uid: userCredential.user.uid,
+          email: email,
+          displayName: name,
+          photoURL: null,
+          createdAt: serverTimestamp(),
+          lastSeen: serverTimestamp(),
+          balance: 0,
+          totalEarned: 0,
+          isOnline: true,
+          messagesSent: 0
+        });
+
+        // Store user data
+        const userData = {
+          uid: userCredential.user.uid,
+          email: email,
+          displayName: name,
+          loggedIn: true
+        };
+        localStorage.setItem('tchat_user', JSON.stringify(userData));
+
+        showMessage('✅ Account created successfully! Redirecting...', 'success');
+        
+        setTimeout(() => {
+          window.location.href = 'home.html';
+        }, 800);
+
+      } catch (error) {
+        let errorMessage = 'Registration failed. Please try again.';
+        if (error.code === 'auth/email-already-in-use') {
+          errorMessage = 'This email is already registered. Please login.';
+        } else if (error.code === 'auth/weak-password') {
+          errorMessage = 'Password is too weak. Use at least 6 characters.';
+        } else if (error.code === 'auth/invalid-email') {
+          errorMessage = 'Invalid email address format.';
+        }
+        showMessage('❌ ' + errorMessage, 'error');
+      }
+
+      // Reset button
+      registerBtn.disabled = false;
+      registerBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+    });
+
+    // ============================================================
+    // ENTER KEY TO SUBMIT
+    // ============================================================
+    confirmInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        form.dispatchEvent(new Event('submit'));
+      }
+    });
+
+    // ============================================================
+    // PASSWORD STRENGTH INDICATOR
+    // ============================================================
+    passwordInput.addEventListener('input', function() {
+      const value = this.value;
+      const hint = this.parentElement.parentElement.querySelector('.password-hint');
+      if (value.length === 0) {
+        hint.textContent = 'Must be at least 6 characters';
+        hint.style.color = 'var(--text-light)';
+      } else if (value.length < 6) {
+        hint.textContent = '⚠️ Too short - use at least 6 characters';
+        hint.style.color = '#EF4444';
+      } else if (value.length >= 8 && /[A-Z]/.test(value) && /[0-9]/.test(value)) {
+        hint.textContent = '✅ Strong password!';
+        hint.style.color = '#22C55E';
+      } else {
+        hint.textContent = '✅ Good - add numbers and capitals for extra strength';
+        hint.style.color = '#FFB800';
+      }
+    });
+
+    console.log('🔐 Register page loaded with Firebase (tchat-26536)');
+  </script>
+</body>
+</html>
