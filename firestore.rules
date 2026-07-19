@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() { return request.auth != null; }
+    function isUser(uid) { return request.auth.uid == uid; }
+    function isAdmin(uid) { return get(/databases/$(database)/documents/users/$(uid)).data.role == 'admin'; }
+    function isChatParticipant(chatId, uid) { return uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants; }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (isUser(userId) || isAdmin(request.auth.uid));
+      allow write: if isAuthenticated() && isUser(userId);
+      allow create: if isAuthenticated() && isUser(userId);
+      allow delete: if isAuthenticated() && (isUser(userId) || isAdmin(request.auth.uid));
+    }
+
+    match /chats/{chatId} {
+      allow read: if isAuthenticated() && isChatParticipant(chatId, request.auth.uid);
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && isChatParticipant(chatId, request.auth.uid);
+      allow delete: if isAuthenticated() && isAdmin(request.auth.uid);
+    }
+
+    match /messages/{messageId} {
+      allow read: if isAuthenticated() && isChatParticipant(resource.data.chatId, request.auth.uid);
+      allow create: if isAuthenticated() && isChatParticipant(request.resource.data.chatId, request.auth.uid) && request.resource.data.senderId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.senderId == request.auth.uid;
+      allow delete: if isAuthenticated() && (resource.data.senderId == request.auth.uid || isAdmin(request.auth.uid));
+    }
+
+    match /calls/{callId} {
+      allow read: if isAuthenticated() && (resource.data.callerId == request.auth.uid || resource.data.calleeId == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.callerId == request.auth.uid;
+      allow update: if isAuthenticated() && (resource.data.callerId == request.auth.uid || resource.data.calleeId == request.auth.uid);
+      allow delete: if isAuthenticated() && isAdmin(request.auth.uid);
+    }
+
+    match /users/{userId}/notifications/{notificationId} {
+      allow read: if isAuthenticated() && isUser(userId);
+      allow write: if isAuthenticated() && isUser(userId);
+      allow delete: if isAuthenticated() && isUser(userId);
+    }
+
+    match /typingIndicators/{chatId} {
+      allow read: if isAuthenticated() && isChatParticipant(chatId, request.auth.uid);
+      allow write: if isAuthenticated() && isChatParticipant(chatId, request.auth.uid);
+    }
+
+    match /groupInvites/{inviteId} {
+      allow read: if isAuthenticated() && (resource.data.inviteeId == request.auth.uid || resource.data.inviterId == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.inviterId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.inviteeId == request.auth.uid;
+      allow delete: if isAuthenticated() && (resource.data.inviterId == request.auth.uid || resource.data.inviteeId == request.auth.uid);
+    }
+
+    match /iceCandidates/{candidateId} {
+      allow read: if isAuthenticated() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.from == request.auth.uid;
+      allow delete: if isAuthenticated() && (resource.data.from == request.auth.uid || isAdmin(request.auth.uid));
+    }
+  }
+}
