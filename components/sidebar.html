@@ -1,0 +1,226 @@
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR COMPONENT — TCHAT
+     Self-contained with inline styles + theme variables
+     ════════════════════════════════════════════════════════════ -->
+
+<style>
+    /* ─── Sidebar Styles (inline) ─── */
+    .tc-sidebar {
+        position: fixed;
+        top: var(--tc-header-height, 64px);
+        left: 0;
+        bottom: var(--tc-footer-height, 48px);
+        width: var(--tc-sidebar-width, 260px);
+        background: rgba(10, 22, 40, 0.9);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-right: 1px solid var(--tc-border, #2A3A5C);
+        padding: 16px 12px;
+        overflow-y: auto;
+        z-index: 900;
+        transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    /* ─── Navigation ─── */
+    .tc-sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .tc-nav-label {
+        font-size: var(--tc-xs, 11px);
+        font-weight: 600;
+        color: var(--tc-gray, #8E98A3);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px 12px 6px 12px;
+    }
+    .tc-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 14px;
+        border-radius: var(--tc-radius-md, 12px);
+        color: var(--tc-gray, #8E98A3);
+        text-decoration: none;
+        font-size: var(--tc-sm, 13px);
+        font-weight: 500;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        width: 100%;
+        text-align: left;
+        font-family: var(--tc-font, 'Inter', sans-serif);
+    }
+    .tc-nav-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--tc-white, #FFFFFF);
+    }
+    .tc-nav-item.active {
+        background: rgba(108, 99, 255, 0.12);
+        color: var(--tc-accent, #6C63FF);
+        border-left: 3px solid var(--tc-accent, #6C63FF);
+    }
+    .tc-nav-item .icon {
+        font-size: 20px;
+        width: 24px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .tc-nav-item .label {
+        flex: 1;
+    }
+    .tc-nav-item .count {
+        font-size: var(--tc-xs, 11px);
+        background: var(--tc-accent, #6C63FF);
+        color: var(--tc-white, #FFFFFF);
+        padding: 1px 8px;
+        border-radius: var(--tc-radius-full, 9999px);
+        font-weight: 600;
+    }
+    .tc-nav-item .count.green {
+        background: var(--tc-green, #00C853);
+    }
+    .tc-nav-item .count.gold {
+        background: var(--tc-gold, #FFB300);
+    }
+    .tc-nav-item .count.red {
+        background: var(--tc-red, #FF1744);
+    }
+
+    /* ─── Divider ─── */
+    .tc-sidebar-divider {
+        height: 1px;
+        background: var(--tc-border, #2A3A5C);
+        margin: 12px 12px;
+    }
+
+    /* ─── Quick Actions ─── */
+    .tc-quick-actions {
+        padding: 0 12px;
+    }
+    .tc-qa-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        border-radius: var(--tc-radius-md, 12px);
+        color: var(--tc-gray, #8E98A3);
+        font-size: var(--tc-sm, 13px);
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .tc-qa-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--tc-white, #FFFFFF);
+    }
+    .tc-qa-item .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: var(--tc-radius-full, 9999px);
+        flex-shrink: 0;
+    }
+    .tc-qa-item .dot.green {
+        background: var(--tc-green, #00C853);
+    }
+    .tc-qa-item .dot.gold {
+        background: var(--tc-gold, #FFB300);
+    }
+    .tc-qa-item .dot.purple {
+        background: var(--tc-accent, #6C63FF);
+    }
+
+    /* ─── Mobile Overlay ─── */
+    .tc-sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 850;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+        .tc-sidebar {
+            transform: translateX(-100%);
+            width: 280px;
+            bottom: 0;
+        }
+        .tc-sidebar.open {
+            transform: translateX(0);
+        }
+        .tc-sidebar-overlay.active {
+            display: block;
+        }
+    }
+</style>
+
+<!-- ─── HTML ─── -->
+<aside class="tc-sidebar" id="tcSidebar" role="navigation">
+    <nav class="tc-sidebar-nav">
+        <!-- Main -->
+        <span class="tc-nav-label">Main</span>
+        <a href="#" class="tc-nav-item active" data-page="dashboard">
+            <span class="icon">🏠</span>
+            <span class="label">Dashboard</span>
+        </a>
+        <a href="#" class="tc-nav-item" data-page="chats">
+            <span class="icon">💬</span>
+            <span class="label">Chats</span>
+            <span class="count">12</span>
+        </a>
+        <a href="#" class="tc-nav-item" data-page="ai">
+            <span class="icon">🤖</span>
+            <span class="label">AI Assistant</span>
+            <span class="count green">Online</span>
+        </a>
+        <a href="#" class="tc-nav-item" data-page="tasks">
+            <span class="icon">📋</span>
+            <span class="label">Tasks</span>
+            <span class="count gold">23</span>
+        </a>
+
+        <div class="tc-sidebar-divider"></div>
+
+        <!-- Business -->
+        <span class="tc-nav-label">Business</span>
+        <a href="#" class="tc-nav-item" data-page="payments">
+            <span class="icon">💰</span>
+            <span class="label">Payments</span>
+        </a>
+        <a href="#" class="tc-nav-item" data-page="analytics">
+            <span class="icon">📊</span>
+            <span class="label">Analytics</span>
+        </a>
+        <a href="#" class="tc-nav-item" data-page="team">
+            <span class="icon">👥</span>
+            <span class="label">Team</span>
+        </a>
+
+        <div class="tc-sidebar-divider"></div>
+
+        <!-- Quick Actions -->
+        <span class="tc-nav-label">Quick Actions</span>
+        <div class="tc-quick-actions">
+            <div class="tc-qa-item" data-action="new-message">
+                <span class="dot green"></span>
+                <span>New Message</span>
+            </div>
+            <div class="tc-qa-item" data-action="new-group">
+                <span class="dot gold"></span>
+                <span>Create Group</span>
+            </div>
+            <div class="tc-qa-item" data-action="schedule">
+                <span class="dot purple"></span>
+                <span>Schedule Meeting</span>
+            </div>
+        </div>
+    </nav>
+</aside>
+
+<!-- ─── Overlay ─── -->
+<div class="tc-sidebar-overlay" id="tcSidebarOverlay"></div>
