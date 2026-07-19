@@ -2,68 +2,214 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Tchat · TAAGC</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" href="css/style.css" />
-  <style>
-    .splash-screen {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #1B5E20, #2E7D32);
-      color: white;
-      text-align: center;
-      padding: 20px;
-    }
-    .splash-screen i {
-      font-size: 64px;
-      color: #FFA000;
-      margin-bottom: 16px;
-    }
-    .splash-screen h1 {
-      font-size: 36px;
-      font-weight: 700;
-    }
-    .splash-screen p {
-      opacity: 0.8;
-      margin: 8px 0 32px;
-    }
-    .splash-screen .loader {
-      width: 40px;
-      height: 40px;
-      border: 4px solid rgba(255,255,255,0.2);
-      border-top-color: #FFA000;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-  </style>
 </head>
 <body>
-  <div class="splash-screen">
-    <i class="fas fa-seedling"></i>
-    <h1>Tchat</h1>
-    <p>Chat. Earn. Grow.</p>
-    <div class="loader"></div>
-    <p style="margin-top: 24px; font-size: 14px; opacity: 0.6;">Redirecting...</p>
+  <div class="tchat-app" id="app">
+
+    <!-- ========================================================== -->
+    <!-- HEADER (Always visible)                                     -->
+    <!-- ========================================================== -->
+    <header class="tchat-header" id="mainHeader">
+      <div class="brand">
+        <i class="fas fa-seedling"></i>
+        <h1>Tchat</h1>
+      </div>
+      <div class="header-actions">
+        <i class="fas fa-camera"></i>
+        <i class="fas fa-ellipsis-v"></i>
+        <!-- User avatar (hidden when logged out) -->
+        <div class="user-avatar-header" id="userAvatarHeader" style="display:none;">
+          <div class="avatar-circle small" id="headerAvatar">JD</div>
+        </div>
+        <!-- Auth buttons (shown when logged out) -->
+        <div class="auth-buttons" id="authButtons">
+          <button class="auth-btn-header" id="showLoginBtn">Login</button>
+          <button class="auth-btn-header primary" id="showSignupBtn">Sign Up</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================== -->
+    <!-- BALANCE WIDGET (Always visible, locked when logged out)    -->
+    <!-- ========================================================== -->
+    <div class="balance-widget" id="balanceWidget">
+      <div class="balance-left">
+        <span class="label"><i class="fas fa-wallet"></i> Balance</span>
+        <span class="amount" id="balanceDisplay">₦0.00</span>
+      </div>
+      <div class="balance-actions">
+        <button id="statsBtn"><i class="fas fa-chart-simple"></i> Stats</button>
+        <button class="withdraw-btn" id="withdrawBtn"><i class="fas fa-arrow-up-right-from-square"></i> Withdraw</button>
+      </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- SEARCH BAR (Always visible)                                -->
+    <!-- ========================================================== -->
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Search or start new chat" id="searchInput" />
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- SIDEBAR (Always visible, locked when logged out)           -->
+    <!-- ========================================================== -->
+    <div class="tchat-sidebar" id="chatSidebar">
+      <!-- Chat items injected by JS -->
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- FOOTER (Always visible)                                    -->
+    <!-- ========================================================== -->
+    <footer class="tchat-footer" id="mainFooter">
+      <button class="footer-item active" data-tab="chats">
+        <i class="fas fa-comment-dots"></i><span>Chats</span>
+      </button>
+      <button class="footer-item" data-tab="status">
+        <i class="fas fa-circle"></i><span>Status</span>
+      </button>
+      <button class="footer-item" data-tab="calls">
+        <i class="fas fa-phone"></i><span>Calls</span>
+      </button>
+      <button class="footer-item" data-tab="camera">
+        <i class="fas fa-camera"></i><span>Camera</span>
+      </button>
+      <button class="footer-item" data-tab="settings">
+        <i class="fas fa-cog"></i><span>Settings</span>
+      </button>
+    </footer>
+
+    <!-- ========================================================== -->
+    <!-- CHAT VIEW OVERLAY (Opens when clicking a chat)            -->
+    <!-- ========================================================== -->
+    <div class="chat-view" id="chatView">
+      <div class="chat-view-header">
+        <button class="back-btn" id="closeChat"><i class="fas fa-arrow-left"></i></button>
+        <div class="chat-user">
+          <div class="avatar-circle small bot" id="chatAvatar">🤖</div>
+          <div class="info">
+            <span class="name" id="chatPartnerName">TAAGC Bot</span>
+            <span class="status" id="chatStatus">🟢 Online · ₦0.50/msg</span>
+          </div>
+        </div>
+        <div class="actions">
+          <i class="fas fa-search"></i>
+          <i class="fas fa-ellipsis-v"></i>
+        </div>
+      </div>
+      <div class="messages-area" id="messagesArea">
+        <div class="typing-indicator hidden" id="typingIndicator">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+          <span class="typing-text">TAAGC Bot is typing...</span>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <button><i class="fas fa-paperclip"></i></button>
+        <button><i class="fas fa-camera"></i></button>
+        <div class="input-wrapper">
+          <input type="text" placeholder="Type a message" id="messageInput" />
+        </div>
+        <button class="send-btn" id="sendBtn">🔒 Login to Chat</button>
+      </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- LOGIN MODAL (Overlay on same page)                        -->
+    <!-- ========================================================== -->
+    <div class="auth-modal" id="loginModal">
+      <div class="auth-modal-content">
+        <button class="auth-modal-close" id="closeLoginModal"><i class="fas fa-times"></i></button>
+        <div class="auth-logo">
+          <i class="fas fa-seedling"></i>
+          <h1>Tchat</h1>
+          <p>Chat. Earn. Grow.</p>
+        </div>
+        <form id="loginForm" class="auth-form">
+          <h2>Welcome Back</h2>
+          <p class="auth-subtitle">Sign in to continue chatting and earning</p>
+          <div class="form-group">
+            <label for="loginEmail"><i class="fas fa-envelope"></i> Email Address</label>
+            <input type="email" id="loginEmail" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword"><i class="fas fa-lock"></i> Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="loginPassword" placeholder="Enter your password" required />
+              <button type="button" class="toggle-password" id="toggleLoginPassword">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" id="rememberMe" /> <span>Remember me</span>
+            </label>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+          <button type="submit" class="auth-btn primary"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+          <div class="auth-divider"><span>or</span></div>
+          <p class="auth-switch">Don't have an account? <a href="#" id="switchToSignup">Sign Up</a></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- SIGNUP MODAL (Overlay on same page)                       -->
+    <!-- ========================================================== -->
+    <div class="auth-modal" id="signupModal">
+      <div class="auth-modal-content">
+        <button class="auth-modal-close" id="closeSignupModal"><i class="fas fa-times"></i></button>
+        <div class="auth-logo">
+          <i class="fas fa-seedling"></i>
+          <h1>Tchat</h1>
+          <p>Chat. Earn. Grow.</p>
+        </div>
+        <form id="signupForm" class="auth-form">
+          <h2>Create Account</h2>
+          <p class="auth-subtitle">Start chatting and earning money today</p>
+          <div class="form-group">
+            <label for="signupName"><i class="fas fa-user"></i> Full Name</label>
+            <input type="text" id="signupName" placeholder="John Doe" required />
+          </div>
+          <div class="form-group">
+            <label for="signupEmail"><i class="fas fa-envelope"></i> Email Address</label>
+            <input type="email" id="signupEmail" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="signupPassword"><i class="fas fa-lock"></i> Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="signupPassword" placeholder="Create a strong password" required minlength="6" />
+              <button type="button" class="toggle-password" id="toggleSignupPassword">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <span class="password-hint">Must be at least 6 characters</span>
+          </div>
+          <div class="form-group">
+            <label for="signupConfirmPassword"><i class="fas fa-check-circle"></i> Confirm Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="signupConfirmPassword" placeholder="Confirm your password" required />
+            </div>
+          </div>
+          <div class="form-group terms">
+            <label class="checkbox-label">
+              <input type="checkbox" id="agreeTerms" required />
+              <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+            </label>
+          </div>
+          <button type="submit" class="auth-btn primary"><i class="fas fa-user-plus"></i> Create Account</button>
+          <div class="auth-divider"><span>or</span></div>
+          <p class="auth-switch">Already have an account? <a href="#" id="switchToLogin">Sign In</a></p>
+        </form>
+      </div>
+    </div>
+
   </div>
 
-  <script>
-    // Check if user is already logged in
-    const user = JSON.parse(localStorage.getItem('tchat_user'));
-    if (user && user.loggedIn) {
-      window.location.href = 'chat.html';
-    } else {
-      // Redirect to login after 1.5s
-      setTimeout(() => {
-        window.location.href = 'login.html';
-      }, 1500);
-    }
-  </script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
