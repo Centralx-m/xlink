@@ -9,87 +9,291 @@
   <link rel="stylesheet" href="css/auth.css" />
 </head>
 <body>
-  <div class="auth-container">
-    <div class="auth-card">
-      <!-- Logo -->
-      <div class="auth-logo">
-        <i class="fas fa-seedling"></i>
-        <h1>Tchat</h1>
-        <p>Chat. Earn. Grow.</p>
+  <div class="auth-page">
+    
+    <!-- ===== HEADER ===== -->
+    <header class="tchat-header" id="mainHeader">
+      <div class="header-left">
+        <a href="index.html" class="back-link">
+          <i class="fas fa-arrow-left"></i>
+        </a>
+        <div class="brand">
+          <i class="fas fa-seedling"></i>
+          <h1>Tchat</h1>
+        </div>
       </div>
+      <div class="header-actions">
+        <a href="register.html" class="auth-btn-header primary">Sign Up</a>
+      </div>
+    </header>
 
-      <!-- Login Form -->
-      <form id="loginForm" class="auth-form">
-        <h2>Welcome Back</h2>
-        <p class="auth-subtitle">Sign in to continue chatting and earning</p>
-
-        <div class="form-group">
-          <label for="loginEmail">
-            <i class="fas fa-envelope"></i>
-            Email Address
-          </label>
-          <input 
-            type="email" 
-            id="loginEmail" 
-            placeholder="you@example.com" 
-            required
-          />
+    <!-- ===== LOGIN FORM ===== -->
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <i class="fas fa-seedling"></i>
+          <h1>Welcome Back</h1>
+          <p>Sign in to continue chatting and earning</p>
         </div>
 
-        <div class="form-group">
-          <label for="loginPassword">
-            <i class="fas fa-lock"></i>
-            Password
-          </label>
-          <div class="password-wrapper">
+        <form id="loginForm" class="auth-form">
+          <div id="authMessage" class="auth-message hidden"></div>
+
+          <div class="form-group">
+            <label for="loginEmail">
+              <i class="fas fa-envelope"></i> Email Address
+            </label>
             <input 
-              type="password" 
-              id="loginPassword" 
-              placeholder="Enter your password" 
-              required
+              type="email" 
+              id="loginEmail" 
+              placeholder="you@example.com" 
+              required 
+              autocomplete="email"
             />
-            <button type="button" class="toggle-password" id="toggleLoginPassword">
-              <i class="fas fa-eye"></i>
-            </button>
           </div>
-        </div>
 
-        <div class="form-options">
-          <label class="remember-me">
-            <input type="checkbox" id="rememberMe" />
-            <span>Remember me</span>
-          </label>
-          <a href="#" class="forgot-link">Forgot password?</a>
-        </div>
+          <div class="form-group">
+            <label for="loginPassword">
+              <i class="fas fa-lock"></i> Password
+            </label>
+            <div class="password-wrapper">
+              <input 
+                type="password" 
+                id="loginPassword" 
+                placeholder="Enter your password" 
+                required 
+                autocomplete="current-password"
+              />
+              <button type="button" class="toggle-password" id="togglePassword">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
 
-        <button type="submit" class="auth-btn primary">
-          <i class="fas fa-sign-in-alt"></i> Sign In
-        </button>
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" id="rememberMe" />
+              <span>Remember me</span>
+            </label>
+            <a href="#" class="forgot-link" id="forgotPassword">Forgot password?</a>
+          </div>
 
-        <div class="auth-divider">
-          <span>or continue with</span>
-        </div>
-
-        <div class="social-buttons">
-          <button type="button" class="social-btn google">
-            <i class="fab fa-google"></i> Google
+          <button type="submit" class="auth-btn primary" id="loginBtn">
+            <i class="fas fa-sign-in-alt"></i> Sign In
           </button>
-          <button type="button" class="social-btn facebook">
-            <i class="fab fa-facebook-f"></i> Facebook
-          </button>
-        </div>
 
-        <p class="auth-switch">
-          Don't have an account? <a href="signup.html">Sign Up</a>
-        </p>
-      </form>
+          <div class="auth-divider">
+            <span>or</span>
+          </div>
+
+          <p class="auth-switch">
+            Don't have an account? <a href="register.html">Sign Up</a>
+          </p>
+        </form>
+      </div>
     </div>
 
-    <div class="auth-footer">
+    <!-- ===== FOOTER ===== -->
+    <footer class="tchat-footer" id="mainFooter">
       <p>&copy; 2026 TAAGC. All rights reserved.</p>
-    </div>
+    </footer>
+
   </div>
 
-  <script type="module" src="js/auth.js"></script>
+  <!-- ========================================================== -->
+  <!-- FIREBASE + AUTH SCRIPT                                     -->
+  <!-- ========================================================== -->
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js",
+        "firebase/storage": "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    // ============================================================
+    // FIREBASE CONFIG
+    // ============================================================
+    import { initializeApp } from 'firebase/app';
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail
+    } from 'firebase/auth';
+    import { getFirestore, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+
+    // 🔥 REPLACE WITH YOUR FIREBASE CONFIG
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ============================================================
+    // DOM REFS
+    // ============================================================
+    const form = document.getElementById('loginForm');
+    const emailInput = document.getElementById('loginEmail');
+    const passwordInput = document.getElementById('loginPassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const messageEl = document.getElementById('authMessage');
+    const togglePassword = document.getElementById('togglePassword');
+    const forgotLink = document.getElementById('forgotPassword');
+    const rememberMe = document.getElementById('rememberMe');
+
+    // ============================================================
+    // CHECK IF ALREADY LOGGED IN
+    // ============================================================
+    const user = JSON.parse(localStorage.getItem('tchat_user'));
+    if (user && user.loggedIn) {
+      window.location.href = 'home.html';
+    }
+
+    // ============================================================
+    // SHOW MESSAGE
+    // ============================================================
+    function showMessage(message, type = 'error') {
+      messageEl.textContent = message;
+      messageEl.className = `auth-message ${type}`;
+      messageEl.classList.remove('hidden');
+    }
+
+    function hideMessage() {
+      messageEl.classList.add('hidden');
+    }
+
+    // ============================================================
+    // TOGGLE PASSWORD VISIBILITY
+    // ============================================================
+    togglePassword.addEventListener('click', function() {
+      const icon = this.querySelector('i');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        passwordInput.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    });
+
+    // ============================================================
+    // FORGOT PASSWORD
+    // ============================================================
+    forgotLink.addEventListener('click', async function(e) {
+      e.preventDefault();
+      const email = emailInput.value.trim();
+      
+      if (!email) {
+        showMessage('Please enter your email address first', 'error');
+        emailInput.focus();
+        return;
+      }
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMessage(`✅ Password reset email sent to ${email}`, 'success');
+      } catch (error) {
+        showMessage('❌ ' + error.message, 'error');
+      }
+    });
+
+    // ============================================================
+    // LOGIN SUBMIT
+    // ============================================================
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      hideMessage();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const remember = rememberMe.checked;
+
+      // Validation
+      if (!email || !password) {
+        showMessage('Please fill in all fields', 'error');
+        return;
+      }
+
+      if (!email.includes('@')) {
+        showMessage('Please enter a valid email address', 'error');
+        return;
+      }
+
+      if (password.length < 6) {
+        showMessage('Password must be at least 6 characters', 'error');
+        return;
+      }
+
+      // Show loading state
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        
+        // Update user document
+        const userRef = doc(db, 'users', userCredential.user.uid);
+        await updateDoc(userRef, {
+          lastSeen: serverTimestamp(),
+          isOnline: true
+        });
+
+        // Store user data
+        const userData = {
+          uid: userCredential.user.uid,
+          email: userCredential.user.email,
+          displayName: userCredential.user.displayName || email.split('@')[0],
+          loggedIn: true
+        };
+        localStorage.setItem('tchat_user', JSON.stringify(userData));
+        if (remember) {
+          localStorage.setItem('tchat_remember', 'true');
+        }
+
+        showMessage('✅ Login successful! Redirecting...', 'success');
+        
+        setTimeout(() => {
+          window.location.href = 'home.html';
+        }, 800);
+
+      } catch (error) {
+        let errorMessage = 'Login failed. Please try again.';
+        if (error.code === 'auth/user-not-found') {
+          errorMessage = 'No account found with this email. Please sign up.';
+        } else if (error.code === 'auth/wrong-password') {
+          errorMessage = 'Incorrect password. Please try again.';
+        } else if (error.code === 'auth/too-many-requests') {
+          errorMessage = 'Too many failed attempts. Please try again later.';
+        }
+        showMessage('❌ ' + errorMessage, 'error');
+      }
+
+      // Reset button
+      loginBtn.disabled = false;
+      loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+    });
+
+    // ============================================================
+    // ENTER KEY TO SUBMIT
+    // ============================================================
+    passwordInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        form.dispatchEvent(new Event('submit'));
+      }
+    });
+
+    console.log('🔐 Login page loaded with Firebase');
+  </script>
 </body>
 </html>
