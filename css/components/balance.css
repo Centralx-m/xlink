@@ -1,2 +1,52 @@
-/* Balance widget is inside sidebar now */
-/* Additional balance styles if needed */
+.balance-widget {
+  background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 5;
+}
+.balance-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--white);
+}
+.balance-left .label {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.balance-left .amount {
+  font-size: 20px;
+  font-weight: 700;
+}
+.balance-actions {
+  display: flex;
+  gap: 8px;
+}
+.balance-actions button {
+  background: rgba(255,255,255,0.18);
+  border: none;
+  color: var(--white);
+  padding: 6px 14px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.balance-actions button:hover {
+  background: rgba(255,255,255,0.3);
+}
+.balance-actions .withdraw-btn {
+  background: var(--gold);
+  color: var(--dark-green);
+}
+.balance-actions .withdraw-btn:hover {
+  background: #FFB300;
+}
+.balance-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
