@@ -1,17 +1,18 @@
 // ============================================================
 // js/auth.js
-// Authentication logic - Login, Signup, Logout
+// Authentication Logic
 // ============================================================
 
 import { onLoginSuccess, onSignupSuccess, onLogout } from './app.js';
 
-// ----- DOM Refs -----
 const loginModal = document.getElementById('loginModal');
 const signupModal = document.getElementById('signupModal');
 const loginForm = document.getElementById('loginForm');
 const signupForm = document.getElementById('signupForm');
 
-// ----- Modal Controls -----
+// ============================================================
+// MODAL CONTROLS
+// ============================================================
 export function showLoginModal() {
   loginModal.classList.add('active');
   signupModal.classList.remove('active');
@@ -28,28 +29,30 @@ export function closeAllModals() {
 }
 
 // Close modals on backdrop click
-loginModal.addEventListener('click', function(e) {
+loginModal?.addEventListener('click', function(e) {
   if (e.target === this) closeAllModals();
 });
-signupModal.addEventListener('click', function(e) {
+signupModal?.addEventListener('click', function(e) {
   if (e.target === this) closeAllModals();
 });
 
 // Close buttons
-document.getElementById('closeLoginModal').addEventListener('click', closeAllModals);
-document.getElementById('closeSignupModal').addEventListener('click', closeAllModals);
+document.getElementById('closeLoginModal')?.addEventListener('click', closeAllModals);
+document.getElementById('closeSignupModal')?.addEventListener('click', closeAllModals);
 
 // Switch between login and signup
-document.getElementById('switchToSignup').addEventListener('click', function(e) {
+document.getElementById('switchToSignup')?.addEventListener('click', function(e) {
   e.preventDefault();
   showSignupModal();
 });
-document.getElementById('switchToLogin').addEventListener('click', function(e) {
+document.getElementById('switchToLogin')?.addEventListener('click', function(e) {
   e.preventDefault();
   showLoginModal();
 });
 
-// ----- Password Toggle -----
+// ============================================================
+// PASSWORD TOGGLE
+// ============================================================
 document.querySelectorAll('.toggle-password').forEach(btn => {
   btn.addEventListener('click', function() {
     const input = this.parentElement.querySelector('input');
@@ -64,7 +67,9 @@ document.querySelectorAll('.toggle-password').forEach(btn => {
   });
 });
 
-// ----- Helper Functions -----
+// ============================================================
+// HELPERS
+// ============================================================
 function showError(form, message) {
   const existing = form.querySelector('.auth-error');
   if (existing) existing.remove();
@@ -74,21 +79,14 @@ function showError(form, message) {
   form.insertBefore(errorDiv, form.firstChild);
 }
 
-function showSuccess(form, message) {
-  const existing = form.querySelector('.auth-success');
-  if (existing) existing.remove();
-  const successDiv = document.createElement('div');
-  successDiv.className = 'auth-success';
-  successDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
-  form.insertBefore(successDiv, form.firstChild);
-}
-
 function removeMessages(form) {
   form.querySelectorAll('.auth-error, .auth-success').forEach(el => el.remove());
 }
 
-// ----- Login Handler -----
-loginForm.addEventListener('submit', function(e) {
+// ============================================================
+// LOGIN
+// ============================================================
+loginForm?.addEventListener('submit', function(e) {
   e.preventDefault();
   removeMessages(this);
 
@@ -113,7 +111,6 @@ loginForm.addEventListener('submit', function(e) {
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
   btn.disabled = true;
 
-  // Simulate authentication
   setTimeout(() => {
     const user = {
       name: email.split('@')[0],
@@ -129,11 +126,14 @@ loginForm.addEventListener('submit', function(e) {
     btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
     btn.disabled = false;
     loginForm.reset();
+    closeAllModals();
   }, 1200);
 });
 
-// ----- Signup Handler -----
-signupForm.addEventListener('submit', function(e) {
+// ============================================================
+// SIGNUP
+// ============================================================
+signupForm?.addEventListener('submit', function(e) {
   e.preventDefault();
   removeMessages(this);
 
@@ -172,7 +172,6 @@ signupForm.addEventListener('submit', function(e) {
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
   btn.disabled = true;
 
-  // Simulate signup
   setTimeout(() => {
     const user = {
       name: name,
@@ -185,10 +184,13 @@ signupForm.addEventListener('submit', function(e) {
     btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
     btn.disabled = false;
     signupForm.reset();
+    closeAllModals();
   }, 1500);
 });
 
-// ----- Check Auth State -----
+// ============================================================
+// CHECK AUTH
+// ============================================================
 export function checkAuth() {
   const user = JSON.parse(localStorage.getItem('tchat_user'));
   if (user && user.loggedIn) {
@@ -197,14 +199,16 @@ export function checkAuth() {
   return { isLoggedIn: false, user: null };
 }
 
-// ----- Logout -----
+// ============================================================
+// LOGOUT
+// ============================================================
 export function logoutUser() {
   localStorage.removeItem('tchat_user');
   localStorage.removeItem('tchat_remember');
   onLogout();
 }
 
-// ----- Forgot Password (Demo) -----
+// Forgot password
 document.querySelector('.forgot-link')?.addEventListener('click', function(e) {
   e.preventDefault();
   alert('🔐 Password reset (demo)\n\nA reset link will be sent to your email.');
