@@ -1,59 +1,40 @@
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/* ═══════════════════════════════════════════════════════════
    THEME COLORS — TCHAT by TAAGC ICT Centre
-   All components import these variables
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+   ═══════════════════════════════════════════════════════════ */
 
 :root {
-    /* ─── Primary Brand ─── */
+    /* ─── Brand ─── */
     --tc-primary: #0A1628;
     --tc-secondary: #1A2B4C;
     --tc-card: #141E30;
     --tc-border: #2A3A5C;
-
-    /* ─── Accent Colors ─── */
     --tc-accent: #6C63FF;
     --tc-accent-light: #8B83FF;
     --tc-accent-dark: #4A42CC;
     --tc-accent-glow: rgba(108, 99, 255, 0.25);
-
-    /* ─── Status Colors ─── */
     --tc-green: #00C853;
     --tc-gold: #FFB300;
     --tc-red: #FF1744;
     --tc-blue: #3B82F6;
     --tc-cyan: #00D4FF;
-
-    /* ─── Text Colors ─── */
     --tc-white: #FFFFFF;
     --tc-gray: #8E98A3;
     --tc-gray-light: #B0B8C4;
     --tc-gray-dark: #4A5A7A;
-
-    /* ─── Gradients ─── */
     --tc-gradient-brand: linear-gradient(135deg, #6C63FF 0%, #3B82F6 50%, #00D4FF 100%);
     --tc-gradient-primary: linear-gradient(135deg, #6C63FF 0%, #3B82F6 100%);
-    --tc-gradient-success: linear-gradient(135deg, #00C853 0%, #00E676 100%);
-    --tc-gradient-gold: linear-gradient(135deg, #FFB300 0%, #FFC107 100%);
-
-    /* ─── Shadows ─── */
-    --tc-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-    --tc-shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
-    --tc-shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.5);
-    --tc-shadow-accent: 0 8px 30px rgba(108, 99, 255, 0.35);
-
-    /* ─── Border Radius ─── */
+    --tc-shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+    --tc-shadow-md: 0 8px 32px rgba(0,0,0,0.4);
+    --tc-shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+    --tc-shadow-accent: 0 8px 30px rgba(108,99,255,0.35);
     --tc-radius-sm: 8px;
     --tc-radius-md: 12px;
     --tc-radius-lg: 16px;
     --tc-radius-xl: 24px;
     --tc-radius-full: 9999px;
-
-    /* ─── Sizes ─── */
     --tc-header-height: 64px;
     --tc-sidebar-width: 260px;
     --tc-footer-height: 48px;
-
-    /* ─── Typography ─── */
     --tc-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --tc-xs: 11px;
     --tc-sm: 13px;
@@ -63,108 +44,18 @@
     --tc-2xl: 28px;
 }
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   DARK THEME OVERRIDES (auto-applied via class)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* ─── Dark Theme ─── */
+.theme-dark { --tc-primary: #0A1628; --tc-secondary: #1A2B4C; --tc-card: #141E30; --tc-border: #2A3A5C; }
 
-.theme-dark {
-    --tc-primary: #0A0F1A;
-    --tc-secondary: #141E30;
-    --tc-card: #0D1424;
-    --tc-border: #1E2A44;
-    --tc-gray: #6B7A8F;
-    --tc-gray-light: #8A9AAD;
-}
+/* ─── Light Theme ─── */
+.theme-light { --tc-primary: #F0F2F5; --tc-secondary: #E4E7EC; --tc-card: #FFFFFF; --tc-border: #D0D5DD; --tc-white: #1A1A2E; --tc-gray: #5A6A7A; --tc-gray-light: #3A4A5A; --tc-gray-dark: #2A3A4A; }
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   LIGHT THEME OVERRIDES
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-.theme-light {
-    --tc-primary: #F0F2F5;
-    --tc-secondary: #E4E7EC;
-    --tc-card: #FFFFFF;
-    --tc-border: #D0D5DD;
-    --tc-white: #1A1A2E;
-    --tc-gray: #5A6A7A;
-    --tc-gray-light: #3A4A5A;
-    --tc-gray-dark: #2A3A4A;
-}
-
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   GLOBAL RESET (applied once)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: var(--tc-font);
-    background: var(--tc-primary);
-    color: var(--tc-white);
-    min-height: 100vh;
-    transition: background 0.3s ease, color 0.3s ease;
-}
-
-/* ─── Scrollbar ─── */
+/* ─── Global ─── */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--tc-font); background: var(--tc-primary); color: var(--tc-white); min-height: 100vh; transition: background 0.3s ease, color 0.3s ease; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--tc-secondary); }
 ::-webkit-scrollbar-thumb { background: var(--tc-accent); border-radius: var(--tc-radius-full); }
 ::-webkit-scrollbar-thumb:hover { background: var(--tc-accent-light); }
-
-/* ─── Utility Classes ─── */
-.glass {
-    background: rgba(20, 30, 48, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(42, 58, 92, 0.5);
-}
-
-.gradient-text {
-    background: var(--tc-gradient-brand);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-/* ─── App Layout ─── */
-.app-container {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-.app-main {
-    display: flex;
-    flex: 1;
-    margin-top: var(--tc-header-height);
-    min-height: calc(100vh - var(--tc-header-height) - var(--tc-footer-height));
-}
-
-.content-area {
-    flex: 1;
-    margin-left: var(--tc-sidebar-width);
-    padding: 24px;
-    overflow-y: auto;
-    height: calc(100vh - var(--tc-header-height) - var(--tc-footer-height));
-}
-
-/* ─── Responsive ─── */
-@media (max-width: 768px) {
-    :root {
-        --tc-sidebar-width: 0px;
-    }
-    .content-area {
-        margin-left: 0;
-        padding: 16px;
-    }
-}
-
-@media (max-width: 480px) {
-    .content-area {
-        padding: 12px;
-    }
-}
+.glass { background: rgba(20,30,48,0.85); backdrop-filter: blur(20px); border: 1px solid rgba(42,58,92,0.5); }
+.gradient-text { background: var(--tc-gradient-brand); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
