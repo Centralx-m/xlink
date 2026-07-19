@@ -14,17 +14,32 @@
     <!-- HEADER (Always visible)                                     -->
     <!-- ========================================================== -->
     <header class="tchat-header" id="mainHeader">
-      <div class="brand">
-        <i class="fas fa-seedling"></i>
-        <h1>Tchat</h1>
+      <!-- Left: Hamburger + Brand -->
+      <div class="header-left">
+        <!-- Hamburger Menu Button (3-bar) -->
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle menu">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+        
+        <!-- Brand -->
+        <div class="brand">
+          <i class="fas fa-seedling"></i>
+          <h1>Tchat</h1>
+        </div>
       </div>
+
+      <!-- Right: Actions -->
       <div class="header-actions">
         <i class="fas fa-camera"></i>
         <i class="fas fa-ellipsis-v"></i>
+        
         <!-- User avatar (hidden when logged out) -->
         <div class="user-avatar-header" id="userAvatarHeader" style="display:none;">
           <div class="avatar-circle small" id="headerAvatar">JD</div>
         </div>
+        
         <!-- Auth buttons (shown when logged out) -->
         <div class="auth-buttons" id="authButtons">
           <button class="auth-btn-header" id="showLoginBtn">Login</button>
@@ -32,6 +47,11 @@
         </div>
       </div>
     </header>
+
+    <!-- ========================================================== -->
+    <!-- SIDEBAR OVERLAY (for hamburger menu)                       -->
+    <!-- ========================================================== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- ========================================================== -->
     <!-- BALANCE WIDGET (Always visible, locked when logged out)    -->
