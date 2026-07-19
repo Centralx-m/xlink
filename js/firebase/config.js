@@ -1,57 +1,103 @@
 // ============================================================
 // js/firebase/config.js
-// Firebase Configuration - Replace with your own
+// Firebase Configuration - TAAGC Tchat
 // ============================================================
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updateProfile } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
-import { getFirestore, collection, query, where, orderBy, onSnapshot, addDoc, doc, getDoc, updateDoc, deleteDoc, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+import { 
+  getAuth, 
+  onAuthStateChanged, 
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  updateProfile,
+  signOut,
+  updatePassword,
+  sendEmailVerification
+} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+import { 
+  getFirestore, 
+  collection, 
+  doc, 
+  setDoc, 
+  getDoc, 
+  getDocs,
+  updateDoc, 
+  deleteDoc,
+  onSnapshot,
+  query,
+  where,
+  orderBy,
+  limit,
+  startAfter,
+  addDoc,
+  serverTimestamp,
+  arrayUnion,
+  arrayRemove,
+  increment,
+  runTransaction
+} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import { 
+  getStorage, 
+  ref, 
+  uploadBytes, 
+  getDownloadURL, 
+  deleteObject,
+  uploadBytesResumable
+} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
 
 // ============================================================
-// FIREBASE CONFIG - REPLACE WITH YOUR OWN
+// 🔥 YOUR FIREBASE CONFIG
 // ============================================================
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyB19fKuMp_E2fXJeoPDK7EhUeTE80SIYnU",
+  authDomain: "tchat-26536.firebaseapp.com",
+  projectId: "tchat-26536",
+  storageBucket: "tchat-26536.firebasestorage.app",
+  messagingSenderId: "880145634022",
+  appId: "1:880145634022:web:38f3bbe5f60487075ae127",
+  measurementId: "G-Y1DTZ1CQ23"
 };
 
-// ============================================================
-// INITIALIZE FIREBASE
-// ============================================================
 const app = initializeApp(firebaseConfig);
+
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 
-// ============================================================
-// EXPORT AUTH FUNCTIONS
-// ============================================================
 export {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signOut,
+  sendPasswordResetEmail,
   updateProfile,
+  signOut,
+  updatePassword,
+  sendEmailVerification,
   collection,
+  doc,
+  setDoc,
+  getDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
   query,
   where,
   orderBy,
-  onSnapshot,
+  limit,
+  startAfter,
   addDoc,
-  doc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
   serverTimestamp,
-  setDoc,
+  arrayUnion,
+  arrayRemove,
+  increment,
+  runTransaction,
   ref,
   uploadBytes,
-  getDownloadURL
+  getDownloadURL,
+  deleteObject,
+  uploadBytesResumable
 };
 
-console.log('🔥 Firebase initialized');
+console.log('🔥 Firebase initialized - TAAGC Tchat');
