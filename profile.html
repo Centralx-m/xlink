@@ -1,6 +1,6 @@
 <!-- ============================================================
      profile.html
-     Profile Page - User Profile with Balance
+     PROFILE PAGE - Only profile content (everything else in sidebar)
      ============================================================ -->
 <!DOCTYPE html>
 <html lang="en">
@@ -13,15 +13,6 @@
 </head>
 <body>
   <div class="profile-page">
-    <!-- Profile Header -->
-    <div class="profile-page-header">
-      <button class="back-btn" onclick="window.location.href='home.html'">
-        <i class="fas fa-arrow-left"></i>
-      </button>
-      <h2>Profile</h2>
-      <button class="edit-btn"><i class="fas fa-edit"></i></button>
-    </div>
-
     <!-- Profile Content -->
     <div class="profile-page-content">
       <div class="profile-avatar-large">
@@ -30,18 +21,6 @@
       </div>
       <h2 id="profileName">John Doe</h2>
       <span class="profile-status-badge" id="profileStatusBadge">🟢 Online</span>
-
-      <!-- Balance Card -->
-      <div class="balance-card">
-        <div class="balance-icon"><i class="fas fa-wallet"></i></div>
-        <div class="balance-info">
-          <span class="balance-label">Total Balance</span>
-          <span class="balance-amount" id="profileBalanceDisplay">₦342.50</span>
-        </div>
-        <button class="withdraw-btn-small" id="profileWithdrawBtn">
-          <i class="fas fa-arrow-up-right-from-square"></i> Withdraw
-        </button>
-      </div>
 
       <!-- Stats -->
       <div class="profile-stats">
@@ -75,13 +54,20 @@
         <div class="settings-item" onclick="alert('Withdraw Earnings')">
           <i class="fas fa-arrow-up-right-from-square"></i><span>Withdraw Earnings</span><i class="fas fa-chevron-right"></i>
         </div>
-        <div class="settings-item danger" onclick="if(confirm('Sign out?')){localStorage.clear();window.location.href='index.html';}">
+        <div class="settings-item danger" onclick="handleLogout()">
           <i class="fas fa-sign-out-alt"></i><span>Sign Out</span><i class="fas fa-chevron-right"></i>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="js/modules/profile.js"></script>
+  <script>
+    function handleLogout() {
+      if (confirm('Are you sure you want to sign out?')) {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
 </body>
 </html>
