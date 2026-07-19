@@ -4,6 +4,7 @@
 @import url('components/footer.css');
 @import url('components/chat.css');
 @import url('components/balance.css');
+@import url('components/auth.css');
 
 * {
   margin: 0;
