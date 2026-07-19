@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tchat · TAAGC</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .splash-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1B5E20, #2E7D32);
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    .splash-screen i {
+      font-size: 64px;
+      color: #FFA000;
+      margin-bottom: 16px;
+    }
+    .splash-screen h1 {
+      font-size: 36px;
+      font-weight: 700;
+    }
+    .splash-screen p {
+      opacity: 0.8;
+      margin: 8px 0 32px;
+    }
+    .splash-screen .loader {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255,255,255,0.2);
+      border-top-color: #FFA000;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="splash-screen">
+    <i class="fas fa-seedling"></i>
+    <h1>Tchat</h1>
+    <p>Chat. Earn. Grow.</p>
+    <div class="loader"></div>
+    <p style="margin-top: 24px; font-size: 14px; opacity: 0.6;">Redirecting...</p>
+  </div>
+
+  <script>
+    // Check if user is already logged in
+    const user = JSON.parse(localStorage.getItem('tchat_user'));
+    if (user && user.loggedIn) {
+      window.location.href = 'chat.html';
+    } else {
+      // Redirect to login after 1.5s
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 1500);
+    }
+  </script>
+</body>
+</html>
