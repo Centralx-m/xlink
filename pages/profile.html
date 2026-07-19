@@ -1,0 +1,56 @@
+<!-- ============================================================
+     pages/profile.html
+     Profile Page (Full page version)
+     ============================================================ -->
+<div class="page" id="page-profile">
+  <div class="profile-page-header">
+    <button class="back-btn" onclick="navigateTo('home')">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <h2>Profile</h2>
+  </div>
+  
+  <div class="profile-page-content">
+    <div class="profile-avatar-large">
+      <div class="avatar-circle large" id="profileAvatarLarge">JD</div>
+      <button class="change-avatar-btn"><i class="fas fa-camera"></i></button>
+    </div>
+    <h2 id="profileName">John Doe</h2>
+    <span class="profile-status-badge">🟢 Online</span>
+
+    <div class="balance-card">
+      <div class="balance-icon"><i class="fas fa-wallet"></i></div>
+      <div class="balance-info">
+        <span class="balance-label">Total Balance</span>
+        <span class="balance-amount" id="profileBalanceDisplay">₦342.50</span>
+      </div>
+      <button class="withdraw-btn-small" id="profileWithdrawBtn">
+        <i class="fas fa-arrow-up-right-from-square"></i> Withdraw
+      </button>
+    </div>
+
+    <div class="profile-stats">
+      <div class="stat-item">
+        <span class="stat-value" id="totalEarned">₦342.50</span>
+        <span class="stat-label">Total Earned</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-value" id="messagesSent">1,234</span>
+        <span class="stat-label">Messages Sent</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-value" id="chatStreak">7</span>
+        <span class="stat-label">Day Streak</span>
+      </div>
+    </div>
+
+    <div class="profile-settings">
+      <div class="settings-item"><i class="fas fa-user-edit"></i><span>Edit Profile</span><i class="fas fa-chevron-right"></i></div>
+      <div class="settings-item"><i class="fas fa-bell"></i><span>Notifications</span><i class="fas fa-chevron-right"></i></div>
+      <div class="settings-item"><i class="fas fa-lock"></i><span>Privacy</span><i class="fas fa-chevron-right"></i></div>
+      <div class="settings-item danger"><i class="fas fa-sign-out-alt"></i><span>Sign Out</span><i class="fas fa-chevron-right"></i></div>
+    </div>
+  </div>
+</div>
