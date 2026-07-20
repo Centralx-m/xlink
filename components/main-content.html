@@ -1,943 +1,178 @@
 <!-- ════════════════════════════════════════════════════════════
-     MAIN CONTENT COMPONENT — TCHAT Dashboard
-     Self-contained with inline styles + Firebase integration
+     MAIN CONTENT — TCHAT Dashboard
      ════════════════════════════════════════════════════════════ -->
 
 <style>
-    /* ─── Main Content Styles (inline) ─── */
-    .tc-main {
-        flex: 1;
-        padding: 24px;
-        min-height: calc(100vh - var(--tc-header-height, 64px) - var(--tc-footer-height, 48px));
-        overflow-y: auto;
-    }
-
-    /* ─── Welcome Section ─── */
-    .tc-welcome {
-        margin-bottom: 24px;
-        animation: tcFadeIn 0.5s ease;
-    }
-    .tc-welcome h1 {
-        font-size: var(--tc-xl, 22px);
-        font-weight: 700;
-        color: var(--tc-white, #FFFFFF);
-        margin-bottom: 4px;
-    }
-    .tc-welcome .sub {
-        color: var(--tc-gray, #8E98A3);
-        font-size: var(--tc-sm, 13px);
-    }
-    .tc-welcome .greeting-time {
-        color: var(--tc-accent, #6C63FF);
-        font-weight: 600;
-    }
-
-    /* ─── Stats Grid ─── */
-    .tc-stats {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 16px;
-        margin-bottom: 24px;
-    }
-    .tc-stat-card {
-        background: var(--tc-card, #141E30);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        padding: 16px 20px;
-        transition: all 0.3s ease;
-        cursor: pointer;
-        position: relative;
-        overflow: hidden;
-    }
-    .tc-stat-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: linear-gradient(135deg, rgba(108, 99, 255, 0.05), transparent);
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-    .tc-stat-card:hover::before {
-        opacity: 1;
-    }
-    .tc-stat-card:hover {
-        border-color: var(--tc-accent, #6C63FF);
-        transform: translateY(-3px);
-        box-shadow: var(--tc-shadow-md, 0 8px 32px rgba(0,0,0,0.4));
-    }
-    .tc-stat-card .stat-icon {
-        font-size: 24px;
-        margin-bottom: 4px;
-    }
-    .tc-stat-card .stat-value {
-        font-size: var(--tc-xl, 22px);
-        font-weight: 700;
-        color: var(--tc-white, #FFFFFF);
-        font-variant-numeric: tabular-nums;
-    }
-    .tc-stat-card .stat-value.loading {
-        animation: tcPulse 1.5s infinite;
-        color: var(--tc-gray, #8E98A3);
-    }
-    .tc-stat-card .stat-label {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-        margin-top: 2px;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-    }
-    .tc-stat-card .stat-change {
-        font-size: var(--tc-xs, 11px);
-        font-weight: 600;
-        margin-top: 4px;
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: var(--tc-radius-full, 9999px);
-    }
-    .tc-stat-card .stat-change.positive {
-        color: var(--tc-green, #00C853);
-        background: rgba(0, 200, 83, 0.1);
-    }
-    .tc-stat-card .stat-change.negative {
-        color: var(--tc-red, #FF1744);
-        background: rgba(255, 23, 68, 0.1);
-    }
-
-    /* ─── AI Assistant ─── */
-    .tc-ai-assistant {
-        background: var(--tc-card, #141E30);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        padding: 20px;
-        margin-bottom: 24px;
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-    }
-    .tc-ai-assistant::after {
-        content: '';
-        position: absolute;
-        top: -50%;
-        right: -50%;
-        width: 100%;
-        height: 100%;
-        background: radial-gradient(circle, rgba(108, 99, 255, 0.05), transparent 70%);
-        pointer-events: none;
-    }
-    .tc-ai-assistant:hover {
-        border-color: var(--tc-accent, #6C63FF);
-        box-shadow: var(--tc-shadow-md, 0 8px 32px rgba(0,0,0,0.4));
-    }
-    .tc-ai-header {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 12px;
-        position: relative;
-        z-index: 1;
-    }
-    .tc-ai-header .ai-icon {
-        font-size: 28px;
-        animation: tcFloat 3s ease-in-out infinite;
-    }
-    .tc-ai-header .ai-name {
-        font-weight: 600;
-        color: var(--tc-white, #FFFFFF);
-        font-size: var(--tc-md, 15px);
-    }
-    .tc-ai-header .ai-status {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-green, #00C853);
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .tc-ai-header .ai-status::before {
-        content: '';
-        width: 6px;
-        height: 6px;
-        background: var(--tc-green, #00C853);
-        border-radius: var(--tc-radius-full, 9999px);
-        animation: tcPulse 2s infinite;
-    }
-    .tc-ai-message {
-        color: var(--tc-gray, #8E98A3);
-        font-size: var(--tc-sm, 13px);
-        margin-bottom: 12px;
-        position: relative;
-        z-index: 1;
-        line-height: 1.6;
-    }
-    .tc-ai-message .highlight {
-        color: var(--tc-accent, #6C63FF);
-        font-weight: 500;
-    }
-    .tc-ai-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        position: relative;
-        z-index: 1;
-    }
-    .tc-ai-chips .chip {
-        padding: 6px 16px;
-        background: rgba(108, 99, 255, 0.08);
-        border: 1px solid rgba(108, 99, 255, 0.15);
-        border-radius: var(--tc-radius-full, 9999px);
-        color: var(--tc-accent, #6C63FF);
-        font-size: var(--tc-xs, 11px);
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        font-family: var(--tc-font, 'Inter', sans-serif);
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .tc-ai-chips .chip:hover {
-        background: rgba(108, 99, 255, 0.2);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 15px rgba(108, 99, 255, 0.2);
-    }
-    .tc-ai-chips .chip:active {
-        transform: scale(0.95);
-    }
-    .tc-ai-chips .chip .chip-icon {
-        font-size: 14px;
-    }
-
-    /* ─── Section Header ─── */
-    .tc-section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 12px;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-    .tc-section-header h2 {
-        font-size: var(--tc-lg, 18px);
-        font-weight: 600;
-        color: var(--tc-white, #FFFFFF);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .tc-section-header .view-all {
-        color: var(--tc-accent, #6C63FF);
-        font-size: var(--tc-sm, 13px);
-        text-decoration: none;
-        font-weight: 500;
-        transition: all 0.2s ease;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .tc-section-header .view-all:hover {
-        color: var(--tc-accent-light, #8B83FF);
-        transform: translateX(2px);
-    }
-
-    /* ─── Chat List ─── */
-    .tc-chat-list {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        margin-bottom: 16px;
-    }
-    .tc-chat-item {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 14px 16px;
-        background: var(--tc-card, #141E30);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        cursor: pointer;
-        transition: all 0.3s ease;
-        position: relative;
-    }
-    .tc-chat-item:hover {
-        border-color: var(--tc-accent, #6C63FF);
-        background: rgba(20, 30, 48, 0.9);
-        transform: translateX(4px);
-    }
-    .tc-chat-item:active {
-        transform: scale(0.99);
-    }
-    .tc-chat-item .chat-avatar {
-        width: 44px;
-        height: 44px;
-        border-radius: var(--tc-radius-full, 9999px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 600;
-        font-size: var(--tc-md, 15px);
-        flex-shrink: 0;
-        color: var(--tc-white, #FFFFFF);
-        position: relative;
-        transition: all 0.3s ease;
-    }
-    .tc-chat-item .chat-avatar.online::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        right: 0;
-        width: 12px;
-        height: 12px;
-        background: var(--tc-green, #00C853);
-        border: 2px solid var(--tc-card, #141E30);
-        border-radius: var(--tc-radius-full, 9999px);
-    }
-    .tc-chat-item .chat-avatar.group {
-        background: var(--tc-gradient-brand) !important;
-    }
-    .tc-chat-item .chat-info {
-        flex: 1;
-        min-width: 0;
-    }
-    .tc-chat-item .chat-info .chat-name {
-        font-weight: 500;
-        font-size: var(--tc-sm, 13px);
-        color: var(--tc-white, #FFFFFF);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .tc-chat-item .chat-info .chat-name .chat-type {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-        font-weight: 400;
-    }
-    .tc-chat-item .chat-info .chat-message {
-        font-size: var(--tc-sm, 13px);
-        color: var(--tc-gray, #8E98A3);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .tc-chat-item .chat-info .chat-message .msg-sender {
-        color: var(--tc-accent, #6C63FF);
-        font-weight: 500;
-    }
-    .tc-chat-item .chat-info .chat-message .msg-time {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray-dark, #4A5A7A);
-        flex-shrink: 0;
-    }
-    .tc-chat-item .chat-meta {
-        text-align: right;
-        flex-shrink: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 4px;
-    }
-    .tc-chat-item .chat-meta .time {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-    }
-    .tc-chat-item .chat-meta .unread {
-        display: inline-block;
-        background: var(--tc-accent, #6C63FF);
-        color: var(--tc-white, #FFFFFF);
-        font-size: var(--tc-xs, 11px);
-        font-weight: 600;
-        padding: 2px 8px;
-        border-radius: var(--tc-radius-full, 9999px);
-        min-width: 20px;
-        text-align: center;
-        animation: tcFadeIn 0.3s ease;
-    }
-    .tc-chat-item .chat-meta .unread.urgent {
-        background: var(--tc-red, #FF1744);
-        animation: tcPulse 1.5s infinite;
-    }
-    .tc-chat-item .chat-meta .pinned {
-        font-size: 14px;
-        color: var(--tc-gold, #FFB300);
-    }
-
-    /* ─── Empty State ─── */
-    .tc-empty-state {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 40px 20px;
-        text-align: center;
-        background: var(--tc-card, #141E30);
-        border: 1px dashed var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        min-height: 200px;
-    }
-    .tc-empty-state .empty-icon {
-        font-size: 48px;
-        margin-bottom: 12px;
-        opacity: 0.6;
-    }
-    .tc-empty-state .empty-title {
-        color: var(--tc-white, #FFFFFF);
-        font-size: var(--tc-md, 15px);
-        font-weight: 500;
-        margin-bottom: 4px;
-    }
-    .tc-empty-state .empty-sub {
-        color: var(--tc-gray, #8E98A3);
-        font-size: var(--tc-sm, 13px);
-    }
-    .tc-empty-state .empty-action {
-        margin-top: 12px;
-        padding: 8px 20px;
-        background: var(--tc-gradient-primary);
-        border: none;
-        border-radius: var(--tc-radius-full, 9999px);
-        color: #fff;
-        font-weight: 500;
-        cursor: pointer;
-        font-family: var(--tc-font, 'Inter', sans-serif);
-        transition: all 0.3s ease;
-    }
-    .tc-empty-state .empty-action:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--tc-shadow-accent, 0 8px 30px rgba(108,99,255,0.35));
-    }
-
-    /* ─── Quick Actions Bar ─── */
-    .tc-quick-bar {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
-    }
-    .tc-quick-bar .qb-btn {
-        padding: 8px 16px;
-        background: var(--tc-card, #141E30);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-full, 9999px);
-        color: var(--tc-gray, #8E98A3);
-        font-size: var(--tc-sm, 13px);
-        cursor: pointer;
-        transition: all 0.3s ease;
-        font-family: var(--tc-font, 'Inter', sans-serif);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .tc-quick-bar .qb-btn:hover {
-        border-color: var(--tc-accent, #6C63FF);
-        color: var(--tc-white, #FFFFFF);
-        transform: translateY(-2px);
-    }
-    .tc-quick-bar .qb-btn .qb-icon {
-        font-size: 16px;
-    }
-    .tc-quick-bar .qb-btn.primary {
-        background: var(--tc-gradient-primary);
-        color: #fff;
-        border: none;
-    }
-    .tc-quick-bar .qb-btn.primary:hover {
-        box-shadow: var(--tc-shadow-accent, 0 8px 30px rgba(108,99,255,0.35));
-    }
-
-    /* ─── Animations ─── */
-    @keyframes tcFadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes tcPulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.4; }
-    }
-    @keyframes tcFloat {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-4px); }
-    }
-    @keyframes tcSlideIn {
-        from { opacity: 0; transform: translateX(-20px); }
-        to { opacity: 1; transform: translateX(0); }
-    }
-    .tc-chat-item {
-        animation: tcSlideIn 0.3s ease;
-    }
-
-    /* ─── Loading Skeleton ─── */
-    .tc-skeleton {
-        background: linear-gradient(90deg, var(--tc-card, #141E30) 25%, var(--tc-border, #2A3A5C) 50%, var(--tc-card, #141E30) 75%);
-        background-size: 200% 100%;
-        animation: tcShimmer 1.5s infinite;
-        border-radius: var(--tc-radius-sm, 8px);
-    }
-    @keyframes tcShimmer {
-        0% { background-position: -200% 0; }
-        100% { background-position: 200% 0; }
-    }
-
-    /* ─── Responsive ─── */
-    @media (max-width: 768px) {
-        .tc-main { padding: 16px; }
-        .tc-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
-        .tc-stat-card { padding: 12px 14px; }
-        .tc-stat-card .stat-value { font-size: var(--tc-lg, 18px); }
-        .tc-ai-chips .chip { font-size: 10px; padding: 4px 12px; }
-        .tc-quick-bar .qb-btn { font-size: var(--tc-xs, 11px); padding: 6px 12px; }
-    }
-    @media (max-width: 480px) {
-        .tc-main { padding: 12px; }
-        .tc-stats { grid-template-columns: 1fr 1fr; gap: 8px; }
-        .tc-stat-card { padding: 10px 12px; }
-        .tc-stat-card .stat-value { font-size: var(--tc-md, 15px); }
-        .tc-stat-card .stat-icon { font-size: 20px; }
-        .tc-ai-assistant { padding: 14px; }
-        .tc-ai-chips { gap: 4px; }
-        .tc-ai-chips .chip { font-size: 10px; padding: 4px 10px; }
-        .tc-section-header h2 { font-size: var(--tc-md, 15px); }
-        .tc-chat-item { padding: 10px 12px; }
-        .tc-chat-item .chat-avatar { width: 36px; height: 36px; font-size: var(--tc-sm, 13px); }
-        .tc-quick-bar { gap: 4px; }
-        .tc-quick-bar .qb-btn { font-size: 10px; padding: 4px 10px; }
-    }
+    .tc-main { padding: 12px 16px; }
+    
+    .tc-welcome { padding: 8px 0 12px 0; border-bottom: 1px solid var(--tc-border, #1E2F4A); margin-bottom: 12px; }
+    .tc-welcome .welcome-text { font-size: 13px; color: var(--tc-gray, #8E98A3); line-height: 1.5; }
+    .tc-welcome .welcome-text .highlight { color: var(--tc-accent, #6C63FF); font-weight: 500; }
+    .tc-welcome .tagline { font-size: 11px; color: var(--tc-gray-dark, #4A5A7A); margin-top: 2px; }
+    
+    .tc-features { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 0 12px 0; border-bottom: 1px solid var(--tc-border, #1E2F4A); margin-bottom: 12px; }
+    .tc-features .feature { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--tc-card, #162238); border-radius: 8px; border: 1px solid var(--tc-border, #1E2F4A); }
+    .tc-features .feature .fi-icon { font-size: 18px; flex-shrink: 0; }
+    .tc-features .feature .fi-text { font-size: 10px; color: var(--tc-gray, #8E98A3); line-height: 1.3; }
+    .tc-features .feature .fi-text .fi-title { color: var(--tc-white, #FFFFFF); font-weight: 600; display: block; }
+    
+    .tc-stories { padding: 4px 0 12px 0; border-bottom: 1px solid var(--tc-border, #1E2F4A); margin-bottom: 12px; }
+    .tc-stories .stories-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .tc-stories .stories-header .label { font-size: 13px; font-weight: 600; color: var(--tc-white, #FFFFFF); }
+    .tc-stories .stories-header .view-all { font-size: 11px; color: var(--tc-accent, #6C63FF); cursor: pointer; }
+    .tc-stories .stories-scroll { display: flex; gap: 14px; overflow-x: auto; padding: 4px 0 8px 0; scrollbar-width: none; }
+    .tc-stories .stories-scroll::-webkit-scrollbar { display: none; }
+    .tc-stories .story-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; }
+    .tc-stories .story-item .story-avatar { width: 58px; height: 58px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 18px; color: #fff; position: relative; border: 3px solid var(--tc-accent, #6C63FF); padding: 2px; background: var(--tc-card, #162238); }
+    .tc-stories .story-item .story-avatar .inner { width: 100%; height: 100%; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: var(--tc-card, #162238); font-size: 20px; }
+    .tc-stories .story-item .story-avatar .online-ring { position: absolute; bottom: 2px; right: 2px; width: 14px; height: 14px; background: var(--tc-green, #00C853); border-radius: 9999px; border: 2px solid var(--tc-primary, #0A1628); }
+    .tc-stories .story-item .story-avatar .add-story { position: absolute; bottom: -2px; right: -2px; width: 22px; height: 22px; background: var(--tc-accent, #6C63FF); border-radius: 9999px; border: 2px solid var(--tc-primary, #0A1628); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; font-weight: 700; }
+    .tc-stories .story-item .story-name { font-size: 10px; color: var(--tc-gray, #8E98A3); max-width: 58px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tc-stories .story-item .story-name.active { color: var(--tc-white, #FFFFFF); font-weight: 500; }
+    
+    .tc-chat-list { display: flex; flex-direction: column; gap: 2px; }
+    .tc-chat-list .chat-item { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+    .tc-chat-list .chat-item:hover { background: rgba(255,255,255,0.03); }
+    .tc-chat-list .chat-item .chat-avatar { width: 48px; height: 48px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; color: #fff; flex-shrink: 0; position: relative; }
+    .tc-chat-list .chat-item .chat-avatar .online-dot { position: absolute; bottom: 0; right: 0; width: 12px; height: 12px; background: var(--tc-green, #00C853); border-radius: 9999px; border: 2px solid var(--tc-primary, #0A1628); }
+    .tc-chat-list .chat-item .chat-avatar .online-dot.offline { background: var(--tc-gray-dark, #4A5A7A); }
+    .tc-chat-list .chat-item .chat-info { flex: 1; min-width: 0; }
+    .tc-chat-list .chat-item .chat-info .chat-name { font-weight: 600; font-size: 14px; color: var(--tc-white, #FFFFFF); display: flex; align-items: center; gap: 6px; }
+    .tc-chat-list .chat-item .chat-info .chat-name .chat-status { font-size: 10px; font-weight: 400; color: var(--tc-gray, #8E98A3); }
+    .tc-chat-list .chat-item .chat-info .chat-name .chat-status.online { color: var(--tc-green, #00C853); }
+    .tc-chat-list .chat-item .chat-info .chat-message { font-size: 13px; color: var(--tc-gray, #8E98A3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+    .tc-chat-list .chat-item .chat-info .chat-message .msg-time { font-size: 10px; color: var(--tc-gray-dark, #4A5A7A); flex-shrink: 0; }
+    .tc-chat-list .chat-item .chat-meta { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .tc-chat-list .chat-item .chat-meta .time { font-size: 10px; color: var(--tc-gray-dark, #4A5A7A); }
+    .tc-chat-list .chat-item .chat-meta .unread { display: inline-block; background: var(--tc-accent, #6C63FF); color: #fff; font-size: 10px; font-weight: 600; padding: 1px 8px; border-radius: 9999px; min-width: 18px; text-align: center; line-height: 16px; }
+    .tc-chat-list .chat-divider { display: flex; align-items: center; gap: 12px; padding: 8px 12px; color: var(--tc-gray-dark, #4A5A7A); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .tc-chat-list .chat-divider::before, .tc-chat-list .chat-divider::after { content: ''; flex: 1; height: 1px; background: var(--tc-border, #1E2F4A); }
+    
+    .tc-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; color: var(--tc-gray, #8E98A3); }
+    .tc-empty .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+    .tc-empty .empty-title { color: var(--tc-white, #FFFFFF); font-size: 15px; font-weight: 500; }
 </style>
 
-<!-- ════════════════════════════════════════════════════════════
-     HTML
-     ════════════════════════════════════════════════════════════ -->
-
-<main class="tc-main" id="tcMainContent" role="main">
+<div class="tc-main">
+    <!-- Welcome -->
+    <div class="tc-welcome">
+        <div class="welcome-text">Tchat is a <span class="highlight">smart, secure</span> and fast chat app that keeps you connected anytime, anywhere.</div>
+        <div class="tagline">✨ Available on Android, iOS &amp; Web</div>
+    </div>
     
-    <!-- ─── Welcome Section ─── -->
-    <section class="tc-welcome" id="tcWelcome">
-        <h1 id="tcGreeting">👋 Good morning, <span id="tcUserName" class="greeting-time">John</span>!</h1>
-        <p class="sub" id="tcUserSub">Here's what's happening with your TAAGC ecosystem</p>
-    </section>
-
-    <!-- ─── Quick Actions Bar ─── -->
-    <div class="tc-quick-bar">
-        <button class="qb-btn primary" id="tcNewChatBtn">
-            <span class="qb-icon">✏️</span> New Chat
-        </button>
-        <button class="qb-btn" id="tcNewGroupBtn">
-            <span class="qb-icon">👥</span> New Group
-        </button>
-        <button class="qb-btn" id="tcAIAssistantBtn">
-            <span class="qb-icon">🤖</span> AI Assistant
-        </button>
-        <button class="qb-btn" id="tcTasksBtn">
-            <span class="qb-icon">📋</span> Tasks
-        </button>
+    <!-- Features -->
+    <div class="tc-features">
+        <div class="feature"><span class="fi-icon">⚡</span><div class="fi-text"><span class="fi-title">Real-time Messaging</span>Send and receive messages instantly.</div></div>
+        <div class="feature"><span class="fi-icon">🔒</span><div class="fi-text"><span class="fi-title">Secure &amp; Private</span>End-to-end encryption keeps your chats safe.</div></div>
+        <div class="feature"><span class="fi-icon">👥</span><div class="fi-text"><span class="fi-title">Groups &amp; Channels</span>Connect with friends, family or communities.</div></div>
+        <div class="feature"><span class="fi-icon">📎</span><div class="fi-text"><span class="fi-title">Share Anything</span>Share photos, videos, files and voice notes.</div></div>
     </div>
-
-    <!-- ─── Stats Grid ─── -->
-    <div class="tc-stats" id="tcStats">
-        <div class="tc-stat-card" id="statChats">
-            <div class="stat-icon">💬</div>
-            <div class="stat-value" id="statChatsValue">0</div>
-            <div class="stat-label">Active Chats</div>
-            <span class="stat-change positive">+12%</span>
-        </div>
-        <div class="tc-stat-card" id="statEarnings">
-            <div class="stat-icon">💰</div>
-            <div class="stat-value" id="statEarningsValue">₦0</div>
-            <div class="stat-label">This Week</div>
-            <span class="stat-change positive">+23%</span>
-        </div>
-        <div class="tc-stat-card" id="statFiles">
-            <div class="stat-icon">📁</div>
-            <div class="stat-value" id="statFilesValue">0</div>
-            <div class="stat-label">Files Shared</div>
-            <span class="stat-change positive">+5%</span>
-        </div>
-        <div class="tc-stat-card" id="statRating">
-            <div class="stat-icon">⭐</div>
-            <div class="stat-value" id="statRatingValue">4.8</div>
-            <div class="stat-label">Rating</div>
-            <span class="stat-change positive">★ 5.0</span>
+    
+    <!-- Stories -->
+    <div class="tc-stories">
+        <div class="stories-header"><span class="label">📸 Stories</span><span class="view-all" id="viewAllStories">View all</span></div>
+        <div class="stories-scroll" id="storiesScroll">
+            <div class="story-item" id="myStory">
+                <div class="story-avatar" style="border-color:var(--tc-gray);">
+                    <div class="inner" style="background:var(--tc-card);">👤</div>
+                    <span class="add-story">+</span>
+                </div>
+                <span class="story-name active">My Story</span>
+            </div>
         </div>
     </div>
-
-    <!-- ─── AI Assistant ─── -->
-    <div class="tc-ai-assistant" id="tcAIAssistant">
-        <div class="tc-ai-header">
-            <span class="ai-icon">🤖</span>
-            <span class="ai-name">TAAGC AI Assistant</span>
-            <span class="ai-status">Online</span>
-        </div>
-        <div class="tc-ai-message" id="tcAIMessage">
-            "How can I help you today? Check <span class="highlight">rice prices</span>, find <span class="highlight">ICT courses</span>, or <span class="highlight">schedule a meeting</span>."
-        </div>
-        <div class="tc-ai-chips" id="tcAIChips">
-            <span class="chip" data-action="rice">🌾 Rice Prices</span>
-            <span class="chip" data-action="courses">💻 ICT Courses</span>
-            <span class="chip" data-action="schedule">📅 Schedule</span>
-            <span class="chip" data-action="support">🛠️ Support</span>
-            <span class="chip" data-action="contract">📄 Contract</span>
-            <span class="chip" data-action="payment">💳 Payment</span>
-        </div>
-    </div>
-
-    <!-- ─── Recent Conversations ─── -->
-    <div class="tc-section-header">
-        <h2>💬 Recent Conversations</h2>
-        <a href="#" class="view-all" id="tcViewAllChats">View all →</a>
-    </div>
-
-    <div class="tc-chat-list" id="tcChatList">
-        <!-- Chat items will be dynamically rendered here -->
-        <div class="tc-empty-state" id="tcEmptyState">
-            <div class="empty-icon">💬</div>
-            <div class="empty-title">No conversations yet</div>
-            <div class="empty-sub">Start a new chat with a friend or colleague</div>
-            <button class="empty-action" id="tcEmptyChatBtn">✏️ Start New Chat</button>
-        </div>
-    </div>
-
-    <!-- ─── Quick Stats Footer ─── -->
-    <div style="
-        display: flex;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding-top: 16px;
-        border-top: 1px solid var(--tc-border, #2A3A5C);
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray-dark, #4A5A7A);
-        margin-top: 8px;
-    ">
-        <span>🟢 Last active: <span id="tcLastActive">Just now</span></span>
-        <span>📊 <span id="tcTotalMessages">0</span> total messages</span>
-        <span>🔒 End-to-end encrypted</span>
-    </div>
-
-</main>
+    
+    <!-- Chats -->
+    <div class="tc-chat-list" id="chatList"></div>
+</div>
 
 <script>
-    // ════════════════════════════════════════════════════════════
-    // MAIN CONTENT — JavaScript Logic
-    // ════════════════════════════════════════════════════════════
-
-    (function() {
-        'use strict';
-
-        console.log('📄 Main content loaded');
-
-        // ─── DOM References ───
-        const $ = (id) => document.getElementById(id);
-        const $$ = (sel) => document.querySelectorAll(sel);
-
-        // ─── State ───
-        let chatData = [];
-        let userData = null;
-
-        // ─── Initialize ───
-        function init() {
-            // Set greeting based on time
-            updateGreeting();
-            
-            // Load mock data (will be replaced by Firebase)
-            loadMockData();
-            
-            // Setup event listeners
-            setupEventListeners();
-        }
-
-        // ─── Update Greeting ───
-        function updateGreeting() {
-            const hour = new Date().getHours();
-            let greeting = 'Good evening';
-            if (hour < 12) greeting = 'Good morning';
-            else if (hour < 17) greeting = 'Good afternoon';
-            
-            const greetingEl = document.getElementById('tcGreeting');
-            if (greetingEl) {
-                greetingEl.innerHTML = `👋 ${greeting}, <span class="greeting-time" id="tcUserName">John</span>!`;
-            }
-        }
-
-        // ─── Load Mock Data (Firebase Ready) ───
-        function loadMockData() {
-            // This will be replaced with Firebase data
-            const mockChats = [
-                {
-                    id: 'chat1',
-                    name: 'John Doe',
-                    avatar: 'JD',
-                    color: '#6C63FF',
-                    lastMessage: 'Rice shipment confirmed ✅',
-                    time: '2:30 PM',
-                    unread: 0,
-                    online: true,
-                    type: 'direct'
-                },
-                {
-                    id: 'chat2',
-                    name: 'Mary Grace',
-                    avatar: 'MG',
-                    color: '#3B82F6',
-                    lastMessage: 'New ICT training schedule released',
-                    time: '12:15 PM',
-                    unread: 5,
-                    online: false,
-                    type: 'direct'
-                },
-                {
-                    id: 'chat3',
-                    name: 'TAAGC Announcements',
-                    avatar: 'TA',
-                    color: '#FFB300',
-                    lastMessage: 'Annual General Meeting tomorrow at 10 AM',
-                    time: '10:00 AM',
-                    unread: 3,
-                    online: null,
-                    type: 'group'
-                },
-                {
-                    id: 'chat4',
-                    name: 'ICT Training Group',
-                    avatar: '💻',
-                    color: '#00C853',
-                    lastMessage: 'Sarah: When is the next class?',
-                    time: '9:30 AM',
-                    unread: 8,
-                    online: null,
-                    type: 'group',
-                    isGroup: true
-                },
-                {
-                    id: 'chat5',
-                    name: 'Client Support',
-                    avatar: '🛠️',
-                    color: '#FF1744',
-                    lastMessage: 'Ticket #123: Payment issue resolved',
-                    time: 'Yesterday',
-                    unread: 0,
-                    online: null,
-                    type: 'group'
-                }
-            ];
-
-            renderChats(mockChats);
-            updateStats(mockChats);
-        }
-
-        // ─── Render Chats ───
-        function renderChats(chats) {
-            chatData = chats;
-            const container = document.getElementById('tcChatList');
-            const emptyState = document.getElementById('tcEmptyState');
-            
-            if (!container) return;
-
-            if (chats.length === 0) {
-                if (emptyState) emptyState.style.display = 'flex';
-                container.innerHTML = '';
-                return;
-            }
-
-            if (emptyState) emptyState.style.display = 'none';
-
-            container.innerHTML = chats.map((chat, index) => `
-                <div class="tc-chat-item" data-chat-id="${chat.id}" data-index="${index}" style="animation-delay: ${index * 0.05}s;">
-                    <div class="chat-avatar ${chat.online ? 'online' : ''} ${chat.type === 'group' ? 'group' : ''}" 
-                         style="background: ${chat.color || '#6C63FF'};">
-                        ${chat.avatar || chat.name?.slice(0, 2).toUpperCase() || '??'}
+(function() {
+    const chatList = document.getElementById('chatList');
+    const storiesScroll = document.getElementById('storiesScroll');
+    
+    // Mock data
+    const stories = [
+        { name: 'Happiness', emoji: '😊', color: '#6C63FF', online: true },
+        { name: 'Ahmad', emoji: '👨', color: '#3B82F6', online: true },
+        { name: 'Fatima', emoji: '👩', color: '#00C853', online: false },
+        { name: 'Alkasim', emoji: '🧑', color: '#FFB300', online: true },
+    ];
+    
+    const chats = [
+        { id: 1, name: 'Happiness', avatar: 'HA', color: '#6C63FF', lastMessage: 'Hey! How are you?', time: '9:41AM', unread: 0, online: true },
+        { id: 2, name: 'Ahmad Hamza', avatar: 'AH', color: '#3B82F6', lastMessage: 'Let\'s meet tomorrow.', time: '9:40AM', unread: 2, online: true },
+        { id: 3, name: 'Fatima', avatar: 'FA', color: '#00C853', lastMessage: 'Thanks for your help!', time: '8:45AM', unread: 1, online: false },
+        { id: 4, name: 'Alkasim', avatar: 'AL', color: '#FFB300', lastMessage: 'Project update', time: '9:41AM', unread: 3, online: true },
+        { id: 5, name: 'Designers Group', avatar: '🎨', color: '#7B2FBE', lastMessage: 'You: Great work!', time: '8:20AM', unread: 0, online: null, isGroup: true },
+        { id: 6, name: 'Alkasim Bashir', avatar: 'AB', color: '#FF1744', lastMessage: '🎙️ Voice note 0:12', time: '7:50AM', unread: 0, online: true, isVoice: true },
+        { id: 7, name: 'System Channel', avatar: '📢', color: '#00D4FF', lastMessage: 'System update completed.', time: 'Yesterday', unread: 0, online: null, isChannel: true },
+    ];
+    
+    function renderStories() {
+        if (!storiesScroll) return;
+        const myStory = storiesScroll.querySelector('#myStory');
+        storiesScroll.innerHTML = '';
+        if (myStory) storiesScroll.appendChild(myStory);
+        stories.forEach((story) => {
+            const div = document.createElement('div');
+            div.className = 'story-item';
+            div.innerHTML = `
+                <div class="story-avatar" style="border-color:${story.online ? 'var(--tc-accent)' : 'var(--tc-gray)'};">
+                    <div class="inner" style="background:${story.color};">${story.emoji}</div>
+                    ${story.online ? '<span class="online-ring"></span>' : ''}
+                </div>
+                <span class="story-name ${story.online ? 'active' : ''}">${story.name}</span>
+            `;
+            div.addEventListener('click', () => alert(`📸 View ${story.name}'s story`));
+            storiesScroll.appendChild(div);
+        });
+    }
+    
+    function renderChats() {
+        if (!chatList) return;
+        let html = '';
+        let lastTime = '';
+        chats.forEach((chat, i) => {
+            const divider = (i === 0 || chat.time !== lastTime) ? `<div class="chat-divider">${chat.time || 'Today'}</div>` : '';
+            lastTime = chat.time;
+            html += `
+                ${divider}
+                <div class="chat-item" onclick="window.openChat(${chat.id})">
+                    <div class="chat-avatar" style="background:${chat.color};">
+                        ${chat.avatar}
+                        ${chat.online !== null ? `<span class="online-dot ${chat.online ? '' : 'offline'}"></span>` : ''}
                     </div>
                     <div class="chat-info">
                         <div class="chat-name">
                             ${chat.name}
-                            <span class="chat-type">${chat.type === 'group' ? '👥 Group' : ''}</span>
+                            ${chat.isGroup ? '👥' : ''}${chat.isChannel ? '📢' : ''}
+                            <span class="chat-status ${chat.online ? 'online' : ''}">${chat.online ? '● online' : chat.online === false ? 'offline' : ''}</span>
                         </div>
                         <div class="chat-message">
-                            ${chat.lastMessage || 'No messages yet'}
-                            <span class="msg-time">${chat.time || ''}</span>
+                            ${chat.isVoice ? '🎙️' : ''}
+                            <span>${chat.lastMessage}</span>
+                            <span class="msg-time">${chat.time}</span>
                         </div>
                     </div>
                     <div class="chat-meta">
-                        ${chat.time ? `<span class="time">${chat.time}</span>` : ''}
-                        ${chat.unread > 0 ? `<span class="unread ${chat.unread > 5 ? 'urgent' : ''}">${chat.unread}</span>` : ''}
-                        ${chat.pinned ? '<span class="pinned">📌</span>' : ''}
+                        <span class="time">${chat.time}</span>
+                        ${chat.unread > 0 ? `<span class="unread">${chat.unread}</span>` : ''}
                     </div>
                 </div>
-            `).join('');
-
-            // Add click listeners
-            container.querySelectorAll('.tc-chat-item').forEach(item => {
-                item.addEventListener('click', function() {
-                    const chatId = this.dataset.chatId;
-                    console.log('💬 Chat clicked:', chatId);
-                    // Dispatch custom event for parent to handle
-                    document.dispatchEvent(new CustomEvent('chatSelected', { 
-                        detail: { chatId, chatData: chatData.find(c => c.id === chatId) }
-                    }));
-                    // Visual feedback
-                    this.style.transform = 'scale(0.98)';
-                    setTimeout(() => { this.style.transform = ''; }, 150);
-                });
-            });
-        }
-
-        // ─── Update Stats ───
-        function updateStats(chats) {
-            const chatCount = chats.length;
-            const unreadCount = chats.reduce((sum, c) => sum + (c.unread || 0), 0);
-            
-            const statChats = document.getElementById('statChatsValue');
-            const statUnread = document.getElementById('statEarningsValue');
-            const statFiles = document.getElementById('statFilesValue');
-            
-            if (statChats) statChats.textContent = chatCount;
-            if (statUnread) statUnread.textContent = `₦${Math.floor(Math.random() * 50 + 10)}k`;
-            if (statFiles) statFiles.textContent = Math.floor(Math.random() * 20 + 5);
-            
-            // Update total messages
-            const totalMsg = document.getElementById('tcTotalMessages');
-            if (totalMsg) totalMsg.textContent = Math.floor(Math.random() * 500 + 100);
-        }
-
-        // ─── Setup Event Listeners ───
-        function setupEventListeners() {
-            // AI Chips
-            document.querySelectorAll('.tc-ai-chips .chip').forEach(chip => {
-                chip.addEventListener('click', function() {
-                    const action = this.dataset.action || this.textContent.trim();
-                    console.log('🧠 AI action:', action);
-                    
-                    // Visual feedback
-                    this.style.transform = 'scale(0.95)';
-                    setTimeout(() => { this.style.transform = ''; }, 150);
-                    
-                    // Dispatch event
-                    document.dispatchEvent(new CustomEvent('aiAction', { 
-                        detail: { action }
-                    }));
-                    
-                    // Show feedback
-                    const messageEl = document.getElementById('tcAIMessage');
-                    if (messageEl) {
-                        const responses = {
-                            rice: '🌾 Checking current rice prices... <span class="highlight">₦45,000/bag</span> for premium quality.',
-                            courses: '💻 Available ICT courses: <span class="highlight">Web Development, Data Science, Cybersecurity</span>. Starting next week!',
-                            schedule: '📅 I can help you schedule a meeting. <span class="highlight">When would you like to meet?</span>',
-                            support: '🛠️ Support team is online. <span class="highlight">How can I assist you?</span>',
-                            contract: '📄 Contract generation ready. <span class="highlight">What type of contract?</span>',
-                            payment: '💳 Payment processing is secure. <span class="highlight">Paystack, Bank Transfer, USSD</span> available.'
-                        };
-                        messageEl.innerHTML = responses[action] || '🤖 Let me help you with that!';
-                    }
-                });
-            });
-
-            // New Chat Button
-            const newChatBtn = document.getElementById('tcNewChatBtn');
-            if (newChatBtn) {
-                newChatBtn.addEventListener('click', function() {
-                    console.log('✏️ New chat clicked');
-                    document.dispatchEvent(new CustomEvent('newChat'));
-                    alert('✏️ Start a new chat! (Coming soon)');
-                });
-            }
-
-            // New Group Button
-            const newGroupBtn = document.getElementById('tcNewGroupBtn');
-            if (newGroupBtn) {
-                newGroupBtn.addEventListener('click', function() {
-                    console.log('👥 New group clicked');
-                    document.dispatchEvent(new CustomEvent('newGroup'));
-                    alert('👥 Create a new group! (Coming soon)');
-                });
-            }
-
-            // AI Assistant Button
-            const aiBtn = document.getElementById('tcAIAssistantBtn');
-            if (aiBtn) {
-                aiBtn.addEventListener('click', function() {
-                    console.log('🤖 AI Assistant clicked');
-                    document.getElementById('tcAIAssistant').scrollIntoView({ behavior: 'smooth' });
-                });
-            }
-
-            // Tasks Button
-            const tasksBtn = document.getElementById('tcTasksBtn');
-            if (tasksBtn) {
-                tasksBtn.addEventListener('click', function() {
-                    console.log('📋 Tasks clicked');
-                    document.dispatchEvent(new CustomEvent('tasksView'));
-                    alert('📋 Tasks panel coming soon!');
-                });
-            }
-
-            // View All Chats
-            const viewAll = document.getElementById('tcViewAllChats');
-            if (viewAll) {
-                viewAll.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    console.log('📋 View all chats');
-                    document.dispatchEvent(new CustomEvent('viewAllChats'));
-                    alert('📋 All chats — Coming soon!');
-                });
-            }
-
-            // Empty state chat button
-            const emptyBtn = document.getElementById('tcEmptyChatBtn');
-            if (emptyBtn) {
-                emptyBtn.addEventListener('click', function() {
-                    console.log('✏️ New chat from empty state');
-                    document.dispatchEvent(new CustomEvent('newChat'));
-                    alert('✏️ Start a new chat! (Coming soon)');
-                });
-            }
-
-            // Keyboard shortcuts
-            document.addEventListener('keydown', function(e) {
-                // Ctrl+K = focus search (handled by parent)
-                // Alt+N = new chat
-                if (e.altKey && e.key === 'n') {
-                    e.preventDefault();
-                    document.getElementById('tcNewChatBtn')?.click();
-                }
-            });
-        }
-
-        // ─── Expose methods for parent ───
-        window.tcMain = {
-            renderChats,
-            updateStats,
-            updateGreeting,
-            getChats: () => chatData,
-            setUserData: (data) => { userData = data; }
-        };
-
-        // ─── Listen for Firebase updates (from parent) ───
-        document.addEventListener('firebaseChatsUpdate', function(e) {
-            if (e.detail && e.detail.chats) {
-                renderChats(e.detail.chats);
-                updateStats(e.detail.chats);
-            }
+            `;
         });
-
-        document.addEventListener('firebaseUserUpdate', function(e) {
-            if (e.detail && e.detail.user) {
-                userData = e.detail.user;
-                const nameEl = document.getElementById('tcUserName');
-                if (nameEl) {
-                    nameEl.textContent = userData.displayName || userData.email?.split('@')[0] || 'User';
-                }
-            }
-        });
-
-        // ─── Init ───
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', init);
-        } else {
-            init();
-        }
-
-    })();
+        chatList.innerHTML = html;
+    }
+    
+    window.openChat = function(chatId) {
+        const chat = chats.find(c => c.id === chatId);
+        if (chat) alert(`💬 Chat with ${chat.name}\nLast message: ${chat.lastMessage}`);
+    };
+    
+    document.getElementById('viewAllStories')?.addEventListener('click', () => alert('📸 All stories coming soon!'));
+    
+    renderStories();
+    renderChats();
+})();
 </script>
