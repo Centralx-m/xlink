@@ -1,5 +1,5 @@
 <!-- ════════════════════════════════════════════════════════════
-     GROUP MANAGEMENT — TCHAT (Updated)
+     GROUP MANAGEMENT — TCHAT
      ════════════════════════════════════════════════════════════ -->
 
 <style>
@@ -10,201 +10,50 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(0, 0, 0, 0.7);
+        background: rgba(0,0,0,0.7);
         backdrop-filter: blur(8px);
-        z-index: 2000;
+        z-index: 3000;
         align-items: center;
         justify-content: center;
         padding: 20px;
         animation: tcFadeIn 0.3s ease;
     }
-    .tc-group-modal.active {
-        display: flex;
-    }
+    .tc-group-modal.active { display: flex; }
     .tc-group-modal .modal-content {
-        background: var(--tc-card, #141E30);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-xl, 24px);
-        max-width: 500px;
+        background: var(--tc-card, #162238);
+        border: 1px solid var(--tc-border, #1E2F4A);
+        border-radius: var(--tc-radius-xl, 20px);
+        max-width: 450px;
         width: 100%;
         max-height: 90vh;
         overflow-y: auto;
-        padding: 32px;
-        box-shadow: var(--tc-shadow-lg);
+        padding: 28px;
+        box-shadow: var(--tc-shadow);
+        animation: tcSlideUp 0.3s ease;
     }
-    .tc-group-modal .modal-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 20px;
-    }
-    .tc-group-modal .modal-header h2 {
-        font-size: var(--tc-xl, 22px);
-        font-weight: 700;
-        color: var(--tc-white, #FFFFFF);
-    }
-    .tc-group-modal .modal-header .close-btn {
-        background: transparent;
-        border: none;
-        color: var(--tc-gray, #8E98A3);
-        font-size: 24px;
-        cursor: pointer;
-        padding: 4px 8px;
-        border-radius: var(--tc-radius-sm, 8px);
-        transition: all 0.2s ease;
-    }
-    .tc-group-modal .modal-header .close-btn:hover {
-        background: rgba(255,255,255,0.05);
-        color: var(--tc-white, #FFFFFF);
-    }
-    .tc-group-modal .form-group {
-        margin-bottom: 16px;
-    }
-    .tc-group-modal .form-group label {
-        display: block;
-        font-size: var(--tc-sm, 13px);
-        font-weight: 500;
-        color: var(--tc-gray-light, #B0B8C4);
-        margin-bottom: 4px;
-    }
-    .tc-group-modal .form-group input,
-    .tc-group-modal .form-group textarea,
-    .tc-group-modal .form-group select {
-        width: 100%;
-        padding: 10px 14px;
-        background: var(--tc-primary, #0A1628);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        color: var(--tc-white, #FFFFFF);
-        font-size: var(--tc-sm, 13px);
-        font-family: var(--tc-font, 'Inter', sans-serif);
+    .tc-group-modal .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .tc-group-modal .modal-header h2 { font-size: var(--tc-xl, 22px); font-weight: 700; color: var(--tc-white, #FFFFFF); }
+    .tc-group-modal .modal-header .close-btn { background: transparent; border: none; color: var(--tc-gray, #8E98A3); font-size: 22px; cursor: pointer; padding: 4px; }
+    .tc-group-modal .form-group { margin-bottom: 14px; }
+    .tc-group-modal .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--tc-gray-light, #B0B8C4); margin-bottom: 4px; }
+    .tc-group-modal .form-group input, .tc-group-modal .form-group textarea, .tc-group-modal .form-group select {
+        width: 100%; padding: 10px 14px; background: var(--tc-input, #0D1A2E); border: 1px solid var(--tc-border, #1E2F4A);
+        border-radius: var(--tc-radius-md, 12px); color: var(--tc-white, #FFFFFF); font-size: 13px; font-family: var(--tc-font, 'Inter', sans-serif);
         transition: all 0.3s ease;
     }
-    .tc-group-modal .form-group input:focus,
-    .tc-group-modal .form-group textarea:focus {
-        outline: none;
-        border-color: var(--tc-accent, #6C63FF);
-        box-shadow: 0 0 0 4px var(--tc-accent-glow, rgba(108,99,255,0.15));
+    .tc-group-modal .form-group input:focus, .tc-group-modal .form-group textarea:focus {
+        outline: none; border-color: var(--tc-accent, #6C63FF); box-shadow: 0 0 0 4px var(--tc-accent-glow, rgba(108,99,255,0.15));
     }
-    .tc-group-modal .tc-member-select {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding: 8px;
-        background: var(--tc-primary, #0A1628);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        min-height: 44px;
-    }
-    .tc-group-modal .tc-member-select .member-chip {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 10px 4px 6px;
-        background: rgba(108, 99, 255, 0.15);
-        border: 1px solid rgba(108, 99, 255, 0.2);
-        border-radius: var(--tc-radius-full, 9999px);
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-white, #FFFFFF);
-    }
-    .tc-group-modal .tc-member-select .member-chip .remove-btn {
-        background: transparent;
-        border: none;
-        color: var(--tc-gray, #8E98A3);
-        cursor: pointer;
-        font-size: 14px;
-        padding: 0 2px;
-        transition: color 0.2s;
-    }
-    .tc-group-modal .tc-member-select .member-chip .remove-btn:hover {
-        color: var(--tc-red, #FF1744);
-    }
-    .tc-group-modal .tc-member-select .member-input {
-        flex: 1;
-        background: transparent;
-        border: none;
-        color: var(--tc-white, #FFFFFF);
-        font-size: var(--tc-sm, 13px);
-        font-family: var(--tc-font, 'Inter', sans-serif);
-        padding: 4px 8px;
-        min-width: 60px;
-    }
-    .tc-group-modal .tc-member-select .member-input:focus {
-        outline: none;
-    }
-    .tc-group-modal .tc-search-results {
-        max-height: 150px;
-        overflow-y: auto;
-        margin-top: 4px;
-        background: var(--tc-primary, #0A1628);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        display: none;
-    }
-    .tc-group-modal .tc-search-results.active {
-        display: block;
-    }
-    .tc-group-modal .tc-search-results .result-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 12px;
-        cursor: pointer;
-        transition: background 0.2s ease;
-        border-bottom: 1px solid var(--tc-border, #2A3A5C);
-    }
-    .tc-group-modal .tc-search-results .result-item:last-child {
-        border-bottom: none;
-    }
-    .tc-group-modal .tc-search-results .result-item:hover {
-        background: rgba(255,255,255,0.05);
-    }
-    .tc-group-modal .tc-search-results .result-item .avatar {
-        width: 28px;
-        height: 28px;
-        border-radius: var(--tc-radius-full, 9999px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: var(--tc-xs, 11px);
-        font-weight: 600;
-        color: #fff;
-        flex-shrink: 0;
-    }
-    .tc-group-modal .tc-search-results .result-item .name {
-        flex: 1;
-        font-size: var(--tc-sm, 13px);
-        color: var(--tc-white, #FFFFFF);
-    }
+    .tc-group-modal .form-group textarea { resize: vertical; min-height: 60px; }
     .tc-group-modal .btn-primary {
-        width: 100%;
-        padding: 12px;
-        background: var(--tc-gradient-primary);
-        border: none;
-        border-radius: var(--tc-radius-md, 12px);
-        color: #FFFFFF;
-        font-weight: 600;
-        font-size: var(--tc-md, 15px);
-        cursor: pointer;
-        font-family: var(--tc-font, 'Inter', sans-serif);
+        width: 100%; padding: 12px; background: var(--tc-gradient-primary); border: none; border-radius: var(--tc-radius-md, 12px);
+        color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; font-family: var(--tc-font, 'Inter', sans-serif);
         transition: all 0.3s ease;
     }
-    .tc-group-modal .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--tc-shadow-accent);
-    }
-    .tc-group-modal .btn-primary:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-    @media (max-width: 480px) {
-        .tc-group-modal .modal-content {
-            padding: 20px;
-        }
-    }
+    .tc-group-modal .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--tc-shadow-accent, 0 8px 30px rgba(108,99,255,0.35)); }
+    .tc-group-modal .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 </style>
 
-<!-- ─── HTML ─── -->
 <div class="tc-group-modal" id="tcGroupModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -223,23 +72,13 @@
                     <option value="💼">💼 Business</option>
                     <option value="🏢">🏢 Company</option>
                     <option value="🎓">🎓 Education</option>
-                    <option value="🏠">🏠 Family</option>
                     <option value="💻">💻 Tech</option>
                     <option value="🚀">🚀 Project</option>
-                    <option value="🎯">🎯 Goals</option>
                 </select>
             </div>
             <div class="form-group">
-                <label for="tcGroupDescription">Description (optional)</label>
+                <label for="tcGroupDescription">Description</label>
                 <textarea id="tcGroupDescription" placeholder="What's this group about?" maxlength="200"></textarea>
-            </div>
-            <div class="form-group">
-                <label>Add Members</label>
-                <div class="tc-member-select" id="tcMemberSelect">
-                    <div id="tcSelectedMembers" style="display:flex;flex-wrap:wrap;gap:4px;flex:1;"></div>
-                    <input type="text" class="member-input" id="tcMemberSearch" placeholder="Search users..." />
-                </div>
-                <div class="tc-search-results" id="tcSearchResults"></div>
             </div>
             <button type="submit" class="btn-primary" id="tcGroupSubmit">✨ Create Group</button>
         </form>
@@ -247,169 +86,43 @@
 </div>
 
 <script>
-(function() {
-    'use strict';
+    (function() {
+        const modal = document.getElementById('tcGroupModal');
+        const closeBtn = document.getElementById('tcGroupModalClose');
+        const form = document.getElementById('tcGroupForm');
 
-    const modal = document.getElementById('tcGroupModal');
-    const closeBtn = document.getElementById('tcGroupModalClose');
-    const form = document.getElementById('tcGroupForm');
-    const groupName = document.getElementById('tcGroupName');
-    const groupIcon = document.getElementById('tcGroupIcon');
-    const groupDescription = document.getElementById('tcGroupDescription');
-    const memberSearch = document.getElementById('tcMemberSearch');
-    const searchResults = document.getElementById('tcSearchResults');
-    const selectedMembers = document.getElementById('tcSelectedMembers');
-    const submitBtn = document.getElementById('tcGroupSubmit');
-
-    let selected = [];
-    let searchTimeout = null;
-
-    // ─── Mock Users ───
-    const mockUsers = [
-        { id: 'user1', displayName: 'John Doe', email: 'john@taagc.site', avatar: 'JD', color: '#6C63FF' },
-        { id: 'user2', displayName: 'Mary Grace', email: 'mary@taagc.site', avatar: 'MG', color: '#3B82F6' },
-        { id: 'user3', displayName: 'Peter Okonkwo', email: 'peter@taagc.site', avatar: 'PO', color: '#00C853' },
-        { id: 'user4', displayName: 'Chioma Eze', email: 'chioma@taagc.site', avatar: 'CE', color: '#FFB300' },
-        { id: 'user5', displayName: 'Samuel Ade', email: 'samuel@taagc.site', avatar: 'SA', color: '#FF1744' },
-    ];
-
-    function openModal() {
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-        setTimeout(() => groupName.focus(), 300);
-    }
-
-    function closeModal() {
-        modal.classList.remove('active');
-        document.body.style.overflow = '';
-        selected = [];
-        renderSelectedMembers();
-        memberSearch.value = '';
-        searchResults.classList.remove('active');
-        groupName.value = '';
-        groupDescription.value = '';
-    }
-
-    function renderSelectedMembers() {
-        selectedMembers.innerHTML = selected.map(user => `
-            <span class="member-chip">
-                <span>${user.avatar || user.displayName?.slice(0,2).toUpperCase()}</span>
-                ${user.displayName}
-                <button type="button" class="remove-btn" data-user-id="${user.id}">✕</button>
-            </span>
-        `).join('');
-
-        selectedMembers.querySelectorAll('.remove-btn').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                const id = this.dataset.userId;
-                selected = selected.filter(u => u.id !== id);
-                renderSelectedMembers();
-                updateSearch();
-            });
-        });
-    }
-
-    function updateSearch() {
-        const query = memberSearch.value.trim().toLowerCase();
-        if (!query) {
-            searchResults.classList.remove('active');
-            return;
+        function openModal() {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('tcGroupName')?.focus();
         }
 
-        const results = mockUsers.filter(user => 
-            !selected.some(s => s.id === user.id) &&
-            (user.displayName.toLowerCase().includes(query) || 
-             user.email.toLowerCase().includes(query))
-        );
-
-        if (results.length === 0) {
-            searchResults.innerHTML = `<div style="padding:12px;color:var(--tc-gray);text-align:center;">No users found</div>`;
-            searchResults.classList.add('active');
-            return;
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            form.reset();
         }
 
-        searchResults.innerHTML = results.map(user => `
-            <div class="result-item" data-user='${JSON.stringify(user)}'>
-                <div class="avatar" style="background:${user.color}">${user.avatar}</div>
-                <div class="name">${user.displayName}</div>
-                <div style="font-size:var(--tc-xs);color:var(--tc-gray);">${user.email}</div>
-            </div>
-        `).join('');
+        closeBtn?.addEventListener('click', closeModal);
+        modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('active')) closeModal(); });
 
-        searchResults.querySelectorAll('.result-item').forEach(item => {
-            item.addEventListener('click', function() {
-                const user = JSON.parse(this.dataset.user);
-                if (!selected.some(s => s.id === user.id)) {
-                    selected.push(user);
-                    renderSelectedMembers();
-                    memberSearch.value = '';
-                    searchResults.classList.remove('active');
-                }
-            });
-        });
-
-        searchResults.classList.add('active');
-    }
-
-    // ─── Form Submit ───
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const name = groupName.value.trim();
-        if (!name) {
-            alert('Please enter a group name');
-            groupName.focus();
-            return;
-        }
-        if (selected.length === 0) {
-            alert('Please add at least one member');
-            memberSearch.focus();
-            return;
-        }
-
-        const groupData = {
-            name: name,
-            icon: groupIcon.value,
-            description: groupDescription.value.trim(),
-            members: selected
-        };
-
-        document.dispatchEvent(new CustomEvent('groupCreated', {
-            detail: { group: groupData }
-        }));
-
-        closeModal();
-    });
-
-    // ─── Event Listeners ───
-    closeBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', function(e) {
-        if (e.target === this) closeModal();
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && modal.classList.contains('active')) {
-            closeModal();
-        }
-        if ((e.ctrlKey || e.metaKey) && e.key === 'g') {
+        form?.addEventListener('submit', function(e) {
             e.preventDefault();
-            openModal();
-        }
-    });
+            const name = document.getElementById('tcGroupName').value.trim();
+            if (!name) { alert('Please enter a group name'); return; }
+            document.dispatchEvent(new CustomEvent('groupCreated', {
+                detail: {
+                    name: name,
+                    icon: document.getElementById('tcGroupIcon').value,
+                    description: document.getElementById('tcGroupDescription').value.trim()
+                }
+            }));
+            closeModal();
+        });
 
-    memberSearch.addEventListener('input', function() {
-        clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(updateSearch, 300);
-    });
-
-    memberSearch.addEventListener('focus', function() {
-        if (this.value.trim()) updateSearch();
-    });
-
-    // ─── Listen for new group event ───
-    document.addEventListener('newGroup', openModal);
-
-    console.log('👥 Group Management loaded');
-
-})();
+        document.addEventListener('newGroup', openModal);
+        window.tcGroupManager = { openModal, closeModal };
+        console.log('👥 Group management loaded');
+    })();
 </script>
