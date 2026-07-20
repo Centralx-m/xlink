@@ -14,14 +14,37 @@
         flex-shrink: 0;
     }
     .tc-header .header-left { display: flex; align-items: center; gap: 10px; }
-    .tc-header .header-left .hamburger {
+    .tc-header .header-left .hamburger-btn {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
         background: transparent;
         border: none;
-        color: var(--tc-white, #FFFFFF);
-        font-size: 22px;
         cursor: pointer;
         padding: 4px;
-        display: none;
+        width: 30px;
+        height: 30px;
+        justify-content: center;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+    .tc-header .header-left .hamburger-btn span {
+        display: block;
+        width: 22px;
+        height: 2.5px;
+        background: var(--tc-white, #FFFFFF);
+        border-radius: var(--tc-radius-full, 9999px);
+        transition: all 0.3s ease;
+    }
+    .tc-header .header-left .hamburger-btn.active span:nth-child(1) {
+        transform: rotate(45deg) translate(4px, 4px);
+    }
+    .tc-header .header-left .hamburger-btn.active span:nth-child(2) {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+    .tc-header .header-left .hamburger-btn.active span:nth-child(3) {
+        transform: rotate(-45deg) translate(4px, -4px);
     }
     .tc-header .header-left .brand {
         font-size: 20px;
@@ -39,14 +62,20 @@
         font-weight: 400;
     }
     .tc-header .header-right { display: flex; align-items: center; gap: 6px; }
+    .tc-header .header-right .header-time {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--tc-white, #FFFFFF);
+        margin-right: 4px;
+    }
     .tc-header .header-right button {
         background: transparent;
         border: none;
         color: var(--tc-gray, #8E98A3);
-        font-size: 20px;
+        font-size: 18px;
         cursor: pointer;
         padding: 6px;
-        border-radius: 8px;
+        border-radius: var(--tc-radius-sm, 8px);
         transition: all 0.2s;
     }
     .tc-header .header-right button:hover {
@@ -56,7 +85,7 @@
     .tc-header .header-right .user-avatar {
         width: 34px;
         height: 34px;
-        border-radius: 9999px;
+        border-radius: var(--tc-radius-full, 9999px);
         background: var(--tc-accent, #6C63FF);
         display: flex;
         align-items: center;
@@ -73,42 +102,68 @@
         border-color: var(--tc-accent, #6C63FF);
         transform: scale(1.05);
     }
-    
+
     @media (max-width: 768px) {
-        .tc-header .header-left .hamburger { display: block; }
         .tc-header .header-left .brand-sub { display: none; }
     }
 </style>
 
 <header class="tc-header">
     <div class="header-left">
-        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar">☰</button>
+        <button class="hamburger-btn" id="tcHamburger" aria-label="Toggle sidebar">
+            <span></span><span></span><span></span>
+        </button>
         <span class="brand">Tchat <span class="brand-sub">• Chat.Connect.Share.</span></span>
     </div>
     <div class="header-right">
-        <button id="searchBtn" title="Search">🔍</button>
-        <button id="moreBtn" title="More">⋮</button>
-        <div class="user-avatar" id="headerAvatar" title="Profile">HA</div>
+        <span class="header-time" id="tcHeaderTime">9:41</span>
+        <button id="tcSearchBtn" title="Search">🔍</button>
+        <div class="user-avatar" id="tcHeaderAvatar" title="Profile">HA</div>
+        <button id="tcSignOutBtn" title="Sign Out" style="font-size:14px;">🚪</button>
     </div>
 </header>
 
 <script>
-document.getElementById('hamburgerBtn')?.addEventListener('click', () => {
-    document.dispatchEvent(new CustomEvent('toggleSidebar'));
-});
+    (function() {
+        const hamburger = document.getElementById('tcHamburger');
+        const headerTime = document.getElementById('tcHeaderTime');
 
-document.getElementById('headerAvatar')?.addEventListener('click', () => {
-    alert('👤 Profile: Happiness\n🟢 Online');
-});
+        // ─── Update Time ───
+        function updateTime() {
+            const now = new Date();
+            const h = now.getHours().toString().padStart(2, '0');
+            const m = now.getMinutes().toString().padStart(2, '0');
+            if (headerTime) headerTime.textContent = `${h}:${m}`;
+        }
+        updateTime();
+        setInterval(updateTime, 30000);
 
-document.getElementById('searchBtn')?.addEventListener('click', () => {
-    const q = prompt('🔍 Search chats:');
-    if (q !== null) {
-        document.dispatchEvent(new CustomEvent('searchChats', { detail: { query: q } }));
-    }
-});
+        // ─── Hamburger Toggle ───
+        hamburger?.addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.dispatchEvent(new CustomEvent('toggleSidebar'));
+        });
 
-document.getElementById('moreBtn')?.addEventListener('click', () => {
-    alert('⋮ More options coming soon!');
-});
+        // ─── Search ───
+        document.getElementById('tcSearchBtn')?.addEventListener('click', () => {
+            const query = prompt('🔍 Search:');
+            if (query !== null) {
+                document.dispatchEvent(new CustomEvent('search', { detail: { query } }));
+            }
+        });
+
+        // ─── Avatar Click ───
+        document.getElementById('tcHeaderAvatar')?.addEventListener('click', () => {
+            document.dispatchEvent(new CustomEvent('viewProfile'));
+        });
+
+        // ─── Sign Out ───
+        document.getElementById('tcSignOutBtn')?.addEventListener('click', () => {
+            if (confirm('Sign out?')) {
+                document.dispatchEvent(new CustomEvent('signOut'));
+            }
+        });
+
+        console.log('📱 Header component loaded');
+    })();
 </script>
