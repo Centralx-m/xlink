@@ -1,6 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
    THEME COLORS — TCHAT by TAAGC ICT Centre
-   Exact match from design
    ═══════════════════════════════════════════════════════════ */
 
 :root {
@@ -10,12 +9,10 @@
     --tc-card: #162238;
     --tc-input: #0D1A2E;
     --tc-border: #1E2F4A;
-    
     --tc-accent: #6C63FF;
     --tc-accent-light: #8B83FF;
     --tc-accent-dark: #4A42CC;
     --tc-accent-glow: rgba(108, 99, 255, 0.25);
-    
     --tc-green: #00C853;
     --tc-gold: #FFB300;
     --tc-red: #FF1744;
