@@ -18,7 +18,6 @@
     <link rel="stylesheet" href="theme-colors.css" />
     
     <style>
-        /* ─── Reset & Base ─── */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
             font-family: 'Inter', sans-serif; 
@@ -49,129 +48,34 @@
             background: var(--tc-primary); 
         }
 
-        /* ─── Auth ─── */
-        #authContainer { 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            min-height: 100vh; 
-            padding: 20px; 
-            background: var(--tc-primary); 
+        /* ─── Loading State ─── */
+        #loadingContainer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--tc-primary);
         }
-        .auth-box { 
-            max-width: 420px; 
-            width: 100%; 
-            background: var(--tc-card); 
-            border: 1px solid var(--tc-border); 
-            border-radius: 24px; 
-            padding: 40px 32px; 
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5); 
+        #loadingContainer .loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--tc-border);
+            border-top-color: var(--tc-accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
         }
-        .auth-box .brand { 
-            text-align: center; 
-            font-size: 28px; 
-            font-weight: 800; 
-            background: var(--tc-gradient-brand); 
-            -webkit-background-clip: text; 
-            -webkit-text-fill-color: transparent; 
-            margin-bottom: 8px; 
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
-        .auth-box .sub { 
-            text-align: center; 
-            color: var(--tc-gray); 
-            font-size: 13px; 
-            margin-bottom: 24px; 
+        #loadingContainer .loading-text {
+            margin-top: 16px;
+            color: var(--tc-gray);
+            font-size: 14px;
         }
-        .auth-box .form-group { margin-bottom: 16px; }
-        .auth-box .form-group label { 
-            display: block; 
-            font-size: 13px; 
-            color: var(--tc-gray-light); 
-            margin-bottom: 4px; 
-        }
-        .auth-box .form-group input { 
-            width: 100%; 
-            padding: 12px 16px; 
-            background: var(--tc-primary); 
-            border: 1px solid var(--tc-border); 
-            border-radius: 12px; 
-            color: var(--tc-white); 
-            font-size: 15px; 
-            font-family: 'Inter', sans-serif; 
-            transition: border-color 0.3s; 
-        }
-        .auth-box .form-group input:focus { 
-            outline: none; 
-            border-color: var(--tc-accent); 
-            box-shadow: 0 0 0 4px rgba(108,99,255,0.15); 
-        }
-        .auth-box .btn-primary { 
-            width: 100%; 
-            padding: 14px; 
-            background: var(--tc-gradient-primary); 
-            border: none; 
-            border-radius: 12px; 
-            color: #fff; 
-            font-size: 15px; 
-            font-weight: 600; 
-            cursor: pointer; 
-            font-family: 'Inter', sans-serif; 
-            transition: all 0.3s; 
-        }
-        .auth-box .btn-primary:hover { 
-            transform: translateY(-2px); 
-            box-shadow: 0 8px 30px rgba(108,99,255,0.35); 
-        }
-        .auth-box .btn-google { 
-            width: 100%; 
-            padding: 12px; 
-            background: transparent; 
-            border: 1px solid var(--tc-border); 
-            border-radius: 12px; 
-            color: var(--tc-white); 
-            font-size: 13px; 
-            cursor: pointer; 
-            font-family: 'Inter', sans-serif; 
-            transition: all 0.3s; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            gap: 10px; 
-        }
-        .auth-box .btn-google:hover { 
-            background: rgba(255,255,255,0.05); 
-            border-color: var(--tc-accent); 
-        }
-        .auth-box .divider { 
-            display: flex; 
-            align-items: center; 
-            gap: 16px; 
-            margin: 20px 0; 
-            color: var(--tc-gray-dark); 
-            font-size: 11px; 
-        }
-        .auth-box .divider::before, 
-        .auth-box .divider::after { 
-            content: ''; 
-            flex: 1; 
-            height: 1px; 
-            background: var(--tc-border); 
-        }
-        .auth-box .switch { 
-            text-align: center; 
-            margin-top: 16px; 
-            color: var(--tc-gray); 
-            font-size: 13px; 
-        }
-        .auth-box .switch a { 
-            color: var(--tc-accent); 
-            text-decoration: none; 
-            font-weight: 500; 
-            cursor: pointer; 
-        }
-        .auth-box .switch a:hover { text-decoration: underline; }
 
-        #appContainer { display: none; flex-direction: column; min-height: 100vh; }
+        /* ─── Auth Check ─── */
+        #authCheck { display: none; }
 
         /* ─── Bottom Nav ─── */
         .bottom-nav {
@@ -227,19 +131,6 @@
         .bottom-nav .nav-item .nav-badge.green { background: var(--tc-green); }
         .bottom-nav .nav-item .nav-badge.gold { background: var(--tc-gold); }
 
-        .empty-state { 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: center; 
-            padding: 40px 20px; 
-            text-align: center; 
-            color: var(--tc-gray); 
-        }
-        .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
-        .empty-state .empty-title { color: var(--tc-white); font-size: 15px; font-weight: 500; }
-        .empty-state .empty-sub { font-size: 13px; }
-
         @media (max-width: 430px) { body { max-width: 100%; } }
         @media (min-width: 431px) { 
             body { 
@@ -257,45 +148,17 @@
 <body>
 
     <!-- ═══════════════════════════════════════════════════════════
-         AUTH CONTAINER
+         LOADING SCREEN
          ═══════════════════════════════════════════════════════════ -->
-    <div id="authContainer">
-        <div class="auth-box">
-            <div class="brand">✦ TCHAT</div>
-            <div class="sub">by TAAGC ICT Centre</div>
-            
-            <!-- Login -->
-            <form id="loginForm">
-                <h2 style="font-size:22px;margin-bottom:16px;">Welcome Back</h2>
-                <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="john@taagc.site" required /></div>
-                <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••" required /></div>
-                <button type="submit" class="btn-primary">Sign In →</button>
-                <div id="loginError" style="color:var(--tc-red);font-size:12px;margin-top:8px;display:none;"></div>
-            </form>
-
-            <div class="divider">or</div>
-            <button class="btn-google" id="googleSignIn">🔵 Continue with Google</button>
-
-            <div class="switch">Don't have an account? <a id="showSignup">Sign Up</a></div>
-
-            <!-- Signup -->
-            <form id="signupForm" style="display:none;">
-                <h2 style="font-size:22px;margin-bottom:16px;">Create Account</h2>
-                <div class="form-group"><label>Full Name</label><input type="text" id="signupName" placeholder="John Doe" required /></div>
-                <div class="form-group"><label>Email</label><input type="email" id="signupEmail" placeholder="john@taagc.site" required /></div>
-                <div class="form-group"><label>Phone</label><input type="tel" id="signupPhone" placeholder="+234 800 000 000" /></div>
-                <div class="form-group"><label>Password</label><input type="password" id="signupPassword" placeholder="••••••••" required /></div>
-                <button type="submit" class="btn-primary">Create Account →</button>
-                <div id="signupError" style="color:var(--tc-red);font-size:12px;margin-top:8px;display:none;"></div>
-                <div class="switch" style="margin-top:12px;">Already have an account? <a id="showLogin">Sign In</a></div>
-            </form>
-        </div>
+    <div id="loadingContainer">
+        <div class="loader"></div>
+        <div class="loading-text">✦ Loading TCHAT...</div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════
-         APP CONTAINER
+         APP CONTAINER (Hidden until auth check)
          ═══════════════════════════════════════════════════════════ -->
-    <div id="appContainer">
+    <div id="appContainer" style="display:none;">
         <div class="app-container">
 
             <!-- ─── HEADER ─── -->
@@ -359,6 +222,30 @@
     </script>
 
     <script type="module">
+        // ─── Import Firebase ───
+        import { initializeApp } from 'firebase/app';
+        import { getAuth, onAuthStateChanged } from 'firebase/auth';
+        import { getFirestore } from 'firebase/firestore';
+
+        // ─── Firebase Config ───
+        const firebaseConfig = {
+            apiKey: "AIzaSyB19fKuMp_E2fXJeoPDK7EhUeTE80SIYnU",
+            authDomain: "tchat-26536.firebaseapp.com",
+            projectId: "tchat-26536",
+            storageBucket: "tchat-26536.firebasestorage.app",
+            messagingSenderId: "880145634022",
+            appId: "1:880145634022:web:38f3bbe5f60487075ae127",
+            measurementId: "G-Y1DTZ1CQ23"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // ─── DOM ───
+        const loadingContainer = document.getElementById('loadingContainer');
+        const appContainer = document.getElementById('appContainer');
+
         // ─── Load Components ───
         async function loadComponent(id, path) {
             try {
@@ -385,22 +272,6 @@
             console.log('✅ All components loaded');
         }
 
-        // ─── Auth Toggle ───
-        document.getElementById('showSignup')?.addEventListener('click', (e) => {
-            e.preventDefault();
-            document.getElementById('loginForm').style.display = 'none';
-            document.getElementById('signupForm').style.display = 'block';
-        });
-        document.getElementById('showLogin')?.addEventListener('click', (e) => {
-            e.preventDefault();
-            document.getElementById('loginForm').style.display = 'block';
-            document.getElementById('signupForm').style.display = 'none';
-        });
-
-        // ─── Theme ───
-        let currentTheme = localStorage.getItem('tchat-theme') || 'dark';
-        document.body.className = `theme-${currentTheme}`;
-
         // ─── Bottom Nav ───
         document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
             item.addEventListener('click', function() {
@@ -411,14 +282,34 @@
             });
         });
 
-        // ─── Init ───
-        document.addEventListener('DOMContentLoaded', async () => {
-            await loadAllComponents();
-            
-            // Load main app
-            const appModule = await import('./js/app.js');
-            console.log('🚀 TCHAT v2.0 loaded');
+        // ─── Auth Check ───
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // ─── User is authenticated ───
+                console.log('✅ User authenticated:', user.email);
+                
+                // Load components and show app
+                await loadAllComponents();
+                
+                loadingContainer.style.display = 'none';
+                appContainer.style.display = 'flex';
+                
+                // Load main app
+                const appModule = await import('./js/app.js');
+                console.log('🚀 TCHAT v2.0 loaded');
+                
+            } else {
+                // ─── User is not authenticated ───
+                console.log('❌ User not authenticated, redirecting to login');
+                window.location.href = 'login.html';
+            }
         });
+
+        // ─── Theme ───
+        let currentTheme = localStorage.getItem('tchat-theme') || 'dark';
+        document.body.className = `theme-${currentTheme}`;
+
+        console.log('🔐 Auth check running...');
     </script>
 
 </body>
