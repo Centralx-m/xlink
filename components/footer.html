@@ -30,10 +30,10 @@
         border-radius: 9999px;
         background: var(--tc-green, #00C853);
         display: inline-block;
-        animation: pulse 2s infinite;
+        animation: tcPulse 2s infinite;
     }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-    
+    @keyframes tcPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
     @media (max-width: 480px) {
         .tc-footer .footer-right .hide-mobile { display: none; }
     }
@@ -46,6 +46,6 @@
     </div>
     <div class="footer-right">
         <span class="hide-mobile"><span class="status-dot"></span> All systems operational</span>
-        <span>v2.0.1</span>
+        <span id="tcFooterVersion">v2.0.1</span>
     </div>
 </footer>
