@@ -1,0 +1,97 @@
+<!-- ════════════════════════════════════════════════════════════
+     BOTTOM NAVIGATION — TCHAT
+     ════════════════════════════════════════════════════════════ -->
+
+<style>
+    .bottom-nav {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        background: rgba(10,22,40,0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-top: 1px solid var(--tc-border, #1E2F4A);
+        flex-shrink: 0;
+        padding: 0 8px;
+    }
+    .bottom-nav .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        background: transparent;
+        border: none;
+        color: var(--tc-gray, #8E98A3);
+        font-size: 20px;
+        cursor: pointer;
+        padding: 4px 16px;
+        border-radius: var(--tc-radius-md, 12px);
+        transition: all 0.2s ease;
+        position: relative;
+        font-family: var(--tc-font, 'Inter', sans-serif);
+        min-width: 52px;
+    }
+    .bottom-nav .nav-item .nav-icon { font-size: 22px; transition: transform 0.2s; }
+    .bottom-nav .nav-item .nav-label { font-size: 9px; font-weight: 500; letter-spacing: 0.3px; text-transform: uppercase; }
+    .bottom-nav .nav-item:hover { color: var(--tc-white, #FFFFFF); }
+    .bottom-nav .nav-item:active .nav-icon { transform: scale(0.9); }
+    .bottom-nav .nav-item.active { color: var(--tc-accent, #6C63FF); }
+    .bottom-nav .nav-item.active .nav-icon { transform: translateY(-2px); }
+    .bottom-nav .nav-item .nav-badge {
+        position: absolute;
+        top: 2px;
+        right: 4px;
+        background: var(--tc-red, #FF1744);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 600;
+        padding: 1px 6px;
+        border-radius: var(--tc-radius-full, 9999px);
+        min-width: 16px;
+        text-align: center;
+        line-height: 14px;
+        display: none;
+    }
+    .bottom-nav .nav-item .nav-badge.green { background: var(--tc-green, #00C853); }
+    .bottom-nav .nav-item .nav-badge.gold { background: var(--tc-gold, #FFB300); }
+
+    @media (max-width: 360px) {
+        .bottom-nav .nav-item { padding: 4px 10px; min-width: 40px; }
+        .bottom-nav .nav-item .nav-label { font-size: 8px; }
+    }
+</style>
+
+<nav class="bottom-nav">
+    <button class="nav-item active" data-tab="feed">
+        <span class="nav-icon">📰</span>
+        <span class="nav-label">Feed</span>
+    </button>
+    <button class="nav-item" data-tab="chats">
+        <span class="nav-icon">💬</span>
+        <span class="nav-label">Chats</span>
+        <span class="nav-badge" id="chatBadge">0</span>
+    </button>
+    <button class="nav-item" data-tab="social">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Social</span>
+    </button>
+    <button class="nav-item" data-tab="profile">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label">Profile</span>
+    </button>
+</nav>
+
+<script>
+    (function() {
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.bottom-nav .nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                const tab = this.dataset.tab;
+                document.dispatchEvent(new CustomEvent('tabChange', { detail: { tab } }));
+            });
+        });
+        console.log('📱 Bottom nav loaded');
+    })();
+</script>
