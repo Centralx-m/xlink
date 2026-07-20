@@ -1,42 +1,56 @@
 /* ═══════════════════════════════════════════════════════════
    THEME COLORS — TCHAT by TAAGC ICT Centre
+   Exact match from design
    ═══════════════════════════════════════════════════════════ */
 
 :root {
-    /* ─── Brand ─── */
+    /* ─── Brand Colors ─── */
     --tc-primary: #0A1628;
-    --tc-secondary: #1A2B4C;
-    --tc-card: #141E30;
-    --tc-border: #2A3A5C;
+    --tc-secondary: #111F35;
+    --tc-card: #162238;
+    --tc-input: #0D1A2E;
+    --tc-border: #1E2F4A;
+    
     --tc-accent: #6C63FF;
     --tc-accent-light: #8B83FF;
     --tc-accent-dark: #4A42CC;
     --tc-accent-glow: rgba(108, 99, 255, 0.25);
+    
     --tc-green: #00C853;
     --tc-gold: #FFB300;
     --tc-red: #FF1744;
     --tc-blue: #3B82F6;
     --tc-cyan: #00D4FF;
+    
+    /* ─── Text Colors ─── */
     --tc-white: #FFFFFF;
     --tc-gray: #8E98A3;
     --tc-gray-light: #B0B8C4;
     --tc-gray-dark: #4A5A7A;
+    
+    /* ─── Gradients ─── */
     --tc-gradient-brand: linear-gradient(135deg, #6C63FF 0%, #3B82F6 50%, #00D4FF 100%);
     --tc-gradient-primary: linear-gradient(135deg, #6C63FF 0%, #3B82F6 100%);
-    --tc-shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
-    --tc-shadow-md: 0 8px 32px rgba(0,0,0,0.4);
-    --tc-shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
-    --tc-shadow-accent: 0 8px 30px rgba(108,99,255,0.35);
+    
+    /* ─── Shadows ─── */
+    --tc-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    
+    /* ─── Radius ─── */
     --tc-radius-sm: 8px;
     --tc-radius-md: 12px;
     --tc-radius-lg: 16px;
-    --tc-radius-xl: 24px;
+    --tc-radius-xl: 20px;
     --tc-radius-full: 9999px;
-    --tc-header-height: 64px;
-    --tc-sidebar-width: 260px;
-    --tc-footer-height: 48px;
+    
+    /* ─── Sizes ─── */
+    --tc-header-height: 56px;
+    --tc-bottom-height: 64px;
+    --tc-status-height: 28px;
+    --tc-max-width: 430px;
+    
+    /* ─── Font ─── */
     --tc-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    --tc-xs: 11px;
+    --tc-xs: 10px;
     --tc-sm: 13px;
     --tc-md: 15px;
     --tc-lg: 18px;
@@ -45,17 +59,30 @@
 }
 
 /* ─── Dark Theme ─── */
-.theme-dark { --tc-primary: #0A1628; --tc-secondary: #1A2B4C; --tc-card: #141E30; --tc-border: #2A3A5C; }
+.theme-dark {
+    --tc-primary: #0A1628;
+    --tc-secondary: #111F35;
+    --tc-card: #162238;
+    --tc-border: #1E2F4A;
+}
 
 /* ─── Light Theme ─── */
-.theme-light { --tc-primary: #F0F2F5; --tc-secondary: #E4E7EC; --tc-card: #FFFFFF; --tc-border: #D0D5DD; --tc-white: #1A1A2E; --tc-gray: #5A6A7A; --tc-gray-light: #3A4A5A; --tc-gray-dark: #2A3A4A; }
+.theme-light {
+    --tc-primary: #F0F2F5;
+    --tc-secondary: #E4E7EC;
+    --tc-card: #FFFFFF;
+    --tc-border: #D0D5DD;
+    --tc-white: #1A1A2E;
+    --tc-gray: #5A6A7A;
+    --tc-gray-light: #3A4A5A;
+    --tc-gray-dark: #2A3A4A;
+}
 
 /* ─── Global ─── */
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: var(--tc-font); background: var(--tc-primary); color: var(--tc-white); min-height: 100vh; transition: background 0.3s ease, color 0.3s ease; }
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--tc-secondary); }
-::-webkit-scrollbar-thumb { background: var(--tc-accent); border-radius: var(--tc-radius-full); }
-::-webkit-scrollbar-thumb:hover { background: var(--tc-accent-light); }
-.glass { background: rgba(20,30,48,0.85); backdrop-filter: blur(20px); border: 1px solid rgba(42,58,92,0.5); }
+body { font-family: var(--tc-font); background: var(--tc-primary); color: var(--tc-white); min-height: 100vh; transition: background 0.3s, color 0.3s; }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--tc-border); border-radius: var(--tc-radius-full); }
+.glass { background: rgba(20, 30, 48, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(42, 58, 92, 0.5); }
 .gradient-text { background: var(--tc-gradient-brand); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
