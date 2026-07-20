@@ -592,7 +592,156 @@ document.getElementById('googleSignIn')?.addEventListener('click', async () => {
 document.getElementById('newChatBtn')?.addEventListener('click', () => {
   alert('✏️ Start a new chat! (Coming soon)');
 });
+// Add these to your existing app.js
 
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD & PROFILE INTEGRATION
+// ═══════════════════════════════════════════════════════════
+
+// ─── Load Dashboard ───
+function loadDashboard() {
+  const contentArea = document.getElementById('contentArea');
+  if (!contentArea) return;
+  
+  fetch('components/dashboard.html')
+    .then(res => res.text())
+    .then(html => {
+      contentArea.innerHTML = html;
+      
+      // Notify dashboard of user data
+      if (window.tcDashboard && currentUser) {
+        window.tcDashboard.setUser(currentUser);
+      }
+      
+      // Load user stats
+      loadUserStats();
+    })
+    .catch(err => console.error('❌ Dashboard load error:', err));
+}
+
+// ─── Load Profile ───
+function loadProfile() {
+  const contentArea = document.getElementById('contentArea');
+  if (!contentArea) return;
+  
+  fetch('components/profile.html')
+    .then(res => res.text())
+    .then(html => {
+      contentArea.innerHTML = html;
+      
+      // Notify profile of user data
+      if (window.tcProfile && currentUser) {
+        window.tcProfile.setUser(currentUser);
+      }
+    })
+    .catch(err => console.error('❌ Profile load error:', err));
+}
+
+// ─── Load User Stats ───
+async function loadUserStats() {
+  if (!currentUser) return;
+  
+  try {
+    const stats = await getUserStats(currentUser.uid);
+    if (stats.success) {
+      // Update dashboard
+      if (window.tcDashboard) {
+        window.tcDashboard.updateStats(stats.data);
+      }
+    }
+  } catch (error) {
+    console.error('❌ Stats error:', error);
+  }
+}
+
+// ─── Event Listeners ───
+document.addEventListener('viewProfile', function() {
+  loadProfile();
+});
+
+document.addEventListener('closeProfile', function() {
+  loadDashboard();
+});
+
+document.addEventListener('saveProfile', async function(e) {
+  const { data } = e.detail;
+  const result = await updateProfileData(data);
+  if (result.success) {
+    // Update user data
+    if (currentUser) {
+      currentUser.displayName = data.displayName;
+      document.getElementById('userName').textContent = data.displayName;
+    }
+    // Show success
+    showNotification('✅ Profile updated successfully!', 'success');
+  } else {
+    showNotification('❌ Failed to update: ' + result.error, 'error');
+  }
+});
+
+document.addEventListener('uploadPhoto', async function(e) {
+  const { file } = e.detail;
+  const result = await uploadProfilePhoto(file);
+  if (result.success) {
+    showNotification('✅ Photo updated successfully!', 'success');
+    // Update avatar
+    document.getElementById('userAvatar').style.backgroundImage = `url(${result.photoURL})`;
+    document.getElementById('userAvatar').textContent = '';
+  } else {
+    showNotification('❌ Failed to upload photo: ' + result.error, 'error');
+  }
+});
+
+document.addEventListener('deleteAccount', async function() {
+  const result = await deleteAccount();
+  if (result.success) {
+    showNotification('✅ Account deleted successfully', 'info');
+    await signOutUser();
+    window.location.reload();
+  } else {
+    showNotification('❌ Failed to delete account: ' + result.error, 'error');
+  }
+});
+
+// ─── Show Notification ───
+function showNotification(message, type = 'info') {
+  const colors = {
+    success: 'var(--tc-green)',
+    error: 'var(--tc-red)',
+    info: 'var(--tc-blue)'
+  };
+  
+  const div = document.createElement('div');
+  div.style.cssText = `
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    background: var(--tc-card);
+    border: 1px solid ${colors[type]};
+    border-radius: var(--tc-radius-md);
+    color: var(--tc-white);
+    font-size: var(--tc-sm);
+    z-index: 9999;
+    animation: tcFadeIn 0.3s ease;
+    box-shadow: var(--tc-shadow-lg);
+    max-width: 90%;
+    text-align: center;
+  `;
+  div.textContent = message;
+  document.body.appendChild(div);
+  
+  setTimeout(() => {
+    div.style.opacity = '0';
+    div.style.transition = 'opacity 0.3s';
+    setTimeout(() => div.remove(), 300);
+  }, 3000);
+}
+
+// ─── Navigation: Dashboard as default ───
+// In your initAuth success callback, call loadDashboard()
+// After loading user data, call loadDashboard()
 // ═══════════════════════════════════════════════════════════
 // 7. SERVICE WORKER MESSAGES
 // ═══════════════════════════════════════════════════════════
