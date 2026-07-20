@@ -1,0 +1,653 @@
+<!-- ════════════════════════════════════════════════════════════
+     PROFILE COMPONENT — TCHAT
+     Full user profile with edit, photo upload, and settings
+     ════════════════════════════════════════════════════════════ -->
+
+<style>
+    .tc-profile-container {
+        max-width: 600px;
+        margin: 0 auto;
+        animation: tcFadeIn 0.3s ease;
+    }
+
+    /* ─── Profile Card ─── */
+    .tc-profile-card {
+        background: var(--tc-card, #141E30);
+        border: 1px solid var(--tc-border, #2A3A5C);
+        border-radius: var(--tc-radius-xl, 24px);
+        padding: 32px;
+        margin-bottom: 20px;
+    }
+    .tc-profile-card .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+    .tc-profile-card .profile-avatar {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        border-radius: var(--tc-radius-full, 9999px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        font-weight: 700;
+        color: #fff;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        border: 3px solid var(--tc-accent, #6C63FF);
+    }
+    .tc-profile-card .profile-avatar:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 30px var(--tc-accent-glow, rgba(108,99,255,0.3));
+    }
+    .tc-profile-card .profile-avatar .avatar-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        font-size: 14px;
+        color: #fff;
+    }
+    .tc-profile-card .profile-avatar:hover .avatar-overlay {
+        opacity: 1;
+    }
+    .tc-profile-card .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .tc-profile-card .profile-name {
+        flex: 1;
+        min-width: 0;
+    }
+    .tc-profile-card .profile-name h2 {
+        font-size: var(--tc-xl, 22px);
+        font-weight: 700;
+        color: var(--tc-white, #FFFFFF);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .tc-profile-card .profile-name .verified {
+        font-size: 16px;
+        color: var(--tc-blue, #3B82F6);
+    }
+    .tc-profile-card .profile-name .role {
+        font-size: var(--tc-sm, 13px);
+        color: var(--tc-gray, #8E98A3);
+    }
+    .tc-profile-card .profile-name .status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--tc-xs, 11px);
+        margin-top: 4px;
+    }
+    .tc-profile-card .profile-name .status .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: var(--tc-radius-full, 9999px);
+    }
+    .tc-profile-card .profile-name .status .dot.online {
+        background: var(--tc-green, #00C853);
+    }
+    .tc-profile-card .profile-name .status .dot.offline {
+        background: var(--tc-gray, #8E98A3);
+    }
+
+    /* ─── Profile Form ─── */
+    .tc-profile-form .form-group {
+        margin-bottom: 16px;
+    }
+    .tc-profile-form .form-group label {
+        display: block;
+        font-size: var(--tc-sm, 13px);
+        font-weight: 500;
+        color: var(--tc-gray-light, #B0B8C4);
+        margin-bottom: 4px;
+    }
+    .tc-profile-form .form-group input,
+    .tc-profile-form .form-group textarea,
+    .tc-profile-form .form-group select {
+        width: 100%;
+        padding: 10px 14px;
+        background: var(--tc-primary, #0A1628);
+        border: 1px solid var(--tc-border, #2A3A5C);
+        border-radius: var(--tc-radius-md, 12px);
+        color: var(--tc-white, #FFFFFF);
+        font-size: var(--tc-sm, 13px);
+        font-family: var(--tc-font, 'Inter', sans-serif);
+        transition: all 0.3s ease;
+    }
+    .tc-profile-form .form-group input:focus,
+    .tc-profile-form .form-group textarea:focus {
+        outline: none;
+        border-color: var(--tc-accent, #6C63FF);
+        box-shadow: 0 0 0 4px var(--tc-accent-glow, rgba(108,99,255,0.15));
+    }
+    .tc-profile-form .form-group textarea {
+        resize: vertical;
+        min-height: 60px;
+    }
+    .tc-profile-form .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    /* ─── Buttons ─── */
+    .tc-profile-form .btn-primary {
+        padding: 12px 24px;
+        background: var(--tc-gradient-primary);
+        border: none;
+        border-radius: var(--tc-radius-md, 12px);
+        color: #fff;
+        font-weight: 600;
+        font-size: var(--tc-sm, 13px);
+        cursor: pointer;
+        font-family: var(--tc-font, 'Inter', sans-serif);
+        transition: all 0.3s ease;
+    }
+    .tc-profile-form .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--tc-shadow-accent);
+    }
+    .tc-profile-form .btn-secondary {
+        padding: 12px 24px;
+        background: transparent;
+        border: 1px solid var(--tc-border, #2A3A5C);
+        border-radius: var(--tc-radius-md, 12px);
+        color: var(--tc-gray, #8E98A3);
+        cursor: pointer;
+        font-family: var(--tc-font, 'Inter', sans-serif);
+        transition: all 0.2s ease;
+        font-size: var(--tc-sm, 13px);
+    }
+    .tc-profile-form .btn-secondary:hover {
+        border-color: var(--tc-accent, #6C63FF);
+        color: var(--tc-white, #FFFFFF);
+    }
+    .tc-profile-form .btn-danger {
+        padding: 12px 24px;
+        background: transparent;
+        border: 1px solid var(--tc-red, #FF1744);
+        border-radius: var(--tc-radius-md, 12px);
+        color: var(--tc-red, #FF1744);
+        cursor: pointer;
+        font-family: var(--tc-font, 'Inter', sans-serif);
+        transition: all 0.2s ease;
+        font-size: var(--tc-sm, 13px);
+    }
+    .tc-profile-form .btn-danger:hover {
+        background: var(--tc-red, #FF1744);
+        color: #fff;
+    }
+    .tc-profile-form .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    /* ─── Profile Sections ─── */
+    .tc-profile-section {
+        background: var(--tc-card, #141E30);
+        border: 1px solid var(--tc-border, #2A3A5C);
+        border-radius: var(--tc-radius-xl, 24px);
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+    .tc-profile-section .section-title {
+        font-size: var(--tc-md, 15px);
+        font-weight: 600;
+        color: var(--tc-white, #FFFFFF);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .tc-profile-section .section-title .badge {
+        font-size: var(--tc-xs, 11px);
+        font-weight: 400;
+        color: var(--tc-gray, #8E98A3);
+        background: var(--tc-primary, #0A1628);
+        padding: 2px 10px;
+        border-radius: var(--tc-radius-full, 9999px);
+    }
+
+    /* ─── Stats List ─── */
+    .tc-stats-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .tc-stats-list .stat-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 12px;
+        background: var(--tc-primary, #0A1628);
+        border-radius: var(--tc-radius-sm, 8px);
+        font-size: var(--tc-sm, 13px);
+    }
+    .tc-stats-list .stat-item .label {
+        color: var(--tc-gray, #8E98A3);
+    }
+    .tc-stats-list .stat-item .value {
+        color: var(--tc-white, #FFFFFF);
+        font-weight: 500;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+        .tc-profile-card { padding: 20px; }
+        .tc-profile-card .profile-header { flex-direction: column; text-align: center; }
+        .tc-profile-card .profile-name { text-align: center; }
+        .tc-profile-form .form-row { grid-template-columns: 1fr; }
+        .tc-stats-list { grid-template-columns: 1fr; }
+        .tc-profile-section { padding: 16px; }
+    }
+    @media (max-width: 480px) {
+        .tc-profile-card .profile-avatar { width: 60px; height: 60px; font-size: 24px; }
+        .tc-profile-card .profile-name h2 { font-size: var(--tc-lg, 18px); }
+        .tc-profile-form .form-actions { flex-direction: column; }
+        .tc-profile-form .form-actions button { width: 100%; }
+    }
+</style>
+
+<!-- ════════════════════════════════════════════════════════════
+     HTML
+     ════════════════════════════════════════════════════════════ -->
+
+<div class="tc-profile-container" id="tcProfileContainer">
+    
+    <!-- ─── Profile Card ─── -->
+    <div class="tc-profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar" title="Click to change photo">
+                <span id="profileAvatarText">JD</span>
+                <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" />
+                <div class="avatar-overlay">📷 Change</div>
+            </div>
+            <div class="profile-name">
+                <h2>
+                    <span id="profileDisplayName">John Doe</span>
+                    <span class="verified" id="profileVerified">✅</span>
+                </h2>
+                <div class="role" id="profileRole">👤 User</div>
+                <div class="status">
+                    <span class="dot online" id="profileStatusDot"></span>
+                    <span id="profileStatusText">Online</span>
+                    <span style="color:var(--tc-gray);margin-left:8px;" id="profileLastSeen">Last seen recently</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── Form ─── -->
+        <form class="tc-profile-form" id="profileForm">
+            <div class="form-group">
+                <label for="profileName">Full Name</label>
+                <input type="text" id="profileName" placeholder="Your full name" />
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="profileEmail">Email</label>
+                    <input type="email" id="profileEmail" placeholder="email@example.com" disabled />
+                </div>
+                <div class="form-group">
+                    <label for="profilePhone">Phone</label>
+                    <input type="tel" id="profilePhone" placeholder="+234 800 000 000" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="profileBio">Bio</label>
+                <textarea id="profileBio" placeholder="Tell people about yourself..." maxlength="160"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="profileRoleSelect">Role</label>
+                <select id="profileRoleSelect">
+                    <option value="user">👤 User</option>
+                    <option value="agent">🛡️ Agent</option>
+                    <option value="admin">👑 Admin</option>
+                    <option value="partner">🤝 Partner</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">💾 Save Changes</button>
+                <button type="button" class="btn-secondary" id="profileCancel">Cancel</button>
+                <button type="button" class="btn-danger" id="profileDeleteAccount">🗑️ Delete Account</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ─── Stats Section ─── -->
+    <div class="tc-profile-section">
+        <div class="section-title">
+            📊 Account Stats
+            <span class="badge">Updated</span>
+        </div>
+        <div class="tc-stats-list">
+            <div class="stat-item"><span class="label">Member Since</span><span class="value" id="statMemberSince">January 2026</span></div>
+            <div class="stat-item"><span class="label">Total Messages</span><span class="value" id="statTotalMessages">342</span></div>
+            <div class="stat-item"><span class="label">Groups Joined</span><span class="value" id="statGroupsJoined">5</span></div>
+            <div class="stat-item"><span class="label">Files Shared</span><span class="value" id="statFilesShared">12</span></div>
+            <div class="stat-item"><span class="label">Calls Made</span><span class="value" id="statCallsMade">14</span></div>
+            <div class="stat-item"><span class="label">Current Streak</span><span class="value" id="statStreakDisplay">7 days 🔥</span></div>
+        </div>
+    </div>
+
+    <!-- ─── Security Section ─── -->
+    <div class="tc-profile-section">
+        <div class="section-title">🔒 Security</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                    <div style="font-weight:500;color:var(--tc-white);">Two-Factor Authentication</div>
+                    <div style="font-size:var(--tc-xs,11px);color:var(--tc-gray);">Add an extra layer of security</div>
+                </div>
+                <button class="btn-secondary" style="padding:6px 16px;font-size:var(--tc-xs,11px);" id="profile2FA">Enable</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                    <div style="font-weight:500;color:var(--tc-white);">Change Password</div>
+                    <div style="font-size:var(--tc-xs,11px);color:var(--tc-gray);">Last changed 30 days ago</div>
+                </div>
+                <button class="btn-secondary" style="padding:6px 16px;font-size:var(--tc-xs,11px);" id="profileChangePassword">Change</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                    <div style="font-weight:500;color:var(--tc-white);">Sessions</div>
+                    <div style="font-size:var(--tc-xs,11px);color:var(--tc-gray);">2 active sessions</div>
+                </div>
+                <button class="btn-secondary" style="padding:6px 16px;font-size:var(--tc-xs,11px);" id="profileSessions">Manage</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                    <div style="font-weight:500;color:var(--tc-white);">End-to-End Encryption</div>
+                    <div style="font-size:var(--tc-xs,11px);color:var(--tc-green);">✅ Enabled</div>
+                </div>
+                <span style="font-size:var(--tc-xs,11px);color:var(--tc-gray);">AES-256-GCM</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Danger Zone ─── -->
+    <div class="tc-profile-section" style="border-color:var(--tc-red);">
+        <div class="section-title" style="color:var(--tc-red);">⚠️ Danger Zone</div>
+        <p style="font-size:var(--tc-sm,13px);color:var(--tc-gray);margin-bottom:12px;">
+            Permanently delete your account and all associated data. This action cannot be undone.
+        </p>
+        <button class="btn-danger" id="profileDangerDelete" style="padding:12px 24px;">
+            🗑️ Delete Account Permanently
+        </button>
+    </div>
+
+</div>
+
+<script>
+    // ════════════════════════════════════════════════════════════
+    // PROFILE — JavaScript
+    // ════════════════════════════════════════════════════════════
+
+    (function() {
+        'use strict';
+
+        console.log('👤 Profile loaded');
+
+        // ─── DOM ───
+        const $ = (id) => document.getElementById(id);
+        const form = $('profileForm');
+        const avatar = $('profileAvatar');
+        const photoInput = $('profilePhotoInput');
+        const displayName = $('profileDisplayName');
+        const profileName = $('profileName');
+        const profileEmail = $('profileEmail');
+        const profilePhone = $('profilePhone');
+        const profileBio = $('profileBio');
+        const profileRoleSelect = $('profileRoleSelect');
+        const profileStatusText = $('profileStatusText');
+        const profileStatusDot = $('profileStatusDot');
+
+        // ─── State ───
+        let userData = null;
+
+        // ─── Initialize ───
+        function init() {
+            loadUserData();
+            setupEventListeners();
+        }
+
+        // ─── Load User Data ───
+        function loadUserData() {
+            // Listen for user updates
+            document.addEventListener('firebaseUserUpdate', function(e) {
+                if (e.detail && e.detail.user) {
+                    userData = e.detail.user;
+                    populateForm(userData);
+                }
+            });
+
+            // Get from parent
+            if (window.currentUser) {
+                userData = window.currentUser;
+                populateForm(userData);
+            }
+
+            // Fallback mock data
+            setTimeout(() => {
+                if (!userData) {
+                    userData = {
+                        displayName: 'John Doe',
+                        email: 'john@taagc.site',
+                        phone: '+234 800 000 000',
+                        bio: 'ICT Trainer at TAAGC',
+                        role: 'user',
+                        photoURL: '',
+                        online: true,
+                        lastSeen: new Date().toISOString(),
+                        createdAt: new Date('2026-01-15').toISOString()
+                    };
+                    populateForm(userData);
+                }
+            }, 500);
+        }
+
+        // ─── Populate Form ───
+        function populateForm(data) {
+            if (!data) return;
+            
+            displayName.textContent = data.displayName || data.email?.split('@')[0] || 'User';
+            profileName.value = data.displayName || '';
+            profileEmail.value = data.email || '';
+            profilePhone.value = data.phone || '';
+            profileBio.value = data.bio || '';
+            profileRoleSelect.value = data.role || 'user';
+            
+            // Avatar
+            if (data.photoURL) {
+                const img = avatar.querySelector('img') || document.createElement('img');
+                img.src = data.photoURL;
+                img.alt = data.displayName;
+                if (!avatar.querySelector('img')) {
+                    avatar.appendChild(img);
+                    $('profileAvatarText').style.display = 'none';
+                }
+            } else {
+                const text = avatar.querySelector('#profileAvatarText');
+                if (text) {
+                    text.style.display = 'flex';
+                    text.textContent = (data.displayName || 'U').slice(0, 2).toUpperCase();
+                }
+            }
+
+            // Status
+            if (data.online) {
+                profileStatusText.textContent = 'Online';
+                profileStatusDot.className = 'dot online';
+            } else {
+                profileStatusText.textContent = 'Offline';
+                profileStatusDot.className = 'dot offline';
+            }
+
+            // Stats
+            $('statMemberSince').textContent = data.createdAt ? 
+                new Date(data.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 
+                'January 2026';
+
+            // Role badge
+            const roleNames = {
+                user: '👤 User',
+                agent: '🛡️ Agent',
+                admin: '👑 Admin',
+                partner: '🤝 Partner'
+            };
+            $('profileRole').textContent = roleNames[data.role] || '👤 User';
+        }
+
+        // ─── Save Profile ───
+        async function saveProfile() {
+            const data = {
+                displayName: profileName.value.trim(),
+                phone: profilePhone.value.trim(),
+                bio: profileBio.value.trim(),
+                role: profileRoleSelect.value
+            };
+
+            if (!data.displayName) {
+                alert('Please enter your name');
+                profileName.focus();
+                return;
+            }
+
+            // Dispatch to parent
+            document.dispatchEvent(new CustomEvent('saveProfile', {
+                detail: { data }
+            }));
+
+            // Show feedback
+            const btn = form.querySelector('.btn-primary');
+            const originalText = btn.textContent;
+            btn.textContent = '✅ Saved!';
+            btn.style.background = 'var(--tc-green)';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 2000);
+
+            // Update display
+            displayName.textContent = data.displayName;
+        }
+
+        // ─── Upload Photo ───
+        function uploadPhoto(file) {
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Preview
+                const img = avatar.querySelector('img') || document.createElement('img');
+                img.src = e.target.result;
+                img.alt = 'Profile photo';
+                if (!avatar.querySelector('img')) {
+                    avatar.appendChild(img);
+                    $('profileAvatarText').style.display = 'none';
+                }
+                
+                // Dispatch to parent
+                document.dispatchEvent(new CustomEvent('uploadPhoto', {
+                    detail: { file }
+                }));
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ─── Setup Event Listeners ───
+        function setupEventListeners() {
+            // Form submit
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveProfile();
+            });
+
+            // Avatar click
+            avatar.addEventListener('click', function() {
+                photoInput.click();
+            });
+
+            // Photo input
+            photoInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    uploadPhoto(this.files[0]);
+                }
+            });
+
+            // Cancel
+            $('profileCancel').addEventListener('click', function() {
+                if (userData) populateForm(userData);
+                document.dispatchEvent(new CustomEvent('closeProfile'));
+            });
+
+            // Delete account
+            $('profileDeleteAccount').addEventListener('click', function() {
+                if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+                    if (confirm('⚠️ This will permanently delete all your data. Continue?')) {
+                        document.dispatchEvent(new CustomEvent('deleteAccount'));
+                    }
+                }
+            });
+
+            // Change password
+            $('profileChangePassword').addEventListener('click', function() {
+                alert('🔐 Change password coming soon!');
+            });
+
+            // 2FA
+            $('profile2FA').addEventListener('click', function() {
+                alert('🔒 Two-factor authentication coming soon!');
+            });
+
+            // Sessions
+            $('profileSessions').addEventListener('click', function() {
+                alert('📱 Manage sessions coming soon!');
+            });
+
+            // Danger delete
+            $('profileDangerDelete').addEventListener('click', function() {
+                if (confirm('⚠️ PERMANENT ACTION: Delete your account and all data?')) {
+                    document.dispatchEvent(new CustomEvent('deleteAccount'));
+                }
+            });
+        }
+
+        // ─── Public API ───
+        window.tcProfile = {
+            populateForm,
+            saveProfile,
+            uploadPhoto,
+            setUser: (data) => {
+                userData = data;
+                populateForm(data);
+            }
+        };
+
+        // ─── Init ───
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+    })();
+</script>
