@@ -1,6 +1,5 @@
 <!-- ════════════════════════════════════════════════════════════
      SIDEBAR COMPONENT — TCHAT
-     Updated with design matching
      ════════════════════════════════════════════════════════════ -->
 
 <style>
@@ -21,24 +20,36 @@
         transition: transform 0.3s ease;
     }
     .tc-sidebar.open { transform: translateX(0); }
-    
-    .tc-sidebar .sidebar-brand {
+
+    .tc-sidebar .sidebar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .tc-sidebar .sidebar-header .sidebar-brand {
         font-size: 20px;
         font-weight: 800;
         background: var(--tc-gradient-brand);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        margin-bottom: 20px;
-        display: block;
     }
-    
+    .tc-sidebar .sidebar-header .sidebar-close {
+        background: transparent;
+        border: none;
+        color: var(--tc-gray, #8E98A3);
+        font-size: 22px;
+        cursor: pointer;
+        padding: 4px;
+    }
+
     .tc-sidebar .sidebar-user {
         display: flex;
         align-items: center;
         gap: 12px;
         padding: 12px;
         background: var(--tc-card, #162238);
-        border-radius: 12px;
+        border-radius: var(--tc-radius-md, 12px);
         border: 1px solid var(--tc-border, #1E2F4A);
         margin-bottom: 16px;
         cursor: pointer;
@@ -48,7 +59,7 @@
     .tc-sidebar .sidebar-user .su-avatar {
         width: 44px;
         height: 44px;
-        border-radius: 9999px;
+        border-radius: var(--tc-radius-full, 9999px);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -65,8 +76,8 @@
         width: 12px;
         height: 12px;
         background: var(--tc-green, #00C853);
-        border-radius: 9999px;
-        border: 2px solid var(--tc-primary, #0A1628);
+        border-radius: var(--tc-radius-full, 9999px);
+        border: 2px solid var(--tc-card, #162238);
     }
     .tc-sidebar .sidebar-user .su-info .su-name {
         font-weight: 600;
@@ -77,7 +88,7 @@
         font-size: 11px;
         color: var(--tc-gray, #8E98A3);
     }
-    
+
     .tc-sidebar .sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
     .tc-sidebar .sidebar-nav .nav-label {
         font-size: 10px;
@@ -92,7 +103,7 @@
         align-items: center;
         gap: 14px;
         padding: 10px 14px;
-        border-radius: 12px;
+        border-radius: var(--tc-radius-md, 12px);
         color: var(--tc-gray, #8E98A3);
         font-size: 13px;
         font-weight: 500;
@@ -113,13 +124,18 @@
         color: var(--tc-accent, #6C63FF);
         border-left: 3px solid var(--tc-accent, #6C63FF);
     }
-    .tc-sidebar .sidebar-nav .nav-item .ni-icon { font-size: 20px; width: 24px; text-align: center; flex-shrink: 0; }
+    .tc-sidebar .sidebar-nav .nav-item .ni-icon {
+        font-size: 20px;
+        width: 24px;
+        text-align: center;
+        flex-shrink: 0;
+    }
     .tc-sidebar .sidebar-nav .nav-item .ni-badge {
         font-size: 10px;
         background: var(--tc-accent, #6C63FF);
         color: #fff;
         padding: 1px 8px;
-        border-radius: 9999px;
+        border-radius: var(--tc-radius-full, 9999px);
         font-weight: 600;
         flex-shrink: 0;
         min-width: 18px;
@@ -128,13 +144,7 @@
     .tc-sidebar .sidebar-nav .nav-item .ni-badge.green { background: var(--tc-green, #00C853); }
     .tc-sidebar .sidebar-nav .nav-item .ni-badge.gold { background: var(--tc-gold, #FFB300); }
     .tc-sidebar .sidebar-nav .nav-item .ni-badge.red { background: var(--tc-red, #FF1744); }
-    
-    .tc-sidebar .sidebar-divider {
-        height: 1px;
-        background: var(--tc-border, #1E2F4A);
-        margin: 8px 12px;
-    }
-    
+
     .tc-sidebar .sidebar-bottom {
         margin-top: auto;
         padding-top: 12px;
@@ -145,7 +155,7 @@
         align-items: center;
         gap: 12px;
         padding: 8px 12px;
-        border-radius: 12px;
+        border-radius: var(--tc-radius-md, 12px);
         color: var(--tc-gray, #8E98A3);
         font-size: 12px;
         cursor: pointer;
@@ -161,8 +171,19 @@
         color: var(--tc-white, #FFFFFF);
     }
     .tc-sidebar .sidebar-bottom .sb-item.danger { color: var(--tc-red, #FF1744); }
-    .tc-sidebar .sidebar-bottom .sb-item .sbi-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
-    
+    .tc-sidebar .sidebar-bottom .sb-item .sbi-icon {
+        font-size: 18px;
+        width: 24px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .tc-sidebar .sidebar-bottom .sidebar-version {
+        text-align: center;
+        font-size: 10px;
+        color: var(--tc-gray-dark, #4A5A7A);
+        padding: 8px 0;
+    }
+
     .tc-sidebar-overlay {
         display: none;
         position: fixed;
@@ -174,93 +195,120 @@
         z-index: 999;
     }
     .tc-sidebar-overlay.active { display: block; }
-    
-    @media (max-width: 768px) {
-        .tc-sidebar { width: 260px; }
-    }
 </style>
 
 <aside class="tc-sidebar" id="tcSidebar">
-    <span class="sidebar-brand">✦ Tchat</span>
-    
-    <div class="sidebar-user" id="sidebarUser">
-        <div class="su-avatar" id="sidebarAvatar" style="background:var(--tc-accent);">
-            <span id="sidebarAvatarText">HA</span>
-            <span class="online-dot"></span>
+    <div class="sidebar-header">
+        <span class="sidebar-brand">✦ Tchat</span>
+        <button class="sidebar-close" id="tcSidebarClose">✕</button>
+    </div>
+
+    <div class="sidebar-user" id="tcSidebarUser">
+        <div class="su-avatar" style="background:var(--tc-accent);">
+            <span id="tcSidebarAvatarText">HA</span>
+            <span class="online-dot" id="tcSidebarStatusDot"></span>
         </div>
         <div class="su-info">
-            <div class="su-name" id="sidebarName">Happiness</div>
-            <div class="su-role" id="sidebarRole">👤 User</div>
+            <div class="su-name" id="tcSidebarUserName">Happiness</div>
+            <div class="su-role" id="tcSidebarUserRole">👤 User</div>
         </div>
     </div>
-    
+
     <nav class="sidebar-nav">
         <span class="nav-label">Main</span>
-        <button class="nav-item active" data-page="dashboard"><span class="ni-icon">📊</span> Dashboard</button>
-        <button class="nav-item" data-page="chats"><span class="ni-icon">💬</span> Chats <span class="ni-badge" id="sidebarChatBadge">12</span></button>
-        <button class="nav-item" data-page="groups"><span class="ni-icon">👥</span> Groups <span class="ni-badge gold">5</span></button>
-        <button class="nav-item" data-page="calls"><span class="ni-icon">📞</span> Calls <span class="ni-badge green">2</span></button>
-        <div class="sidebar-divider"></div>
+        <button class="nav-item active" data-page="feed"><span class="ni-icon">📰</span> Feed</button>
+        <button class="nav-item" data-page="chats"><span class="ni-icon">💬</span> Chats <span class="ni-badge" id="tcSidebarChatBadge">0</span></button>
+        <button class="nav-item" data-page="groups"><span class="ni-icon">👥</span> Groups <span class="ni-badge gold">0</span></button>
+        <button class="nav-item" data-page="calls"><span class="ni-icon">📞</span> Calls <span class="ni-badge green">0</span></button>
+
+        <span class="nav-label">Social</span>
+        <button class="nav-item" data-page="notifications"><span class="ni-icon">🔔</span> Notifications <span class="ni-badge red">0</span></button>
+        <button class="nav-item" data-page="friends"><span class="ni-icon">👤</span> Friends</button>
+
         <span class="nav-label">Settings</span>
-        <button class="nav-item" data-page="profile"><span class="ni-icon">👤</span> Profile</button>
-        <button class="nav-item" data-page="settings"><span class="ni-icon">⚙️</span> Settings</button>
-        <button class="nav-item" data-page="notifications"><span class="ni-icon">🔔</span> Notifications <span class="ni-badge red">8</span></button>
+        <button class="nav-item" data-page="profile"><span class="ni-icon">⚙️</span> Profile</button>
+        <button class="nav-item" data-page="settings"><span class="ni-icon">🔒</span> Security</button>
     </nav>
-    
+
     <div class="sidebar-bottom">
-        <button class="sb-item" id="sidebarThemeToggle"><span class="sbi-icon">🌙</span> Dark Mode</button>
-        <button class="sb-item danger" id="sidebarSignOut"><span class="sbi-icon">🚪</span> Sign Out</button>
-        <div style="text-align:center;font-size:10px;color:var(--tc-gray-dark);padding:8px 0;">v2.0.1 · 🔒 Encrypted</div>
+        <button class="sb-item" id="tcSidebarThemeToggle"><span class="sbi-icon">🌙</span> Dark Mode</button>
+        <button class="sb-item danger" id="tcSidebarSignOut"><span class="sbi-icon">🚪</span> Sign Out</button>
+        <div class="sidebar-version">v2.0.1 · 🔒 Encrypted</div>
     </div>
 </aside>
 
-<div class="tc-sidebar-overlay" id="sidebarOverlay"></div>
+<div class="tc-sidebar-overlay" id="tcSidebarOverlay"></div>
 
 <script>
-(function() {
-    const sidebar = document.getElementById('tcSidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    
-    function openSidebar() { sidebar?.classList.add('open'); overlay?.classList.add('active'); }
-    function closeSidebar() { sidebar?.classList.remove('open'); overlay?.classList.remove('active'); }
-    
-    document.addEventListener('toggleSidebar', openSidebar);
-    overlay?.addEventListener('click', closeSidebar);
-    
-    document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
-        item.addEventListener('click', function() {
-            document.querySelectorAll('.sidebar-nav .nav-item').forEach(i => i.classList.remove('active'));
-            this.classList.add('active');
-            closeSidebar();
-            const page = this.dataset.page;
-            if (page === 'profile') alert('👤 Profile coming soon!');
-            else if (page === 'settings') alert('⚙️ Settings coming soon!');
-            else if (page === 'notifications') alert('🔔 Notifications coming soon!');
-        });
-    });
-    
-    document.getElementById('sidebarThemeToggle')?.addEventListener('click', () => {
-        document.dispatchEvent(new CustomEvent('toggleTheme'));
-        closeSidebar();
-    });
-    
-    document.getElementById('sidebarSignOut')?.addEventListener('click', () => {
-        if (confirm('Sign out?')) {
-            document.getElementById('appContainer').style.display = 'none';
-            document.getElementById('authContainer').style.display = 'flex';
-            closeSidebar();
+    (function() {
+        const sidebar = document.getElementById('tcSidebar');
+        const overlay = document.getElementById('tcSidebarOverlay');
+        const closeBtn = document.getElementById('tcSidebarClose');
+
+        function openSidebar() {
+            sidebar?.classList.add('open');
+            overlay?.classList.add('active');
+            document.body.style.overflow = 'hidden';
         }
-    });
-    
-    document.getElementById('sidebarUser')?.addEventListener('click', () => {
-        alert('👤 Profile: Happiness\n🟢 Online\n📱 +234 800 000 000');
-        closeSidebar();
-    });
-    
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeSidebar();
-    });
-    
-    console.log('📋 Sidebar loaded');
-})();
+
+        function closeSidebar() {
+            sidebar?.classList.remove('open');
+            overlay?.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('toggleSidebar', openSidebar);
+        closeBtn?.addEventListener('click', closeSidebar);
+        overlay?.addEventListener('click', closeSidebar);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sidebar?.classList.contains('open')) {
+                closeSidebar();
+            }
+        });
+
+        // ─── Navigation ───
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.sidebar-nav .nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                closeSidebar();
+
+                const page = this.dataset.page;
+                document.dispatchEvent(new CustomEvent('navigate', { detail: { page } }));
+
+                if (page === 'profile' || page === 'settings') {
+                    alert(`👤 ${page.charAt(0).toUpperCase() + page.slice(1)} coming soon!`);
+                } else if (page === 'friends') {
+                    alert('👤 Friends list coming soon!');
+                } else if (page === 'groups') {
+                    alert('👥 Groups coming soon!');
+                } else if (page === 'calls') {
+                    alert('📞 Calls coming soon!');
+                }
+            });
+        });
+
+        // ─── Sidebar User Click ───
+        document.getElementById('tcSidebarUser')?.addEventListener('click', () => {
+            closeSidebar();
+            document.dispatchEvent(new CustomEvent('viewProfile'));
+        });
+
+        // ─── Theme Toggle ───
+        document.getElementById('tcSidebarThemeToggle')?.addEventListener('click', () => {
+            document.dispatchEvent(new CustomEvent('toggleTheme'));
+            closeSidebar();
+        });
+
+        // ─── Sign Out ───
+        document.getElementById('tcSidebarSignOut')?.addEventListener('click', () => {
+            if (confirm('Sign out?')) {
+                document.dispatchEvent(new CustomEvent('signOut'));
+                closeSidebar();
+            }
+        });
+
+        console.log('📋 Sidebar component loaded');
+    })();
 </script>
