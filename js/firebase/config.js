@@ -1,6 +1,6 @@
 // ============================================================
 // js/firebase/config.js
-// Firebase Configuration - TAAGC Tchat
+// Firebase Configuration - TCHAT by TAAGC
 // ============================================================
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
@@ -53,9 +53,7 @@ import {
   uploadBytesResumable
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
 
-// ============================================================
-// 🔥 YOUR FIREBASE CONFIG
-// ============================================================
+// ─── Firebase Config ───
 const firebaseConfig = {
   apiKey: "AIzaSyB19fKuMp_E2fXJeoPDK7EhUeTE80SIYnU",
   authDomain: "tchat-26536.firebaseapp.com",
@@ -68,19 +66,12 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-// ─── Auth ───
 export const auth = getAuth(app);
+export const db = getFirestore(app);
+export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 
-// ─── Firestore ───
-export const db = getFirestore(app);
-
-// ─── Storage ───
-export const storage = getStorage(app);
-
-// ─── Re-export all functions ───
 export {
-  // Auth
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -94,8 +85,6 @@ export {
   RecaptchaVerifier,
   PhoneAuthProvider,
   linkWithCredential,
-  
-  // Firestore
   collection,
   doc,
   setDoc,
@@ -116,8 +105,6 @@ export {
   increment,
   runTransaction,
   Timestamp,
-  
-  // Storage
   ref,
   uploadBytes,
   getDownloadURL,
@@ -125,4 +112,4 @@ export {
   uploadBytesResumable
 };
 
-console.log('🔥 Firebase initialized - TAAGC Tchat v2.0');
+console.log('🔥 Firebase initialized - TAAGC Tchat');
