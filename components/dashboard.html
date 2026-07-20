@@ -1,0 +1,652 @@
+<!-- ════════════════════════════════════════════════════════════
+     DASHBOARD COMPONENT — TCHAT
+     User overview with stats, activity, and quick actions
+     ════════════════════════════════════════════════════════════ -->
+
+<style>
+    /* ─── Dashboard Container ─── */
+    .tc-dashboard {
+        padding: 20px;
+        animation: tcFadeIn 0.3s ease;
+    }
+
+    /* ─── Welcome Banner ─── */
+    .tc-welcome-banner {
+        background: var(--tc-gradient-primary);
+        border-radius: var(--tc-radius-xl, 24px);
+        padding: 30px 32px;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+    }
+    .tc-welcome-banner::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .tc-welcome-banner .greeting {
+        font-size: var(--tc-xl, 22px);
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 4px;
+        position: relative;
+        z-index: 1;
+    }
+    .tc-welcome-banner .sub {
+        color: rgba(255,255,255,0.8);
+        font-size: var(--tc-sm, 13px);
+        position: relative;
+        z-index: 1;
+    }
+    .tc-welcome-banner .date-time {
+        color: rgba(255,255,255,0.7);
+        font-size: var(--tc-xs, 11px);
+        margin-top: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    .tc-welcome-banner .quick-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 1;
+    }
+    .tc-welcome-banner .quick-actions .qa-btn {
+        padding: 8px 16px;
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: var(--tc-radius-full, 9999px);
+        color: #fff;
+        font-size: var(--tc-xs, 11px);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: var(--tc-font, 'Inter', sans-serif);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .tc-welcome-banner .quick-actions .qa-btn:hover {
+        background: rgba(255,255,255,0.25);
+        transform: translateY(-2px);
+    }
+
+    /* ─── Stats Grid ─── */
+    .tc-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .tc-stat-card {
+        background: var(--tc-card, #141E30);
+        border: 1px solid var(--tc-border, #2A3A5C);
+        border-radius: var(--tc-radius-md, 12px);
+        padding: 18px 20px;
+        transition: all 0.3s ease;
+        cursor: default;
+    }
+    .tc-stat-card:hover {
+        border-color: var(--tc-accent, #6C63FF);
+        transform: translateY(-2px);
+        box-shadow: var(--tc-shadow-md, 0 8px 32px rgba(0,0,0,0.4));
+    }
+    .tc-stat-card .stat-icon {
+        font-size: 24px;
+        margin-bottom: 4px;
+    }
+    .tc-stat-card .stat-value {
+        font-size: var(--tc-xl, 22px);
+        font-weight: 700;
+        color: var(--tc-white, #FFFFFF);
+    }
+    .tc-stat-card .stat-label {
+        font-size: var(--tc-xs, 11px);
+        color: var(--tc-gray, #8E98A3);
+        margin-top: 2px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    .tc-stat-card .stat-change {
+        font-size: var(--tc-xs, 11px);
+        font-weight: 600;
+        margin-top: 4px;
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: var(--tc-radius-full, 9999px);
+    }
+    .tc-stat-card .stat-change.positive {
+        color: var(--tc-green, #00C853);
+        background: rgba(0,200,83,0.1);
+    }
+    .tc-stat-card .stat-change.negative {
+        color: var(--tc-red, #FF1744);
+        background: rgba(255,23,68,0.1);
+    }
+
+    /* ─── Activity Feed ─── */
+    .tc-section {
+        margin-bottom: 24px;
+    }
+    .tc-section .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    .tc-section .section-header h3 {
+        font-size: var(--tc-lg, 18px);
+        font-weight: 600;
+        color: var(--tc-white, #FFFFFF);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .tc-section .section-header .view-all {
+        color: var(--tc-accent, #6C63FF);
+        font-size: var(--tc-sm, 13px);
+        text-decoration: none;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+    .tc-section .section-header .view-all:hover {
+        color: var(--tc-accent-light, #8B83FF);
+    }
+
+    .tc-activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .tc-activity-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 16px;
+        background: var(--tc-card, #141E30);
+        border: 1px solid var(--tc-border, #2A3A5C);
+        border-radius: var(--tc-radius-md, 12px);
+        transition: all 0.2s ease;
+        animation: tcSlideIn 0.3s ease;
+    }
+    .tc-activity-item:hover {
+        border-color: var(--tc-accent, #6C63FF);
+    }
+    .tc-activity-item .activity-icon {
+        font-size: 24px;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--tc-radius-full, 9999px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(108,99,255,0.1);
+        flex-shrink: 0;
+    }
+    .tc-activity-item .activity-content {
+        flex: 1;
+        min-width: 0;
+    }
+    .tc-activity-item .activity-content .activity-text {
+        font-size: var(--tc-sm, 13px);
+        color: var(--tc-white, #FFFFFF);
+    }
+    .tc-activity-item .activity-content .activity-text .highlight {
+        color: var(--tc-accent, #6C63FF);
+        font-weight: 500;
+    }
+    .tc-activity-item .activity-content .activity-time {
+        font-size: var(--tc-xs, 11px);
+        color: var(--tc-gray, #8E98A3);
+    }
+    .tc-activity-item .activity-badge {
+        padding: 2px 10px;
+        border-radius: var(--tc-radius-full, 9999px);
+        font-size: var(--tc-xs, 11px);
+        font-weight: 500;
+        flex-shrink: 0;
+    }
+    .tc-activity-item .activity-badge.success {
+        background: rgba(0,200,83,0.15);
+        color: var(--tc-green, #00C853);
+    }
+    .tc-activity-item .activity-badge.warning {
+        background: rgba(255,179,0,0.15);
+        color: var(--tc-gold, #FFB300);
+    }
+    .tc-activity-item .activity-badge.danger {
+        background: rgba(255,23,68,0.15);
+        color: var(--tc-red, #FF1744);
+    }
+    .tc-activity-item .activity-badge.info {
+        background: rgba(59,130,246,0.15);
+        color: var(--tc-blue, #3B82F6);
+    }
+
+    /* ─── Quick Stats Bar ─── */
+    .tc-quick-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+    .tc-quick-stat {
+        text-align: center;
+        padding: 14px;
+        background: var(--tc-card, #141E30);
+        border: 1px solid var(--tc-border, #2A3A5C);
+        border-radius: var(--tc-radius-md, 12px);
+        transition: all 0.3s ease;
+    }
+    .tc-quick-stat:hover {
+        border-color: var(--tc-accent, #6C63FF);
+    }
+    .tc-quick-stat .qs-value {
+        font-size: var(--tc-lg, 18px);
+        font-weight: 700;
+        color: var(--tc-white, #FFFFFF);
+    }
+    .tc-quick-stat .qs-label {
+        font-size: var(--tc-xs, 11px);
+        color: var(--tc-gray, #8E98A3);
+        margin-top: 2px;
+    }
+
+    /* ─── Animations ─── */
+    @keyframes tcSlideIn {
+        from { opacity: 0; transform: translateX(-10px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+        .tc-dashboard { padding: 12px; }
+        .tc-welcome-banner { padding: 20px; }
+        .tc-stats-grid { grid-template-columns: 1fr 1fr; }
+        .tc-quick-stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+        .tc-stats-grid { grid-template-columns: 1fr; }
+        .tc-quick-stats { grid-template-columns: 1fr; }
+        .tc-welcome-banner .greeting { font-size: var(--tc-lg, 18px); }
+    }
+</style>
+
+<!-- ════════════════════════════════════════════════════════════
+     HTML
+     ════════════════════════════════════════════════════════════ -->
+
+<div class="tc-dashboard" id="tcDashboard">
+    
+    <!-- ─── Welcome Banner ─── -->
+    <div class="tc-welcome-banner">
+        <div class="greeting" id="dashboardGreeting">👋 Good morning, <span id="dashboardUserName">John</span>!</div>
+        <div class="sub" id="dashboardSub">Welcome back to your TAAGC ecosystem</div>
+        <div class="date-time" id="dashboardDateTime">📅 Loading...</div>
+        <div class="quick-actions">
+            <button class="qa-btn" id="dashNewChat">✏️ New Chat</button>
+            <button class="qa-btn" id="dashNewGroup">👥 New Group</button>
+            <button class="qa-btn" id="dashViewProfile">👤 Profile</button>
+            <button class="qa-btn" id="dashTasks">📋 Tasks</button>
+        </div>
+    </div>
+
+    <!-- ─── Stats Grid ─── -->
+    <div class="tc-stats-grid" id="dashboardStats">
+        <div class="tc-stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-value" id="statChats">0</div>
+            <div class="stat-label">Total Chats</div>
+            <span class="stat-change positive">+12%</span>
+        </div>
+        <div class="tc-stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="statGroups">0</div>
+            <div class="stat-label">Groups</div>
+            <span class="stat-change positive">+3</span>
+        </div>
+        <div class="tc-stat-card">
+            <div class="stat-icon">📁</div>
+            <div class="stat-value" id="statFiles">0</div>
+            <div class="stat-label">Files Shared</div>
+            <span class="stat-change positive">+5%</span>
+        </div>
+        <div class="tc-stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-value" id="statRating">4.8</div>
+            <div class="stat-label">Rating</div>
+            <span class="stat-change positive">★ 5.0</span>
+        </div>
+        <div class="tc-stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" id="statStreak">0</div>
+            <div class="stat-label">Day Streak</div>
+            <span class="stat-change positive">🔥</span>
+        </div>
+        <div class="tc-stat-card">
+            <div class="stat-icon">💪</div>
+            <div class="stat-value" id="statProductivity">0%</div>
+            <div class="stat-label">Productivity</div>
+            <span class="stat-change positive">+23%</span>
+        </div>
+    </div>
+
+    <!-- ─── Quick Stats ─── -->
+    <div class="tc-quick-stats">
+        <div class="tc-quick-stat">
+            <div class="qs-value" id="qsMessages">0</div>
+            <div class="qs-label">📨 Messages Sent</div>
+        </div>
+        <div class="tc-quick-stat">
+            <div class="qs-value" id="qsUnread">0</div>
+            <div class="qs-label">📬 Unread</div>
+        </div>
+        <div class="tc-quick-stat">
+            <div class="qs-value" id="qsCalls">0</div>
+            <div class="qs-label">📞 Calls</div>
+        </div>
+        <div class="tc-quick-stat">
+            <div class="qs-value" id="qsOnline">0</div>
+            <div class="qs-label">🟢 Online Contacts</div>
+        </div>
+    </div>
+
+    <!-- ─── Recent Activity ─── -->
+    <div class="tc-section">
+        <div class="section-header">
+            <h3>🔄 Recent Activity</h3>
+            <span class="view-all" id="dashViewAllActivity">View all →</span>
+        </div>
+        <div class="tc-activity-list" id="activityList">
+            <div class="tc-activity-item">
+                <div class="activity-icon">💬</div>
+                <div class="activity-content">
+                    <div class="activity-text">You sent a message to <span class="highlight">John Doe</span></div>
+                    <div class="activity-time">2 minutes ago</div>
+                </div>
+                <span class="activity-badge success">Delivered</span>
+            </div>
+            <div class="tc-activity-item">
+                <div class="activity-icon">👥</div>
+                <div class="activity-content">
+                    <div class="activity-text"><span class="highlight">Mary Grace</span> added you to "ICT Training" group</div>
+                    <div class="activity-time">15 minutes ago</div>
+                </div>
+                <span class="activity-badge info">New</span>
+            </div>
+            <div class="tc-activity-item">
+                <div class="activity-icon">📁</div>
+                <div class="activity-content">
+                    <div class="activity-text">You shared <span class="highlight">invoice.pdf</span> with Peter</div>
+                    <div class="activity-time">1 hour ago</div>
+                </div>
+                <span class="activity-badge success">Sent</span>
+            </div>
+            <div class="tc-activity-item">
+                <div class="activity-icon">📞</div>
+                <div class="activity-content">
+                    <div class="activity-text">Missed call from <span class="highlight">Chioma Eze</span></div>
+                    <div class="activity-time">2 hours ago</div>
+                </div>
+                <span class="activity-badge danger">Missed</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Quick Links ─── -->
+    <div class="tc-section">
+        <div class="section-header">
+            <h3>🔗 Quick Links</h3>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
+            <button class="qa-btn" style="padding:12px 16px;background:var(--tc-card);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);color:var(--tc-white);cursor:pointer;font-family:var(--tc-font);transition:all 0.2s;text-align:left;" id="qlProfile">
+                👤 Profile Settings
+            </button>
+            <button class="qa-btn" style="padding:12px 16px;background:var(--tc-card);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);color:var(--tc-white);cursor:pointer;font-family:var(--tc-font);transition:all 0.2s;text-align:left;" id="qlNotifications">
+                🔔 Notifications
+            </button>
+            <button class="qa-btn" style="padding:12px 16px;background:var(--tc-card);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);color:var(--tc-white);cursor:pointer;font-family:var(--tc-font);transition:all 0.2s;text-align:left;" id="qlSecurity">
+                🔒 Security
+            </button>
+            <button class="qa-btn" style="padding:12px 16px;background:var(--tc-card);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);color:var(--tc-white);cursor:pointer;font-family:var(--tc-font);transition:all 0.2s;text-align:left;" id="qlHelp">
+                🆘 Help & Support
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ════════════════════════════════════════════════════════════
+    // DASHBOARD — JavaScript
+    // ════════════════════════════════════════════════════════════
+
+    (function() {
+        'use strict';
+
+        console.log('📊 Dashboard loaded');
+
+        // ─── DOM ───
+        const $ = (id) => document.getElementById(id);
+        const userName = $('dashboardUserName');
+        const greeting = $('dashboardGreeting');
+        const dateTime = $('dashboardDateTime');
+
+        // ─── State ───
+        let userData = null;
+        let stats = {
+            chats: 0,
+            groups: 0,
+            files: 0,
+            rating: 4.8,
+            streak: 0,
+            productivity: 0,
+            messages: 0,
+            unread: 0,
+            calls: 0,
+            online: 0
+        };
+
+        // ─── Initialize ───
+        function init() {
+            updateGreeting();
+            updateDateTime();
+            loadUserData();
+            loadStats();
+            setupEventListeners();
+            
+            // Update time every minute
+            setInterval(updateDateTime, 60000);
+        }
+
+        // ─── Update Greeting ───
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            let greetingText = 'Good evening';
+            if (hour < 12) greetingText = 'Good morning';
+            else if (hour < 17) greetingText = 'Good afternoon';
+            
+            if (greeting) {
+                greeting.innerHTML = `👋 ${greetingText}, <span id="dashboardUserName">${userData?.displayName || 'User'}</span>!`;
+            }
+        }
+
+        // ─── Update Date/Time ───
+        function updateDateTime() {
+            if (!dateTime) return;
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            dateTime.textContent = `📅 ${now.toLocaleDateString('en-US', options)}`;
+        }
+
+        // ─── Load User Data ───
+        function loadUserData() {
+            // Listen for user updates from parent
+            document.addEventListener('firebaseUserUpdate', function(e) {
+                if (e.detail && e.detail.user) {
+                    userData = e.detail.user;
+                    if (userName) userName.textContent = userData.displayName || userData.email?.split('@')[0] || 'User';
+                    updateGreeting();
+                }
+            });
+
+            // Get from parent
+            if (window.currentUser) {
+                userData = window.currentUser;
+                if (userName) userName.textContent = userData.displayName || userData.email?.split('@')[0] || 'User';
+            }
+        }
+
+        // ─── Load Stats ───
+        function loadStats() {
+            // Listen for stats updates
+            document.addEventListener('firebaseStatsUpdate', function(e) {
+                if (e.detail) {
+                    stats = { ...stats, ...e.detail };
+                    renderStats();
+                }
+            });
+
+            // Load from parent
+            if (window.tchatStats) {
+                stats = { ...stats, ...window.tchatStats };
+                renderStats();
+            }
+
+            // Simulate loading
+            setTimeout(() => {
+                stats = {
+                    chats: 23,
+                    groups: 5,
+                    files: 12,
+                    rating: 4.8,
+                    streak: 7,
+                    productivity: 87,
+                    messages: 342,
+                    unread: 8,
+                    calls: 14,
+                    online: 6
+                };
+                renderStats();
+            }, 500);
+        }
+
+        // ─── Render Stats ───
+        function renderStats() {
+            const elements = {
+                statChats: 'chats',
+                statGroups: 'groups',
+                statFiles: 'files',
+                statRating: 'rating',
+                statStreak: 'streak',
+                statProductivity: 'productivity',
+                qsMessages: 'messages',
+                qsUnread: 'unread',
+                qsCalls: 'calls',
+                qsOnline: 'online'
+            };
+
+            Object.entries(elements).forEach(([id, key]) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    let value = stats[key] || 0;
+                    if (key === 'productivity') value = `${value}%`;
+                    if (key === 'rating') value = value.toFixed(1);
+                    el.textContent = value;
+                }
+            });
+        }
+
+        // ─── Setup Event Listeners ───
+        function setupEventListeners() {
+            // New Chat
+            const newChat = document.getElementById('dashNewChat');
+            if (newChat) {
+                newChat.addEventListener('click', () => {
+                    document.dispatchEvent(new CustomEvent('newChat'));
+                    alert('✏️ New chat coming soon!');
+                });
+            }
+
+            // New Group
+            const newGroup = document.getElementById('dashNewGroup');
+            if (newGroup) {
+                newGroup.addEventListener('click', () => {
+                    document.dispatchEvent(new CustomEvent('newGroup'));
+                });
+            }
+
+            // View Profile
+            const viewProfile = document.getElementById('dashViewProfile');
+            if (viewProfile) {
+                viewProfile.addEventListener('click', () => {
+                    document.dispatchEvent(new CustomEvent('viewProfile'));
+                });
+            }
+
+            // Tasks
+            const tasks = document.getElementById('dashTasks');
+            if (tasks) {
+                tasks.addEventListener('click', () => {
+                    alert('📋 Tasks panel coming soon!');
+                });
+            }
+
+            // Quick Links
+            document.getElementById('qlProfile')?.addEventListener('click', () => {
+                document.dispatchEvent(new CustomEvent('viewProfile'));
+            });
+            document.getElementById('qlNotifications')?.addEventListener('click', () => {
+                alert('🔔 Notifications coming soon!');
+            });
+            document.getElementById('qlSecurity')?.addEventListener('click', () => {
+                alert('🔒 Security settings coming soon!');
+            });
+            document.getElementById('qlHelp')?.addEventListener('click', () => {
+                alert('🆘 Help & Support coming soon!');
+            });
+
+            // View All Activity
+            document.getElementById('dashViewAllActivity')?.addEventListener('click', () => {
+                alert('📋 All activity coming soon!');
+            });
+        }
+
+        // ─── Public API ───
+        window.tcDashboard = {
+            updateStats: (newStats) => {
+                stats = { ...stats, ...newStats };
+                renderStats();
+            },
+            setUser: (user) => {
+                userData = user;
+                if (userName) userName.textContent = user.displayName || user.email?.split('@')[0] || 'User';
+                updateGreeting();
+            },
+            getStats: () => stats
+        };
+
+        // ─── Init ───
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+    })();
+</script>
