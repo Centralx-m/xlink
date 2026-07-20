@@ -1,6 +1,6 @@
 // ============================================================
 // js/auth.js
-// Authentication Logic - TAAGC Tchat
+// Authentication Logic - TCHAT by TAAGC
 // ============================================================
 
 import {
@@ -21,20 +21,16 @@ import {
   serverTimestamp
 } from './firebase/config.js';
 
-// ─── State ───
 let currentUser = null;
 let authListeners = [];
 
-// ─── Auth State Observer ───
 export function initAuth(callback) {
   return onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     if (user) {
-      // User is signed in
       await updateUserStatus(user.uid, 'online');
       console.log('✅ User signed in:', user.email);
     } else {
-      // User is signed out
       console.log('❌ User signed out');
     }
     authListeners.forEach(fn => fn(user));
@@ -42,49 +38,37 @@ export function initAuth(callback) {
   });
 }
 
-// ─── Register Listener ───
 export function addAuthListener(fn) {
   authListeners.push(fn);
   if (currentUser) fn(currentUser);
 }
 
-// ─── Get Current User ───
 export function getCurrentUser() {
   return currentUser;
 }
 
-// ─── Sign Up ───
 export async function signUp(email, password, displayName, phone = '') {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
-    
-    // Update profile
     await updateProfile(user, { displayName });
-    
-    // Create user document in Firestore
     await setDoc(doc(db, 'users', user.uid), {
       uid: user.uid,
       email: user.email,
       displayName: displayName || user.email.split('@')[0],
       phone: phone,
-      photoURL: user.photoURL || '',
+      photoURL: '',
       status: 'online',
       lastSeen: serverTimestamp(),
       createdAt: serverTimestamp(),
       bio: '',
       role: 'user',
-      preferences: {
-        theme: 'dark',
-        notifications: true,
-        language: 'en'
-      },
+      followers: [],
+      following: [],
+      preferences: { theme: 'dark', notifications: true, language: 'en' },
       online: true
     });
-    
-    // Send email verification
     await sendEmailVerification(user);
-    
     return { success: true, user };
   } catch (error) {
     console.error('❌ Sign up error:', error);
@@ -92,7 +76,6 @@ export async function signUp(email, password, displayName, phone = '') {
   }
 }
 
-// ─── Sign In ───
 export async function signIn(email, password) {
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
@@ -104,13 +87,10 @@ export async function signIn(email, password) {
   }
 }
 
-// ─── Sign In with Google ───
 export async function signInWithGoogle() {
   try {
     const result = await signInWithPopup(auth, googleProvider);
     const user = result.user;
-    
-    // Check if user document exists
     const userDoc = await getDoc(doc(db, 'users', user.uid));
     if (!userDoc.exists()) {
       await setDoc(doc(db, 'users', user.uid), {
@@ -123,17 +103,14 @@ export async function signInWithGoogle() {
         createdAt: serverTimestamp(),
         bio: '',
         role: 'user',
-        preferences: {
-          theme: 'dark',
-          notifications: true,
-          language: 'en'
-        },
+        followers: [],
+        following: [],
+        preferences: { theme: 'dark', notifications: true, language: 'en' },
         online: true
       });
     } else {
       await updateUserStatus(user.uid, 'online');
     }
-    
     return { success: true, user };
   } catch (error) {
     console.error('❌ Google sign in error:', error);
@@ -141,7 +118,6 @@ export async function signInWithGoogle() {
   }
 }
 
-// ─── Sign Out ───
 export async function signOutUser() {
   try {
     if (currentUser) {
@@ -155,7 +131,6 @@ export async function signOutUser() {
   }
 }
 
-// ─── Reset Password ───
 export async function resetPassword(email) {
   try {
     await sendPasswordResetEmail(auth, email);
@@ -166,7 +141,6 @@ export async function resetPassword(email) {
   }
 }
 
-// ─── Update User Status ───
 export async function updateUserStatus(uid, status) {
   try {
     await updateDoc(doc(db, 'users', uid), {
@@ -181,7 +155,6 @@ export async function updateUserStatus(uid, status) {
   }
 }
 
-// ─── Get User Data ───
 export async function getUserData(uid) {
   try {
     const docSnap = await getDoc(doc(db, 'users', uid));
@@ -191,20 +164,6 @@ export async function getUserData(uid) {
     return { success: false, error: 'User not found' };
   } catch (error) {
     console.error('❌ Get user error:', error);
-    return { success: false, error: error.message };
-  }
-}
-
-// ─── Update User Profile ───
-export async function updateUserProfile(uid, data) {
-  try {
-    await updateDoc(doc(db, 'users', uid), {
-      ...data,
-      updatedAt: serverTimestamp()
-    });
-    return { success: true };
-  } catch (error) {
-    console.error('❌ Update profile error:', error);
     return { success: false, error: error.message };
   }
 }
