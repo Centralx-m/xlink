@@ -1,12 +1,23 @@
 {
-  "name": "tchat",
-  "version": "2.0.1",
-  "description": "TCHAT - Advanced Communication Platform by TAAGC",
-  "main": "index.html",
+  "name": "functions",
+  "description": "Cloud Functions for TCHAT",
   "scripts": {
-    "start": "echo 'Static site - no build required'"
+    "serve": "firebase emulators:start --only functions",
+    "shell": "firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log",
+    "lint": "eslint ."
   },
-  "keywords": ["chat", "firebase", "webrtc"],
-  "author": "TAAGC ICT Centre",
-  "license": "MIT"
+  "engines": { "node": "18" },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^11.11.0",
+    "firebase-functions": "^4.5.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "firebase-functions-test": "^3.1.0"
+  },
+  "private": true
 }
