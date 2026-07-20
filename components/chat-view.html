@@ -1,760 +1,168 @@
 <!-- ════════════════════════════════════════════════════════════
-     CHAT VIEW COMPONENT — TCHAT (Updated)
+     CHAT VIEW COMPONENT — TCHAT
      ════════════════════════════════════════════════════════════ -->
 
 <style>
-    /* ─── Chat View Container ─── */
     .tc-chat-view {
         display: none;
-        flex-direction: column;
-        height: 100%;
-        min-height: 500px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
         background: var(--tc-primary, #0A1628);
-        border-radius: var(--tc-radius-md, 12px);
-        overflow: hidden;
+        z-index: 2000;
+        flex-direction: column;
         animation: tcSlideUp 0.3s ease;
+        max-width: 430px;
+        margin: 0 auto;
     }
-    .tc-chat-view.active {
-        display: flex;
-    }
+    .tc-chat-view.active { display: flex; }
+    @keyframes tcSlideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-    /* ─── Chat Header ─── */
-    .tc-chat-header {
+    .tc-chat-view .chat-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 14px 20px;
-        background: var(--tc-card, #141E30);
-        border-bottom: 1px solid var(--tc-border, #2A3A5C);
-        flex-shrink: 0;
-    }
-    .tc-chat-header .back-btn {
-        display: none;
-        background: transparent;
-        border: none;
-        color: var(--tc-gray, #8E98A3);
-        font-size: 20px;
-        cursor: pointer;
-        padding: 4px 8px;
-        border-radius: var(--tc-radius-sm, 8px);
-    }
-    .tc-chat-header .chat-info {
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-    .tc-chat-header .chat-avatar {
-        width: 40px;
-        height: 40px;
-        border-radius: var(--tc-radius-full, 9999px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 600;
-        font-size: var(--tc-md, 15px);
-        color: var(--tc-white, #FFFFFF);
-        flex-shrink: 0;
-        position: relative;
-    }
-    .tc-chat-header .chat-avatar.online::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        right: 0;
-        width: 12px;
-        height: 12px;
-        background: var(--tc-green, #00C853);
-        border: 2px solid var(--tc-card, #141E30);
-        border-radius: var(--tc-radius-full, 9999px);
-    }
-    .tc-chat-header .chat-name {
-        font-weight: 600;
-        color: var(--tc-white, #FFFFFF);
-        font-size: var(--tc-md, 15px);
-    }
-    .tc-chat-header .chat-status {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .tc-chat-header .chat-actions {
-        display: flex;
-        gap: 4px;
-        flex-shrink: 0;
-    }
-    .tc-chat-header .chat-actions button {
-        background: transparent;
-        border: none;
-        color: var(--tc-gray, #8E98A3);
-        font-size: 18px;
-        cursor: pointer;
-        padding: 6px 10px;
-        border-radius: var(--tc-radius-sm, 8px);
-        transition: all 0.2s ease;
-    }
-    .tc-chat-header .chat-actions button:hover {
-        background: rgba(255,255,255,0.05);
-        color: var(--tc-white, #FFFFFF);
-    }
-
-    /* ─── Messages Area ─── */
-    .tc-messages-area {
-        flex: 1;
-        overflow-y: auto;
-        padding: 16px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
+        padding: 8px 16px;
         background: var(--tc-primary, #0A1628);
-        scroll-behavior: smooth;
-    }
-    .tc-messages-area::-webkit-scrollbar {
-        width: 4px;
-    }
-    .tc-messages-area::-webkit-scrollbar-track {
-        background: transparent;
-    }
-    .tc-messages-area::-webkit-scrollbar-thumb {
-        background: var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-full, 9999px);
-    }
-
-    /* ─── Date Divider ─── */
-    .tc-date-divider {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 16px 0 12px 0;
-        position: relative;
-    }
-    .tc-date-divider::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        height: 1px;
-        background: var(--tc-border, #2A3A5C);
-    }
-    .tc-date-divider span {
-        background: var(--tc-primary, #0A1628);
-        padding: 0 12px;
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-        position: relative;
-        z-index: 1;
-        font-weight: 500;
-    }
-
-    /* ─── Message Bubbles ─── */
-    .tc-message {
-        display: flex;
-        flex-direction: column;
-        max-width: 75%;
-        animation: tcFadeIn 0.2s ease;
-    }
-    .tc-message.mine {
-        align-self: flex-end;
-        align-items: flex-end;
-    }
-    .tc-message.theirs {
-        align-self: flex-start;
-        align-items: flex-start;
-    }
-    .tc-message .msg-bubble {
-        padding: 10px 14px;
-        border-radius: 12px;
-        word-wrap: break-word;
-        line-height: 1.5;
-        font-size: var(--tc-sm, 13px);
-        transition: all 0.2s ease;
-        position: relative;
-    }
-    .tc-message.mine .msg-bubble {
-        background: var(--tc-accent, #6C63FF);
-        color: #FFFFFF;
-        border-bottom-right-radius: 4px;
-    }
-    .tc-message.theirs .msg-bubble {
-        background: var(--tc-card, #141E30);
-        color: var(--tc-white, #FFFFFF);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-bottom-left-radius: 4px;
-    }
-    .tc-message .msg-bubble .msg-text {
-        white-space: pre-wrap;
-    }
-    .tc-message .msg-bubble .msg-encrypted {
-        font-size: var(--tc-xs, 11px);
-        opacity: 0.6;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .tc-message .msg-bubble .msg-media {
-        max-width: 280px;
-        border-radius: 8px;
-        margin: 4px 0;
-        cursor: pointer;
-    }
-    .tc-message .msg-bubble .msg-reactions {
-        display: flex;
-        gap: 2px;
-        margin-top: 4px;
-        flex-wrap: wrap;
-    }
-    .tc-message .msg-bubble .msg-reactions .reaction {
-        font-size: 14px;
-        padding: 1px 4px;
-        background: rgba(255,255,255,0.05);
-        border-radius: var(--tc-radius-sm, 8px);
-        cursor: pointer;
-        transition: all 0.2s ease;
-        display: flex;
-        align-items: center;
-        gap: 2px;
-    }
-    .tc-message .msg-bubble .msg-reactions .reaction:hover {
-        background: rgba(255,255,255,0.1);
-        transform: scale(1.1);
-    }
-    .tc-message .msg-bubble .msg-reactions .reaction .count {
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-    }
-    .tc-message .msg-meta {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 2px;
-        font-size: var(--tc-xs, 11px);
-        color: var(--tc-gray, #8E98A3);
-    }
-    .tc-message.mine .msg-meta {
-        justify-content: flex-end;
-    }
-    .tc-message .msg-meta .msg-time {
-        font-size: var(--tc-xs, 11px);
-    }
-    .tc-message .msg-meta .msg-status {
-        font-size: 12px;
-    }
-    .tc-message .msg-meta .msg-status.read {
-        color: var(--tc-accent, #6C63FF);
-    }
-
-    /* ─── Typing Indicator ─── */
-    .tc-typing-indicator {
-        display: none;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 14px;
-        background: var(--tc-card, #141E30);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        border-bottom-left-radius: 4px;
-        align-self: flex-start;
-        max-width: 100px;
-        animation: tcFadeIn 0.3s ease;
-    }
-    .tc-typing-indicator.active {
-        display: flex;
-    }
-    .tc-typing-indicator .typing-dots {
-        display: flex;
-        gap: 4px;
-    }
-    .tc-typing-indicator .typing-dots span {
-        width: 8px;
-        height: 8px;
-        background: var(--tc-gray, #8E98A3);
-        border-radius: var(--tc-radius-full, 9999px);
-        animation: tcTypingDot 1.4s infinite;
-    }
-    .tc-typing-indicator .typing-dots span:nth-child(2) {
-        animation-delay: 0.2s;
-    }
-    .tc-typing-indicator .typing-dots span:nth-child(3) {
-        animation-delay: 0.4s;
-    }
-    @keyframes tcTypingDot {
-        0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
-        30% { transform: translateY(-8px); opacity: 1; }
-    }
-
-    /* ─── Chat Input ─── */
-    .tc-chat-input-area {
-        display: flex;
-        align-items: flex-end;
-        gap: 8px;
-        padding: 12px 16px;
-        background: var(--tc-card, #141E30);
-        border-top: 1px solid var(--tc-border, #2A3A5C);
+        border-bottom: 1px solid var(--tc-border, #1E2F4A);
         flex-shrink: 0;
+        min-height: 56px;
     }
-    .tc-chat-input-area .input-tools {
-        display: flex;
-        gap: 4px;
-    }
-    .tc-chat-input-area .input-tools button {
-        background: transparent;
-        border: none;
-        color: var(--tc-gray, #8E98A3);
-        font-size: 20px;
-        cursor: pointer;
-        padding: 6px 8px;
-        border-radius: var(--tc-radius-sm, 8px);
-        transition: all 0.2s ease;
-    }
-    .tc-chat-input-area .input-tools button:hover {
-        background: rgba(255,255,255,0.05);
-        color: var(--tc-white, #FFFFFF);
-    }
-    .tc-chat-input-area .input-wrapper {
-        flex: 1;
-        display: flex;
-        align-items: flex-end;
-        background: var(--tc-primary, #0A1628);
-        border: 1px solid var(--tc-border, #2A3A5C);
-        border-radius: var(--tc-radius-md, 12px);
-        padding: 4px 12px;
-        transition: all 0.3s ease;
-        min-height: 44px;
-    }
-    .tc-chat-input-area .input-wrapper:focus-within {
-        border-color: var(--tc-accent, #6C63FF);
-        box-shadow: 0 0 0 4px var(--tc-accent-glow, rgba(108,99,255,0.15));
-    }
-    .tc-chat-input-area .input-wrapper textarea {
-        flex: 1;
-        background: transparent;
-        border: none;
-        outline: none;
-        color: var(--tc-white, #FFFFFF);
-        font-size: var(--tc-sm, 13px);
-        font-family: var(--tc-font, 'Inter', sans-serif);
-        resize: none;
-        padding: 10px 0;
-        max-height: 120px;
-        line-height: 1.5;
-        min-height: 24px;
-    }
-    .tc-chat-input-area .input-wrapper textarea::placeholder {
-        color: var(--tc-gray, #8E98A3);
-    }
-    .tc-chat-input-area .send-btn {
-        padding: 10px 20px;
-        background: var(--tc-gradient-primary);
-        border: none;
-        border-radius: var(--tc-radius-full, 9999px);
-        color: #FFFFFF;
-        font-weight: 600;
-        cursor: pointer;
-        font-family: var(--tc-font, 'Inter', sans-serif);
-        transition: all 0.3s ease;
-        flex-shrink: 0;
-        height: 44px;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        font-size: var(--tc-sm, 13px);
-    }
-    .tc-chat-input-area .send-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--tc-shadow-accent, 0 8px 30px rgba(108,99,255,0.35));
-    }
-    .tc-chat-input-area .send-btn:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
+    .tc-chat-view .chat-header .cv-left { display: flex; align-items: center; gap: 10px; }
+    .tc-chat-view .chat-header .cv-left .back-btn { background: transparent; border: none; color: var(--tc-white, #FFFFFF); font-size: 22px; cursor: pointer; padding: 4px; }
+    .tc-chat-view .chat-header .cv-left .cv-avatar { width: 40px; height: 40px; border-radius: var(--tc-radius-full, 9999px); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; color: #fff; flex-shrink: 0; }
+    .tc-chat-view .chat-header .cv-left .cv-info .cv-name { font-weight: 600; font-size: 15px; color: var(--tc-white, #FFFFFF); }
+    .tc-chat-view .chat-header .cv-left .cv-info .cv-status { font-size: 11px; color: var(--tc-green, #00C853); }
+    .tc-chat-view .chat-header .cv-right { display: flex; gap: 4px; }
+    .tc-chat-view .chat-header .cv-right button { background: transparent; border: none; color: var(--tc-gray, #8E98A3); font-size: 20px; cursor: pointer; padding: 6px 8px; border-radius: var(--tc-radius-sm, 8px); transition: all 0.2s; }
+    .tc-chat-view .chat-header .cv-right button:hover { background: rgba(255,255,255,0.05); color: var(--tc-white, #FFFFFF); }
 
-    /* ─── Empty State ─── */
-    .tc-chat-empty {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-        color: var(--tc-gray, #8E98A3);
-        text-align: center;
-        padding: 40px;
-    }
-    .tc-chat-empty .empty-icon {
-        font-size: 64px;
-        margin-bottom: 16px;
-        opacity: 0.5;
-    }
-    .tc-chat-empty .empty-title {
-        font-size: var(--tc-lg, 18px);
-        font-weight: 600;
-        color: var(--tc-white, #FFFFFF);
-        margin-bottom: 4px;
-    }
+    .tc-chat-view .messages-area { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 6px; background: var(--tc-primary, #0A1628); }
+    .tc-chat-view .messages-area .msg-wrapper { display: flex; flex-direction: column; animation: tcFadeIn 0.2s ease; }
+    .tc-chat-view .messages-area .msg-wrapper.mine { align-items: flex-end; }
+    .tc-chat-view .messages-area .msg-wrapper.theirs { align-items: flex-start; }
+    .tc-chat-view .messages-area .msg-bubble { max-width: 80%; padding: 10px 14px; border-radius: var(--tc-radius-md, 12px); font-size: 14px; line-height: 1.5; word-wrap: break-word; }
+    .tc-chat-view .messages-area .msg-wrapper.mine .msg-bubble { background: var(--tc-accent, #6C63FF); color: #fff; border-bottom-right-radius: 4px; }
+    .tc-chat-view .messages-area .msg-wrapper.theirs .msg-bubble { background: var(--tc-card, #162238); color: var(--tc-white, #FFFFFF); border: 1px solid var(--tc-border, #1E2F4A); border-bottom-left-radius: 4px; }
+    .tc-chat-view .messages-area .msg-time { font-size: 10px; color: var(--tc-gray-dark, #4A5A7A); margin-top: 2px; }
 
-    /* ─── Responsive ─── */
-    @media (max-width: 768px) {
-        .tc-chat-view {
-            border-radius: 0;
-            position: fixed;
-            top: 64px;
-            left: 0;
-            right: 0;
-            bottom: 48px;
-            z-index: 800;
-            background: var(--tc-primary, #0A1628);
-        }
-        .tc-chat-header .back-btn {
-            display: flex;
-        }
-        .tc-message {
-            max-width: 85%;
-        }
-        .tc-chat-input-area {
-            padding: 8px 12px;
-        }
-    }
+    .tc-chat-view .input-area { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--tc-secondary, #111F35); border-top: 1px solid var(--tc-border, #1E2F4A); flex-shrink: 0; }
+    .tc-chat-view .input-area .input-tools { display: flex; gap: 2px; }
+    .tc-chat-view .input-area .input-tools button { background: transparent; border: none; color: var(--tc-gray, #8E98A3); font-size: 20px; cursor: pointer; padding: 6px; border-radius: var(--tc-radius-sm, 8px); transition: all 0.2s; }
+    .tc-chat-view .input-area .input-tools button:hover { background: rgba(255,255,255,0.05); color: var(--tc-white, #FFFFFF); }
+    .tc-chat-view .input-area .chat-input { flex: 1; padding: 10px 16px; background: var(--tc-input, #0D1A2E); border: 1px solid var(--tc-border, #1E2F4A); border-radius: var(--tc-radius-full, 9999px); color: var(--tc-white, #FFFFFF); font-size: 14px; font-family: var(--tc-font, 'Inter', sans-serif); outline: none; transition: border-color 0.3s; min-height: 42px; }
+    .tc-chat-view .input-area .chat-input:focus { border-color: var(--tc-accent, #6C63FF); box-shadow: 0 0 0 3px var(--tc-accent-glow, rgba(108,99,255,0.25)); }
+    .tc-chat-view .input-area .chat-input::placeholder { color: var(--tc-gray-dark, #4A5A7A); }
+    .tc-chat-view .input-area .send-btn { padding: 10px 20px; background: var(--tc-gradient-primary); border: none; border-radius: var(--tc-radius-full, 9999px); color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; font-family: var(--tc-font, 'Inter', sans-serif); transition: all 0.2s; flex-shrink: 0; }
+    .tc-chat-view .input-area .send-btn:hover { transform: scale(1.02); box-shadow: 0 4px 20px rgba(108,99,255,0.3); }
+    .tc-chat-view .input-area .send-btn:active { transform: scale(0.95); }
+
+    .tc-chat-view .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; color: var(--tc-gray, #8E98A3); }
+    .tc-chat-view .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+    .tc-chat-view .empty-state .empty-title { color: var(--tc-white, #FFFFFF); font-size: 15px; font-weight: 500; }
+    .tc-chat-view .empty-state .empty-sub { font-size: 13px; }
+
+    @keyframes tcFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 
-<!-- ─── HTML ─── -->
 <div class="tc-chat-view" id="tcChatView">
-    
-    <!-- Chat Header -->
-    <div class="tc-chat-header">
-        <div class="chat-info">
-            <button class="back-btn" id="tcChatBackBtn">←</button>
-            <div class="chat-avatar" id="tcChatAvatar">
-                <span id="tcChatAvatarText">👥</span>
-            </div>
-            <div style="min-width:0;">
-                <div class="chat-name" id="tcChatName">Chat</div>
-                <div class="chat-status" id="tcChatStatus">
-                    <span id="tcStatusDot" style="display:inline-block;width:6px;height:6px;border-radius:9999px;background:var(--tc-green);"></span>
-                    <span id="tcStatusText">Online</span>
-                </div>
+    <div class="chat-header">
+        <div class="cv-left">
+            <button class="back-btn" id="tcChatClose">←</button>
+            <div class="cv-avatar" id="tcChatAvatar" style="background:var(--tc-accent);">JD</div>
+            <div class="cv-info">
+                <div class="cv-name" id="tcChatName">User</div>
+                <div class="cv-status" id="tcChatStatus">online</div>
             </div>
         </div>
-        <div class="chat-actions">
-            <button id="tcCallBtn" title="Voice Call">📞</button>
-            <button id="tcVideoBtn" title="Video Call">📹</button>
-            <button id="tcMenuBtn" title="More">⋮</button>
+        <div class="cv-right">
+            <button id="tcChatCall">📞</button>
+            <button id="tcChatVideo">📹</button>
+            <button id="tcChatMenu">⋮</button>
         </div>
     </div>
 
-    <!-- Messages -->
-    <div class="tc-messages-area" id="tcMessagesArea">
-        <div class="tc-chat-empty">
+    <div class="messages-area" id="tcChatMessages">
+        <div class="empty-state">
             <div class="empty-icon">💬</div>
             <div class="empty-title">No messages yet</div>
+            <div class="empty-sub">Say hello!</div>
         </div>
     </div>
 
-    <!-- Typing Indicator -->
-    <div class="tc-typing-indicator" id="tcTypingIndicator">
-        <span style="font-size:var(--tc-xs,11px);color:var(--tc-gray);">Typing</span>
-        <div class="typing-dots">
-            <span></span><span></span><span></span>
-        </div>
-    </div>
-
-    <!-- Chat Input -->
-    <div class="tc-chat-input-area">
+    <div class="input-area">
         <div class="input-tools">
-            <button id="tcAttachBtn">📎</button>
-            <button id="tcEmojiBtn">😊</button>
+            <button id="tcChatEmoji">😊</button>
+            <button id="tcChatAttach">📎</button>
         </div>
-        <div class="input-wrapper">
-            <textarea id="tcMessageInput" rows="1" placeholder="Type a message..." maxlength="5000"></textarea>
-        </div>
-        <button class="send-btn" id="tcSendBtn">Send →</button>
+        <input type="text" class="chat-input" id="tcChatInput" placeholder="Message..." />
+        <button class="send-btn" id="tcChatSend">Send</button>
     </div>
-
-    <!-- Hidden file input -->
-    <input type="file" id="tcFileInput" style="display:none;" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" multiple />
 </div>
 
 <script>
-// ─── Chat View JavaScript ───
-(function() {
-    'use strict';
+    (function() {
+        console.log('💬 Chat view loaded');
 
-    const $ = (id) => document.getElementById(id);
-    const chatView = $('tcChatView');
-    const messagesArea = $('tcMessagesArea');
-    const messageInput = $('tcMessageInput');
-    const sendBtn = $('tcSendBtn');
-    const backBtn = $('tcChatBackBtn');
-    const typingIndicator = $('tcTypingIndicator');
-    const fileInput = $('tcFileInput');
-    const attachBtn = $('tcAttachBtn');
-    const emojiBtn = $('tcEmojiBtn');
-    const callBtn = $('tcCallBtn');
-    const videoBtn = $('tcVideoBtn');
-    const menuBtn = $('tcMenuBtn');
+        const chatView = document.getElementById('tcChatView');
+        const closeBtn = document.getElementById('tcChatClose');
+        const sendBtn = document.getElementById('tcChatSend');
+        const chatInput = document.getElementById('tcChatInput');
 
-    let currentChat = null;
-    let currentUser = null;
-    let messages = [];
-    let isOpen = false;
+        function openChat(chatId, chatData) {
+            chatView.classList.add('active');
+            document.body.style.overflow = 'hidden';
 
-    // ─── Open Chat ───
-    function openChat(chat, user) {
-        currentChat = chat;
-        currentUser = user;
-        isOpen = true;
-        chatView.classList.add('active');
-        
-        // Update header
-        const name = chat.name || 'Chat';
-        const avatar = chat.groupIcon || chat.name?.slice(0,2).toUpperCase() || '👥';
-        $('tcChatName').textContent = name;
-        $('tcChatAvatarText').textContent = avatar;
-        $('tcChatAvatar').style.background = '#6C63FF';
-        
-        // Status
-        if (chat.type === 'group') {
-            $('tcStatusText').textContent = `${chat.members?.length || 0} members`;
-            $('tcStatusDot').style.display = 'none';
-        } else {
-            $('tcStatusDot').style.display = 'inline-block';
-            $('tcStatusDot').style.background = chat.online ? 'var(--tc-green)' : 'var(--tc-gray)';
-            $('tcStatusText').textContent = chat.online ? 'Online' : 'Offline';
-        }
-        
-        // Focus input
-        setTimeout(() => messageInput.focus(), 300);
-        
-        // Dispatch event
-        document.dispatchEvent(new CustomEvent('chatOpened', { 
-            detail: { chat: chat }
-        }));
-    }
+            document.getElementById('tcChatName').textContent = chatData?.name || 'User';
+            document.getElementById('tcChatAvatar').textContent = chatData?.avatar || 'U';
+            document.getElementById('tcChatStatus').textContent = chatData?.online ? 'online' : 'offline';
 
-    // ─── Close Chat ───
-    function closeChat() {
-        isOpen = false;
-        chatView.classList.remove('active');
-        currentChat = null;
-        messages = [];
-        document.dispatchEvent(new CustomEvent('chatClosed'));
-    }
-
-    // ─── Render Messages ───
-    function renderMessages(newMessages) {
-        messages = newMessages || [];
-        
-        if (messages.length === 0) {
-            messagesArea.innerHTML = `
-                <div class="tc-chat-empty">
-                    <div class="empty-icon">💬</div>
-                    <div class="empty-title">No messages yet</div>
-                </div>
-            `;
-            return;
+            document.dispatchEvent(new CustomEvent('chatOpened', { detail: { chatId, chatData } }));
+            setTimeout(() => chatInput?.focus(), 300);
         }
 
-        let html = '';
-        let lastDate = null;
-        
-        messages.forEach((msg, index) => {
-            const date = msg.createdAt ? new Date(msg.createdAt).toDateString() : 'Today';
-            if (date !== lastDate) {
-                html += `
-                    <div class="tc-date-divider">
-                        <span>${formatDate(date)}</span>
-                    </div>
-                `;
-                lastDate = date;
+        function closeChat() {
+            chatView.classList.remove('active');
+            document.body.style.overflow = '';
+            document.dispatchEvent(new CustomEvent('chatClosed'));
+        }
+
+        function sendMessage() {
+            const content = chatInput.value.trim();
+            if (!content) return;
+
+            document.dispatchEvent(new CustomEvent('sendChatMessage', { detail: { content } }));
+            chatInput.value = '';
+        }
+
+        closeBtn?.addEventListener('click', closeChat);
+        sendBtn?.addEventListener('click', sendMessage);
+        chatInput?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
             }
-            
-            const isMine = msg.senderId === currentUser?.uid;
-            const content = msg.isDeleted ? '🗑️ [Deleted]' : msg.content;
-            
-            html += `
-                <div class="tc-message ${isMine ? 'mine' : 'theirs'}">
-                    <div class="msg-bubble">
-                        ${msg.encrypted && !isMine ? '<div class="msg-encrypted">🔒 Encrypted</div>' : ''}
-                        <div class="msg-text">${escapeHtml(content)}</div>
-                        ${msg.reactions ? renderReactions(msg.reactions) : ''}
-                    </div>
-                    <div class="msg-meta">
-                        <span class="msg-time">${formatTime(msg.createdAt)}</span>
-                        ${isMine ? `<span class="msg-status ${msg.readBy?.includes(currentUser?.uid) ? 'read' : ''}">${msg.readBy?.includes(currentUser?.uid) ? '✅' : '✓✓'}</span>` : ''}
-                    </div>
-                </div>
-            `;
         });
-        
-        messagesArea.innerHTML = html;
-        scrollToBottom();
-    }
 
-    // ─── Add Message ───
-    function addMessage(msg) {
-        messages.push(msg);
-        renderMessages(messages);
-        scrollToBottom();
-    }
-
-    // ─── Render Reactions ───
-    function renderReactions(reactions) {
-        if (!reactions || Object.keys(reactions).length === 0) return '';
-        
-        return `
-            <div class="msg-reactions">
-                ${Object.entries(reactions).map(([emoji, users]) => `
-                    <span class="reaction" data-emoji="${emoji}">
-                        ${emoji} <span class="count">${users.length}</span>
-                    </span>
-                `).join('')}
-            </div>
-        `;
-    }
-
-    // ─── Show Typing ───
-    function showTyping(show) {
-        typingIndicator.classList.toggle('active', show);
-        if (show) scrollToBottom();
-    }
-
-    // ─── Utilities ───
-    function formatDate(dateStr) {
-        const date = new Date(dateStr);
-        const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
-        
-        if (date.toDateString() === today.toDateString()) return 'Today';
-        if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-        return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    }
-
-    function formatTime(dateStr) {
-        if (!dateStr) return '';
-        const d = new Date(dateStr);
-        return d.toLocaleTimeString('en-US', { hour: 'short', minute: '2-digit' });
-    }
-
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
-    function scrollToBottom() {
-        setTimeout(() => {
-            messagesArea.scrollTop = messagesArea.scrollHeight;
-        }, 50);
-    }
-
-    // ─── Event Listeners ───
-    backBtn?.addEventListener('click', closeChat);
-    
-    sendBtn?.addEventListener('click', () => {
-        const content = messageInput.value.trim();
-        if (content && currentChat) {
-            document.dispatchEvent(new CustomEvent('sendMessage', {
-                detail: { 
-                    chatId: currentChat.id, 
-                    content: content,
-                    type: 'text'
-                }
-            }));
-            messageInput.value = '';
-            messageInput.style.height = 'auto';
-        }
-    });
-
-    messageInput?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            sendBtn?.click();
-        }
-    });
-
-    messageInput?.addEventListener('input', function() {
-        this.style.height = 'auto';
-        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
-        
-        // Typing indicator
-        const hasText = this.value.trim().length > 0;
-        document.dispatchEvent(new CustomEvent('typing', {
-            detail: { 
-                chatId: currentChat?.id, 
-                isTyping: hasText 
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && chatView.classList.contains('active')) {
+                closeChat();
             }
-        }));
-    });
+        });
 
-    attachBtn?.addEventListener('click', () => fileInput?.click());
-    
-    fileInput?.addEventListener('change', function() {
-        if (this.files.length > 0) {
-            document.dispatchEvent(new CustomEvent('fileUpload', {
-                detail: {
-                    chatId: currentChat?.id,
-                    files: this.files
-                }
-            }));
-            this.value = '';
-        }
-    });
+        document.getElementById('tcChatEmoji')?.addEventListener('click', () => {
+            const emojis = ['😊', '😂', '❤️', '🔥', '👍', '👏', '🎉', '💯', '✨', '🙌'];
+            chatInput.value += emojis[Math.floor(Math.random() * emojis.length)];
+            chatInput.focus();
+        });
 
-    emojiBtn?.addEventListener('click', () => {
-        const emojis = ['😊', '😂', '❤️', '🔥', '👍', '👏', '🎉', '💯', '✨', '🙌'];
-        const emoji = emojis[Math.floor(Math.random() * emojis.length)];
-        messageInput.value += emoji;
-        messageInput.focus();
-        messageInput.dispatchEvent(new Event('input'));
-    });
+        document.getElementById('tcChatAttach')?.addEventListener('click', () => alert('📎 Attach file coming soon!'));
+        document.getElementById('tcChatCall')?.addEventListener('click', () => alert('📞 Voice call coming soon!'));
+        document.getElementById('tcChatVideo')?.addEventListener('click', () => alert('📹 Video call coming soon!'));
+        document.getElementById('tcChatMenu')?.addEventListener('click', () => alert('⋮ More options coming soon!'));
 
-    callBtn?.addEventListener('click', () => {
-        if (currentChat) {
-            document.dispatchEvent(new CustomEvent('startCall', {
-                detail: {
-                    userId: currentChat.participants?.find(id => id !== currentUser?.uid),
-                    callType: 'voice'
-                }
-            }));
-        }
-    });
-
-    videoBtn?.addEventListener('click', () => {
-        if (currentChat) {
-            document.dispatchEvent(new CustomEvent('startCall', {
-                detail: {
-                    userId: currentChat.participants?.find(id => id !== currentUser?.uid),
-                    callType: 'video'
-                }
-            }));
-        }
-    });
-
-    menuBtn?.addEventListener('click', () => {
-        alert('⋮ More options coming soon!');
-    });
-
-    // ─── Escape to close ───
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && isOpen) {
-            closeChat();
-        }
-    });
-
-    // ─── Public API ───
-    window.tcChatView = {
-        openChat,
-        closeChat,
-        renderMessages,
-        addMessage,
-        showTyping,
-        getCurrentChat: () => currentChat,
-        getMessages: () => messages
-    };
-
-    console.log('💬 Chat View loaded');
-
-})();
+        window.tcChatView = { openChat, closeChat };
+    })();
 </script>
