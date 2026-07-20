@@ -9,6 +9,40 @@ const admin = require('firebase-admin');
 admin.initializeApp();
 const db = admin.firestore();
 
+// ─── On New Message ───
+exports.onNewMessage = functions.firestore
+    .document('messages/{messageId}')
+    .onCreate(async (snap, context) => {
+        const message = snap.data();
+        const { chatId, senderId, content } = message;
+
+        try {
+            await db.collection('chats').doc(chatId).update({
+                lastMessage: {
+                    content: content || '[Media]',
+                    senderId: senderId,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp()
+                },
+                updatedAt: admin.firestore.FieldValue.serverTimestamp()
+            });
+
+            const chat = await db.collection('chats').doc(chatId).get();
+            const participants = chat.data().participants || [];
+            
+            const unreadUpdates = {};
+            participants.forEach(uid => {
+                if (uid !== senderId) {
+                    unreadUpdates[`unreadCount.${uid}`] = admin.firestore.FieldValue.increment(1);
+                }
+            });
+            
+            await db.collection('chats').doc(chatId).update(unreadUpdates);
+
+        } catch (error) {
+            console.error('❌ Message processing error:', error);
+        }
+    });
+
 // ─── On New Post ───
 exports.onNewPost = functions.firestore
     .document('posts/{postId}')
@@ -17,11 +51,8 @@ exports.onNewPost = functions.firestore
         const { userId, content } = post;
 
         try {
-            // Get user info
             const userDoc = await db.collection('users').doc(userId).get();
             const userName = userDoc.data()?.displayName || 'Someone';
-
-            // Notify followers
             const followers = userDoc.data()?.followers || [];
             const batch = db.batch();
 
@@ -40,7 +71,6 @@ exports.onNewPost = functions.firestore
             }
 
             await batch.commit();
-            console.log(`📰 Post ${snap.id} notifications sent to ${followers.length} followers`);
 
         } catch (error) {
             console.error('❌ Post notification error:', error);
@@ -69,7 +99,6 @@ exports.onNewComment = functions.firestore
             
             if (commenterId === postOwnerId) return;
 
-            // Notify post owner
             await db.collection('notifications').add({
                 userId: postOwnerId,
                 fromId: commenterId,
@@ -80,8 +109,6 @@ exports.onNewComment = functions.firestore
                 read: false,
                 createdAt: admin.firestore.FieldValue.serverTimestamp()
             });
-
-            console.log(`💬 Comment notification sent to ${postOwnerId}`);
 
         } catch (error) {
             console.error('❌ Comment notification error:', error);
@@ -109,11 +136,9 @@ exports.onNewLike = functions.firestore
             
             if (newLikerId === postOwnerId) return;
 
-            // Get liker name
             const likerDoc = await db.collection('users').doc(newLikerId).get();
             const likerName = likerDoc.data()?.displayName || 'Someone';
 
-            // Notify post owner
             await db.collection('notifications').add({
                 userId: postOwnerId,
                 fromId: newLikerId,
@@ -125,11 +150,24 @@ exports.onNewLike = functions.firestore
                 createdAt: admin.firestore.FieldValue.serverTimestamp()
             });
 
-            console.log(`❤️ Like notification sent to ${postOwnerId}`);
-
         } catch (error) {
             console.error('❌ Like notification error:', error);
         }
+    });
+
+// ─── User Status ───
+exports.onUserStatusChange = functions.firestore
+    .document('users/{userId}')
+    .onUpdate(async (change, context) => {
+        const userId = context.params.userId;
+        const newData = change.after.data();
+        const oldData = change.before.data();
+
+        if (newData.online === oldData.online) return;
+
+        await change.after.ref.update({
+            lastSeen: admin.firestore.FieldValue.serverTimestamp()
+        });
     });
 
 console.log('🔥 Cloud Functions with social features deployed');
