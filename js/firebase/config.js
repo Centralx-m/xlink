@@ -19,7 +19,11 @@ import {
   signInWithPhoneNumber,
   RecaptchaVerifier,
   PhoneAuthProvider,
-  linkWithCredential
+  linkWithCredential,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  indexedDBLocalPersistence
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { 
   getFirestore, 
@@ -42,7 +46,9 @@ import {
   arrayRemove,
   increment,
   runTransaction,
-  Timestamp
+  Timestamp,
+  enableIndexedDbPersistence,
+  enableMultiTabIndexedDbPersistence
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { 
   getStorage, 
@@ -53,7 +59,8 @@ import {
   uploadBytesResumable
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
 
-// ─── Firebase Config ───
+// ─── 🔥 YOUR FIREBASE CONFIG ───
+// IMPORTANT: Replace with your actual Firebase project config
 const firebaseConfig = {
   apiKey: "AIzaSyB19fKuMp_E2fXJeoPDK7EhUeTE80SIYnU",
   authDomain: "tchat-26536.firebaseapp.com",
@@ -64,14 +71,31 @@ const firebaseConfig = {
   measurementId: "G-Y1DTZ1CQ23"
 };
 
+// ─── Initialize Firebase ───
 const app = initializeApp(firebaseConfig);
 
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-export const storage = getStorage(app);
-export const googleProvider = new GoogleAuthProvider();
+// ─── Auth ───
+const auth = getAuth(app);
+auth.useDeviceLanguage();
 
+// ─── Firestore ───
+const db = getFirestore(app);
+
+// ─── Storage ───
+const storage = getStorage(app);
+
+// ─── Google Provider ───
+const googleProvider = new GoogleAuthProvider();
+googleProvider.addScope('profile');
+googleProvider.addScope('email');
+
+// ─── Exports ───
 export {
+  app,
+  auth,
+  db,
+  storage,
+  googleProvider,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -85,6 +109,10 @@ export {
   RecaptchaVerifier,
   PhoneAuthProvider,
   linkWithCredential,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  indexedDBLocalPersistence,
   collection,
   doc,
   setDoc,
@@ -105,6 +133,8 @@ export {
   increment,
   runTransaction,
   Timestamp,
+  enableIndexedDbPersistence,
+  enableMultiTabIndexedDbPersistence,
   ref,
   uploadBytes,
   getDownloadURL,
