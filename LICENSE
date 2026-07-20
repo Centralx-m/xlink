@@ -1,29 +1,135 @@
 
 ---
 
-### 11. `functions/package.json` (Updated)
+## 📄 STEP 11: `public/sw.js`
 
-```json
-{
-  "name": "functions",
-  "description": "Cloud Functions for TCHAT",
-  "scripts": {
-    "serve": "firebase emulators:start --only functions",
-    "shell": "firebase functions:shell",
-    "start": "npm run shell",
-    "deploy": "firebase deploy --only functions",
-    "logs": "firebase functions:log",
-    "lint": "eslint ."
-  },
-  "engines": { "node": "18" },
-  "main": "index.js",
-  "dependencies": {
-    "firebase-admin": "^11.11.0",
-    "firebase-functions": "^4.5.0"
-  },
-  "devDependencies": {
-    "eslint": "^8.0.0",
-    "firebase-functions-test": "^3.1.0"
-  },
-  "private": true
-}
+```javascript
+// ============================================================
+// sw.js - Service Worker for TCHAT
+// ============================================================
+
+const CACHE_NAME = 'tchat-v2';
+const STATIC_ASSETS = [
+  '/',
+  '/index.html',
+  '/theme-colors.css',
+  '/js/app.js',
+  '/js/auth.js',
+  '/js/chat.js',
+  '/js/profile.js',
+  '/js/notifications.js',
+  '/js/encryption.js',
+  '/js/social.js',
+  '/icon-192x192.png',
+  '/icon-512x512.png'
+];
+
+// ─── Install ───
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => {
+        console.log('📦 Caching assets');
+        return cache.addAll(STATIC_ASSETS);
+      })
+      .then(() => self.skipWaiting())
+  );
+});
+
+// ─── Activate ───
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((cacheNames) => {
+        return Promise.all(
+          cacheNames.map((cacheName) => {
+            if (cacheName !== CACHE_NAME) {
+              console.log('🗑️ Removing old cache:', cacheName);
+              return caches.delete(cacheName);
+            }
+          })
+        );
+      })
+      .then(() => self.clients.claim())
+  );
+});
+
+// ─── Fetch ───
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request)
+      .then((response) => {
+        return response || fetch(event.request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              const responseClone = networkResponse.clone();
+              caches.open(CACHE_NAME)
+                .then((cache) => cache.put(event.request, responseClone));
+            }
+            return networkResponse;
+          })
+          .catch(() => {
+            return new Response('Offline', { status: 503 });
+          });
+      })
+  );
+});
+
+// ─── Push Notification ───
+self.addEventListener('push', (event) => {
+  let data = { title: 'TCHAT', body: 'New message', icon: '/icon-192x192.png' };
+  
+  try {
+    if (event.data) data = event.data.json();
+  } catch (error) {
+    console.error('❌ Push data parse error:', error);
+  }
+
+  const options = {
+    body: data.body || 'New message from TCHAT',
+    icon: data.icon || '/icon-192x192.png',
+    badge: '/icon-192x192.png',
+    vibrate: [100, 50, 100],
+    data: data.data || {},
+    actions: [
+      { action: 'open', title: 'Open' },
+      { action: 'close', title: 'Dismiss' }
+    ],
+    requireInteraction: true,
+    tag: data.data?.chatId || 'tchat',
+    renotify: true
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'TCHAT', options)
+  );
+});
+
+// ─── Notification Click ───
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  if (event.action === 'close') return;
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if (client.url === '/' && 'focus' in client) {
+            return client.focus();
+          }
+        }
+        return clients.openWindow('/');
+      })
+      .then((client) => {
+        if (client) {
+          client.postMessage({
+            type: 'notification-click',
+            data: event.notification.data
+          });
+        }
+      })
+  );
+});
+
+console.log('📨 Service Worker loaded');
