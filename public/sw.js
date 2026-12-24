@@ -1,16 +1,19 @@
 // ============================================================
 // sw.js
-// Service Worker - TCHAT Push Notifications
+// Service Worker - XLink Push Notifications
 // ============================================================
 
-const CACHE_NAME = 'tchat-v2';
+const CACHE_NAME = 'xlink-v3';
 const STATIC_ASSETS = [
     '/',
     '/index.html',
     '/theme-colors.css',
     '/js/app.js',
-    '/icon-192x192.png',
-    '/icon-512x512.png'
+    '/manifest.json',
+    '/xlink-mark.svg',
+    '/login.html',
+    '/register.html',
+    '/js/social-feed.js'
 ];
 
 // ─── Install ───
@@ -71,7 +74,7 @@ self.addEventListener('fetch', (event) => {
 
 // ─── Push Notification ───
 self.addEventListener('push', (event) => {
-    let data = { title: 'TCHAT', body: 'New message', icon: '/icon-192x192.png' };
+    let data = { title: 'XLink', body: 'New message', icon: '/xlink-mark.svg' };
     
     try {
         if (event.data) {
@@ -82,7 +85,7 @@ self.addEventListener('push', (event) => {
     }
 
     const options = {
-        body: data.body || 'New message from TCHAT',
+        body: data.body || 'New message from XLink',
         icon: data.icon || '/icon-192x192.png',
         badge: '/icon-192x192.png',
         vibrate: [100, 50, 100],
@@ -100,12 +103,12 @@ self.addEventListener('push', (event) => {
             }
         ],
         requireInteraction: true,
-        tag: data.data?.chatId || 'tchat',
+        tag: data.data?.chatId || 'xlink',
         renotify: true
     };
 
     event.waitUntil(
-        self.registration.showNotification(data.title || 'TCHAT', options)
+        self.registration.showNotification(data.title || 'XLink', options)
     );
 });
 
