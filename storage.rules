@@ -2,7 +2,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     match /profiles/{userId}/photo.jpg {
-      allow read: if true;
+      allow read: if request.auth != null && (request.auth.uid == userId || !('privacy' in get(/databases/(default)/documents/users/$(userId)).data) || get(/databases/(default)/documents/users/$(userId)).data.privacy.profileVisibility == 'public' || (get(/databases/(default)/documents/users/$(userId)).data.privacy.profileVisibility == 'friends' && request.auth.uid in get(/databases/(default)/documents/users/$(userId)).data.followers));
       allow write: if request.auth != null && request.auth.uid == userId && request.resource.size < 5 * 1024 * 1024;
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
@@ -12,7 +12,7 @@ service firebase.storage {
       allow delete: if request.auth != null && exists(/databases/(default)/documents/chats/$(chatId)) && request.auth.uid in get(/databases/(default)/documents/chats/$(chatId)).data.admins;
     }
     match /posts/{postId}/{fileName} {
-      allow read: if request.auth != null;
+      allow read: if request.auth != null && exists(/databases/(default)/documents/posts/$(postId)) && (get(/databases/(default)/documents/posts/$(postId)).data.userId == request.auth.uid || !('visibility' in get(/databases/(default)/documents/posts/$(postId)).data) || get(/databases/(default)/documents/posts/$(postId)).data.visibility == 'public' || (get(/databases/(default)/documents/posts/$(postId)).data.visibility == 'friends' && request.auth.uid in get(/databases/(default)/documents/users/$(get(/databases/(default)/documents/posts/$(postId)).data.userId)).data.followers));
       allow write: if request.auth != null && request.resource.size < 20 * 1024 * 1024 && exists(/databases/(default)/documents/posts/$(postId)) && get(/databases/(default)/documents/posts/$(postId)).data.userId == request.auth.uid;
       allow delete: if request.auth != null && exists(/databases/(default)/documents/posts/$(postId)) && get(/databases/(default)/documents/posts/$(postId)).data.userId == request.auth.uid;
     }
