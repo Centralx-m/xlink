@@ -1,6 +1,6 @@
 import { getCurrentUser, signOutUser, getUserData } from './auth.js';
 import {
-  db, collection, doc, getDocs, query, where, orderBy, limit,
+  db, collection, doc, getDocs, query, where, orderBy, limit, onSnapshot,
   addDoc, serverTimestamp, updateDoc, updateProfile
 } from './firebase/config.js';
 import { createChat, listenToChats, listenToMessages, sendMessage } from './chat.js';
@@ -157,6 +157,21 @@ async function renderProfile() {
     }
   });
 }
+async function renderNotifications() {
+  const body = showPanel('Notifications', 'Updates about your XLink activity.');
+  const user = getCurrentUser();
+  body.innerHTML = card('Loading notifications…');
+  try {
+    const snap = await getDocs(query(collection(db, 'notifications'), where('userId', '==', user.uid), orderBy('createdAt', 'desc'), limit(40)));
+    body.innerHTML = snap.empty ? card('You are all caught up.') : snap.docs.map(item => {
+      const n = item.data();
+      return card('<div style="display:flex;justify-content:space-between;gap:8px"><div><strong>' + esc(n.fromName || 'XLink') + '</strong><p style="font-size:12px;color:#c2cbd8;margin-top:5px">' + esc(n.message || 'You have a new notification.') + '</p></div><span style="color:#d8ad52;font-size:11px">' + (n.read ? 'Read' : 'New') + '</span></div>' + (!n.read ? actionButton('Mark as read', 'read-notification', item.id) : ''));
+    }).join('');
+  } catch (error) {
+    console.error('Notifications load failed', error);
+    body.innerHTML = card('Notifications are temporarily unavailable.');
+  }
+}
 async function renderCalls() {
   const body = showPanel('Calls', 'Your recent XLink call activity.');
   body.innerHTML = card('Call history will appear here after voice and video calling is connected.');
@@ -203,7 +218,15 @@ function renderMessages(messages) {
 }
 function init() {
   document.addEventListener('tabChange', e => openTab(e.detail?.tab || 'feed'));
+  const me = getCurrentUser();
+  if (me) {
+    onSnapshot(query(collection(db, 'notifications'), where('userId', '==', me.uid), where('read', '==', false)), snap => {
+      const badge = document.getElementById('tcNotificationBadge');
+      if (badge) { badge.textContent = String(snap.size > 99 ? '99+' : snap.size); badge.style.display = snap.size ? 'block' : 'none'; }
+    }, error => console.warn('Notification badge unavailable', error));
+  }
   document.addEventListener('viewProfile', () => openTab('profile'));
+  document.addEventListener('viewNotifications', () => renderNotifications());
   document.addEventListener('viewUserProfile', e => showUserProfile(e.detail?.userId));
   document.addEventListener('signOut', async () => {
     const result = await signOutUser();
@@ -263,6 +286,10 @@ function init() {
         console.error('Friend request update failed', error);
         alert('Could not update friend request.');
       }
+    }
+    if (action === 'read-notification') {
+      try { await updateDoc(doc(db, 'notifications', value), { read: true, readAt: serverTimestamp() }); await renderNotifications(); }
+      catch (error) { console.error('Could not mark notification read', error); }
     }
     if (action === 'theme-dark' || action === 'theme-light') {
       const theme = action === 'theme-light' ? 'light' : 'dark';
