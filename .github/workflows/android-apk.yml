@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - android-apk
+      - main
 
 permissions:
   contents: read
