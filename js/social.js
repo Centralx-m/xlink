@@ -36,13 +36,18 @@ export async function createPost(content, mediaURL = '') {
     if (!user) throw new Error('User not authenticated');
     const docRef = await addDoc(collection(db, 'posts'), {
       userId: user.uid,
-      userName: user.displayName || user.email,
+      authorId: user.uid,
+      authorName: user.displayName || user.email,
+      authorPhoto: user.photoURL || '',
+      text: content,
       userAvatar: user.displayName?.slice(0, 2).toUpperCase() || 'U',
       userColor: '#6C63FF',
       content: content,
       mediaURL: mediaURL,
+      mediaUrl: mediaURL,
+      visibility: 'public',
       likes: [],
-      comments: [],
+      commentCount: 0,
       shares: [],
       createdAt: serverTimestamp()
     });
@@ -54,7 +59,7 @@ export async function createPost(content, mediaURL = '') {
 }
 
 export function listenToPosts(callback) {
-  const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(50));
+  const q = query(collection(db, 'posts'), where('visibility', '==', 'public'), orderBy('createdAt', 'desc'), limit(50));
   const unsubscribe = onSnapshot(q, (snapshot) => {
     const posts = [];
     snapshot.forEach((doc) => {
@@ -92,16 +97,12 @@ export async function addComment(postId, text) {
   try {
     const user = getCurrentUser();
     if (!user) throw new Error('User not authenticated');
-    const comment = {
+    await addDoc(collection(db, 'posts', postId, 'comments'), {
       userId: user.uid,
-      userName: user.displayName || user.email,
-      userAvatar: user.displayName?.slice(0, 2).toUpperCase() || 'U',
-      userColor: '#6C63FF',
+      authorId: user.uid,
+      authorName: user.displayName || user.email || 'XLink Member',
       text: text,
-      createdAt: new Date().toISOString()
-    };
-    await updateDoc(doc(db, 'posts', postId), {
-      comments: arrayUnion(comment)
+      createdAt: serverTimestamp()
     });
     return { success: true };
   } catch (error) {

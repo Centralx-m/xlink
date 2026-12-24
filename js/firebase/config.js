@@ -3,7 +3,7 @@
 // Firebase Configuration - TCHAT by TAAGC
 // ============================================================
 
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { 
   getAuth, 
   onAuthStateChanged, 
@@ -24,7 +24,7 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
   indexedDBLocalPersistence
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+} from 'firebase/auth';
 import { 
   getFirestore, 
   collection, 
@@ -46,10 +46,11 @@ import {
   arrayRemove,
   increment,
   runTransaction,
+  writeBatch,
   Timestamp,
   enableIndexedDbPersistence,
   enableMultiTabIndexedDbPersistence
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+} from 'firebase/firestore';
 import { 
   getStorage, 
   ref, 
@@ -57,7 +58,7 @@ import {
   getDownloadURL, 
   deleteObject,
   uploadBytesResumable
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+} from 'firebase/storage';
 
 // ─── 🔥 YOUR FIREBASE CONFIG ───
 // IMPORTANT: Replace with your actual Firebase project config
@@ -72,7 +73,9 @@ const firebaseConfig = {
 };
 
 // ─── Initialize Firebase ───
-const app = initializeApp(firebaseConfig);
+// Reuse the app created by the dashboard bootstrap. This prevents duplicate-app
+// exceptions when legacy and modular XLink modules load together.
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 // ─── Auth ───
 const auth = getAuth(app);
@@ -132,6 +135,7 @@ export {
   arrayRemove,
   increment,
   runTransaction,
+  writeBatch,
   Timestamp,
   enableIndexedDbPersistence,
   enableMultiTabIndexedDbPersistence,
@@ -142,4 +146,4 @@ export {
   uploadBytesResumable
 };
 
-console.log('🔥 Firebase initialized - TAAGC Tchat');
+console.log('🔥 Firebase initialized - XLink by TAAGC');

@@ -120,7 +120,7 @@
         color: var(--tc-white, #FFFFFF);
     }
     .tc-sidebar .sidebar-nav .nav-item.active {
-        background: rgba(108,99,255,0.12);
+        background: rgba(216,173,82,0.12);
         color: var(--tc-accent, #6C63FF);
         border-left: 3px solid var(--tc-accent, #6C63FF);
     }
@@ -224,6 +224,7 @@
         <span class="nav-label">Social</span>
         <button class="nav-item" data-page="notifications"><span class="ni-icon">🔔</span> Notifications <span class="ni-badge red">0</span></button>
         <button class="nav-item" data-page="friends"><span class="ni-icon">👤</span> Friends</button>
+        <button class="nav-item" data-page="admin" id="tcAdminNav" style="display:none"><span class="ni-icon">🛡️</span> Admin Console</button>
 
         <span class="nav-label">Settings</span>
         <button class="nav-item" data-page="profile"><span class="ni-icon">⚙️</span> Profile</button>
@@ -233,7 +234,7 @@
     <div class="sidebar-bottom">
         <button class="sb-item" id="tcSidebarThemeToggle"><span class="sbi-icon">🌙</span> Dark Mode</button>
         <button class="sb-item danger" id="tcSidebarSignOut"><span class="sbi-icon">🚪</span> Sign Out</button>
-        <div class="sidebar-version">v2.0.1 · 🔒 Encrypted</div>
+        <div class="sidebar-version">XLink v3.0 · Beta</div>
     </div>
 </aside>
 
@@ -275,16 +276,9 @@
                 closeSidebar();
 
                 const page = this.dataset.page;
-                document.dispatchEvent(new CustomEvent('navigate', { detail: { page } }));
-
-                if (page === 'profile' || page === 'settings') {
-                    alert(`👤 ${page.charAt(0).toUpperCase() + page.slice(1)} coming soon!`);
-                } else if (page === 'friends') {
-                    alert('👤 Friends list coming soon!');
-                } else if (page === 'groups') {
-                    alert('👥 Groups coming soon!');
-                } else if (page === 'calls') {
-                    alert('📞 Calls coming soon!');
+                const tabMap = { home: 'feed', feed: 'feed', friends: 'friends', groups: 'groups', calls: 'calls', chats: 'chats', messages: 'chats', notifications: 'notifications', admin: 'admin', profile: 'profile', settings: 'settings' };
+                if (tabMap[page]) {
+                    document.dispatchEvent(new CustomEvent('tabChange', { detail: { tab: tabMap[page] } }));
                 }
             });
         });

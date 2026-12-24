@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: xlink-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build installable debug APK
@@ -31,13 +35,53 @@ jobs:
           java-version: '21'
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
+
+      - name: Validate JavaScript modules
+        run: npm run check:js
+
+      - name: Validate Cloud Functions
+        run: npm --prefix functions run lint && npm --prefix functions run build
 
       - name: Prepare web application
         run: npm run prepare:web
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Install Android Firebase configuration
+        run: |
+          test -f google-services.json
+          mkdir -p android/app
+          cp google-services.json android/app/google-services.json
+
+      - name: Generate XLink launcher icons
+        run: node scripts/generate-android-icons.mjs
+
+      - name: Configure Android media permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('android/app/src/main/AndroidManifest.xml')
+          text = path.read_text()
+          permissions = [
+              'android.permission.INTERNET',
+              'android.permission.CAMERA',
+              'android.permission.RECORD_AUDIO',
+              'android.permission.MODIFY_AUDIO_SETTINGS',
+              'android.permission.POST_NOTIFICATIONS'
+          ]
+          for permission in permissions:
+              tag = f'<uses-permission android:name=\"{permission}\" />'
+              if tag not in text:
+                  text = text.replace('<application', '    ' + tag + chr(10) + '    <application', 1)
+          if 'android.hardware.camera' not in text:
+              text = text.replace('<application', '    <uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />' + chr(10) + '    <application', 1)
+          path.write_text(text)
+          PY
+
+      - name: Configure Google AdMob
+        run: node scripts/configure-android-ads.mjs
 
       - name: Sync XLink into Android
         run: npx cap sync android

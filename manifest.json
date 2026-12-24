@@ -1,0 +1,31 @@
+{
+  "name": "XLink — TAAGC Social Network",
+  "short_name": "XLink",
+  "description": "Connect, share and communicate on the TAAGC Social Network.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A1628",
+  "theme_color": "#D8AD52",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/xlink-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/xlink-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "communication",
+    "business"
+  ],
+  "lang": "en",
+  "dir": "ltr",
+  "prefer_related_applications": false
+}

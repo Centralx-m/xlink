@@ -7,7 +7,7 @@
     
     <!-- ─── PWA ─── -->
     <link rel="manifest" href="/manifest.json" />
-    <link rel="apple-touch-icon" href="/icon-192x192.png" />
+    <link rel="apple-touch-icon" href="/xlink-mark.svg" />
     
     <!-- ─── Fonts ─── -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -58,13 +58,39 @@
             min-height: 100vh;
             background: var(--tc-primary);
         }
+        #loadingContainer { gap: 12px; }
         #loadingContainer .loader {
-            width: 40px;
-            height: 40px;
-            border: 3px solid var(--tc-border);
-            border-top-color: var(--tc-accent);
+            width: 104px;
+            height: 104px;
+            border: 3px solid rgba(216,173,82,.35);
+            border-top-color: #36a9ff;
+            border-right-color: #e8c66f;
             border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            animation: spin 2.2s linear infinite;
+            position: relative;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 24px rgba(38,145,255,.18), inset 0 0 18px rgba(216,173,82,.10);
+        }
+        #loadingContainer .loader::after {
+            content: "";
+            width: 78px;
+            height: 78px;
+            background: url("xlink-eagle.svg") center / contain no-repeat;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: transparent;
+            font-size: 0;
+            border: 1px solid rgba(255,255,255,.18);
+            box-shadow: 0 0 12px rgba(216,173,82,.22);
+        }
+        #loadingContainer .loading-text {
+            color: #e9c66e;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 12px rgba(216,173,82,.3);
         }
         @keyframes spin {
             to { transform: rotate(360deg); }
@@ -73,47 +99,6 @@
             margin-top: 16px;
             color: var(--tc-gray);
             font-size: 14px;
-        }
-
-        /* ─── Brand Banner ─── */
-        .brand-banner {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            padding: 12px 16px;
-            background: var(--tc-card);
-            border-bottom: 1px solid var(--tc-border);
-            flex-shrink: 0;
-        }
-        .brand-banner .banner-icon {
-            font-size: 28px;
-            background: var(--tc-gradient-brand);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .brand-banner .banner-text {
-            font-size: 18px;
-            font-weight: 800;
-            background: var(--tc-gradient-brand);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .brand-banner .banner-sub {
-            font-size: 10px;
-            color: var(--tc-gray);
-            -webkit-text-fill-color: var(--tc-gray);
-            margin-left: 4px;
-            font-weight: 400;
-        }
-        .brand-banner .banner-badge {
-            font-size: 9px;
-            color: var(--tc-gray-dark);
-            background: var(--tc-primary);
-            padding: 2px 10px;
-            border-radius: 9999px;
-            border: 1px solid var(--tc-border);
-            -webkit-text-fill-color: var(--tc-gray-dark);
         }
 
         /* ─── Auth Check ─── */
@@ -150,6 +135,16 @@
             min-width: 52px;
         }
         .bottom-nav .nav-item .nav-icon { font-size: 22px; transition: transform 0.2s; }
+        .bottom-nav .nav-item.nav-brand-item { margin-top: -17px; gap: 0; }
+        .bottom-nav .nav-brand-mark {
+            width: 48px; height: 48px; display: grid; place-items: center;
+            border-radius: 50%; border: 2px solid #e7bd60;
+            color: #f4d57f; font-size: 27px; font-weight: 900;
+            background: radial-gradient(circle at 35% 25%, #174b83, #071224 72%);
+            box-shadow: 0 0 16px rgba(38,145,255,.32), 0 0 12px rgba(216,173,82,.25);
+            text-shadow: 0 0 10px rgba(216,173,82,.55);
+        }
+        .bottom-nav .nav-item.nav-brand-item .nav-label { color: #e9c66e; font-weight: 800; }
         .bottom-nav .nav-item .nav-label { font-size: 9px; font-weight: 500; letter-spacing: 0.3px; text-transform: uppercase; }
         .bottom-nav .nav-item:hover { color: var(--tc-white); }
         .bottom-nav .nav-item:active .nav-icon { transform: scale(0.9); }
@@ -205,22 +200,11 @@
     <div id="appContainer" style="display:none;">
         <div class="app-container">
 
-            <!-- ─── BRAND BANNER ─── -->
-            <div class="brand-banner">
-                <span class="banner-icon">✦</span>
-                <span class="banner-text">
-                    XLink
-                    <span class="banner-sub">• Chat.Connect.Share.</span>
-                </span>
-                <span class="banner-badge">v2.0</span>
-            </div>
-
             <!-- ─── HEADER ─── -->
             <div id="headerPlaceholder"></div>
 
             <!-- ─── SIDEBAR ─── -->
             <div id="sidebarPlaceholder"></div>
-            <div class="tc-sidebar-overlay" id="sidebarOverlay"></div>
 
             <!-- ─── MAIN CONTENT ─── -->
             <div class="main-content" id="mainContent">
@@ -231,7 +215,7 @@
             <nav class="bottom-nav" aria-label="Main navigation">
                 <button class="nav-item active" data-tab="feed"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></button>
                 <button class="nav-item" data-tab="friends"><span class="nav-icon">♧</span><span class="nav-label">Friends</span></button>
-                <button class="nav-item" data-tab="videos"><span class="nav-icon">▷</span><span class="nav-label">Videos</span></button>
+                <button class="nav-item nav-brand-item" data-tab="feed" aria-label="XLink Home"><span class="nav-brand-mark">X</span><span class="nav-label">XLink</span></button>
                 <button class="nav-item" data-tab="groups"><span class="nav-icon">▦</span><span class="nav-label">Groups</span></button>
                 <button class="nav-item" data-tab="chats"><span class="nav-icon">✉</span><span class="nav-label">Messages</span><span class="nav-badge" id="chatBadge">0</span></button>
                 <button class="nav-item" data-tab="profile"><span class="nav-icon">◉</span><span class="nav-label">Profile</span></button>
@@ -293,9 +277,36 @@
         async function loadComponent(id, path) {
             try {
                 const response = await fetch(path);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const html = await response.text();
                 const el = document.getElementById(id);
-                if (el) el.innerHTML = html;
+                if (!el) return false;
+
+                // Scripts inserted through innerHTML do not execute. Extract them,
+                // insert the component markup, then execute each component script.
+                const template = document.createElement('template');
+                template.innerHTML = html;
+                const scripts = Array.from(template.content.querySelectorAll('script'));
+                scripts.forEach(script => script.remove());
+                el.replaceChildren(template.content);
+
+                for (const original of scripts) {
+                    const executable = document.createElement('script');
+                    for (const attribute of original.attributes) {
+                        executable.setAttribute(attribute.name, attribute.value);
+                    }
+                    if (original.src) {
+                        await new Promise((resolve, reject) => {
+                            executable.onload = resolve;
+                            executable.onerror = () => reject(new Error(`Failed script: ${original.src}`));
+                            executable.src = original.src;
+                            document.body.appendChild(executable);
+                        });
+                    } else {
+                        executable.textContent = original.textContent;
+                        document.body.appendChild(executable);
+                    }
+                }
                 return true;
             } catch (error) {
                 console.error(`❌ Failed to load ${path}:`, error);
@@ -338,9 +349,20 @@
                 appContainer.style.display = 'flex';
                 
                 // Load main app
-                await import('./js/app.js');
-                await import('./js/social-feed.js');
-                console.log('🚀 XLink Social Network loaded');
+                try {
+                    await import('./js/app.js');
+                    await import('./js/social-feed.js');
+                    console.log('🚀 XLink Social Network loaded');
+                } catch (startupError) {
+                    console.error('XLink application startup failed:', startupError);
+                    appContainer.style.display = 'none';
+                    loadingContainer.style.display = 'flex';
+                    const message = loadingContainer.querySelector('.loading-text');
+                    if (message) message.textContent = 'XLink could not start. Please try again after an update.';
+                }
+
+                // AdMob is deliberately disabled in this diagnostic build.
+                // A native ad-plugin failure must not prevent the social app from opening.
                 
             } else {
                 // ─── User is not authenticated ───

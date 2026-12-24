@@ -97,7 +97,7 @@
             <button id="tcChatEmoji">😊</button>
             <button id="tcChatAttach">📎</button>
         </div>
-        <input type="text" class="chat-input" id="tcChatInput" placeholder="Message..." />
+        <input type="text" class="chat-input" id="tcChatInput" placeholder="Message..." /><input type="file" id="tcChatFile" accept="image/*,video/*,application/pdf" hidden />
         <button class="send-btn" id="tcChatSend">Send</button>
     </div>
 </div>
@@ -158,9 +158,14 @@
             chatInput.focus();
         });
 
-        document.getElementById('tcChatAttach')?.addEventListener('click', () => alert('📎 Attach file coming soon!'));
-        document.getElementById('tcChatCall')?.addEventListener('click', () => alert('📞 Voice call coming soon!'));
-        document.getElementById('tcChatVideo')?.addEventListener('click', () => alert('📹 Video call coming soon!'));
+        document.getElementById('tcChatAttach')?.addEventListener('click', () => document.getElementById('tcChatFile')?.click());
+        document.getElementById('tcChatFile')?.addEventListener('change', (event) => {
+            const file = event.target.files?.[0];
+            if (file) document.dispatchEvent(new CustomEvent('sendChatMedia', { detail: { file } }));
+            event.target.value = '';
+        });
+        document.getElementById('tcChatCall')?.addEventListener('click', () => document.dispatchEvent(new CustomEvent('startXLinkCall', { detail: { type: 'voice' } })));
+        document.getElementById('tcChatVideo')?.addEventListener('click', () => document.dispatchEvent(new CustomEvent('startXLinkCall', { detail: { type: 'video' } })));
         document.getElementById('tcChatMenu')?.addEventListener('click', () => alert('⋮ More options coming soon!'));
 
         window.tcChatView = { openChat, closeChat };

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   THEME COLORS — TCHAT by TAAGC ICT Centre
+   THEME COLORS — XLINK by TAAGC
    ═══════════════════════════════════════════════════════════ */
 
 :root {
@@ -9,12 +9,12 @@
     --tc-card: #162238;
     --tc-input: #0D1A2E;
     --tc-border: #1E2F4A;
-    --tc-accent: #6C63FF;
-    --tc-accent-light: #8B83FF;
-    --tc-accent-dark: #4A42CC;
-    --tc-accent-glow: rgba(108, 99, 255, 0.25);
+    --tc-accent: #D8AD52;
+    --tc-accent-light: #F2D17C;
+    --tc-accent-dark: #8E6827;
+    --tc-accent-glow: rgba(216, 173, 82, 0.24);
     --tc-green: #00C853;
-    --tc-gold: #FFB300;
+    --tc-gold: #D8AD52;
     --tc-red: #FF1744;
     --tc-blue: #3B82F6;
     --tc-cyan: #00D4FF;
@@ -26,8 +26,8 @@
     --tc-gray-dark: #4A5A7A;
     
     /* ─── Gradients ─── */
-    --tc-gradient-brand: linear-gradient(135deg, #6C63FF 0%, #3B82F6 50%, #00D4FF 100%);
-    --tc-gradient-primary: linear-gradient(135deg, #6C63FF 0%, #3B82F6 100%);
+    --tc-gradient-brand: linear-gradient(135deg, #F2D17C 0%, #D8AD52 52%, #C5CDD8 100%);
+    --tc-gradient-primary: linear-gradient(135deg, #F2D17C 0%, #B98732 100%);
     
     /* ─── Shadows ─── */
     --tc-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);

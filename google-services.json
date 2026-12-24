@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "880145634022",
+    "firebase_url": "https://tchat-26536-default-rtdb.firebaseio.com",
+    "project_id": "tchat-26536",
+    "storage_bucket": "tchat-26536.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:880145634022:android:6f34cc85d331e91f5ae127",
+        "android_client_info": {
+          "package_name": "site.taagc.xlink"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "880145634022-61os131fv47h7b49kei5mc5slpjq545g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB736DbVs-GieYiB7av5AZZUIB9lzpM4WY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "880145634022-61os131fv47h7b49kei5mc5slpjq545g.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

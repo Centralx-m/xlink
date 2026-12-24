@@ -1,8 +1,23 @@
 <!-- XLink Social Home -->
 <style>
-#xlSocialHome{color:#f5f6fa;--xl-gold:#d8ad52;--xl-line:rgba(255,255,255,.09);padding:2px 0 22px}
+#xlSocialHome{color:#f5f6fa;--xl-gold:#d8ad52;--xl-blue:#168cff;--xl-line:rgba(255,255,255,.10);padding:5px 0 24px}
+#xlSocialHome .xl-topline{padding:10px 12px;border:1px solid rgba(216,173,82,.28);border-radius:16px;background:linear-gradient(115deg,rgba(17,35,60,.96),rgba(7,18,36,.98));box-shadow:0 8px 22px rgba(0,0,0,.18)}
+#xlSocialHome .xl-topline>div:last-child{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(216,173,82,.65);background:radial-gradient(circle at 35% 25%,#174b83,#071224 75%);box-shadow:0 0 14px rgba(22,140,255,.25)}
+#xlSocialHome .xl-search{border-color:rgba(22,140,255,.55);box-shadow:inset 0 1px 8px rgba(0,0,0,.18)}
+#xlSocialHome .xl-section-title{letter-spacing:.25px}
+#xlSocialHome .xl-story-ring{background:conic-gradient(#168cff,#f2d17c,#d8ad52,#168cff);box-shadow:0 0 12px rgba(22,140,255,.18)}
+#xlSocialHome .xl-composer,#xlSocialHome .xl-post{border-color:rgba(216,173,82,.28);background:linear-gradient(145deg,rgba(18,36,60,.98),rgba(7,18,36,.98));box-shadow:0 10px 28px rgba(0,0,0,.24)}
+#xlSocialHome .xl-avatar{background:radial-gradient(circle at 35% 25%,#1c67a8,#071224 76%);color:#f2d17c;border:2px solid #d8ad52;box-shadow:0 0 10px rgba(22,140,255,.2)}
+#xlSocialHome .xl-composer textarea,#xlSocialHome .xl-comment-box input{border-color:rgba(22,140,255,.34);background:#071426}
+#xlSocialHome .xl-publish,#xlSocialHome .xl-comment-box button{background:linear-gradient(135deg,#f2d17c,#c18b34);box-shadow:0 4px 14px rgba(216,173,82,.16)}
+#xlSocialHome .xl-post-head{padding-bottom:8px}
+#xlSocialHome .xl-actions button{border-radius:9px;transition:background .18s,color .18s}
+#xlSocialHome .xl-actions button:active{background:rgba(22,140,255,.16)}
+#xlSocialHome .xl-post-media{border:1px solid rgba(22,140,255,.22)}
+#xlSocialHome .xl-empty{border-color:rgba(216,173,82,.45);background:linear-gradient(145deg,#14243b,#0b1728)}
 .xl-topline{display:flex;align-items:center;justify-content:space-between;margin:4px 0 15px}
 .xl-greeting{font-size:13px;color:#aeb8c8}.xl-search{width:100%;height:44px;border:1px solid var(--xl-line);border-radius:14px;background:#111f35;color:#fff;padding:0 15px;font:inherit;outline:none;margin-bottom:16px}.xl-search:focus{border-color:var(--xl-gold)}
+.xl-search-results{display:none;background:#14243b;border:1px solid var(--xl-line);border-radius:14px;padding:10px;margin:-8px 0 14px}.xl-search-results.active{display:block}.xl-search-result{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--xl-line);font-size:12px}.xl-search-result:last-child{border:0}.xl-search-result small{display:block;color:#9aa7b9;margin-top:3px}
 .xl-section-title{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;margin:14px 0 10px}.xl-section-title small{font-size:11px;color:var(--xl-gold);font-weight:600}
 .xl-stories{display:flex;gap:12px;overflow-x:auto;padding:3px 1px 14px;scrollbar-width:none}.xl-stories::-webkit-scrollbar{display:none}
 .xl-story{flex:0 0 67px;text-align:center;font-size:10px;color:#b8c1cf}.xl-story-ring{height:62px;width:62px;border-radius:50%;padding:3px;margin:0 auto 6px;background:linear-gradient(135deg,#f2d17c,#9a6c24);display:grid;place-items:center}.xl-story-inner{height:100%;width:100%;border-radius:50%;background:#1b2b45;border:2px solid #0c1728;display:grid;place-items:center;font-size:23px}.xl-story-add{background:#15243b;border:1px solid var(--xl-gold);color:var(--xl-gold);font-size:25px}
@@ -10,15 +25,15 @@
 .xl-compose-row{display:flex;gap:10px;align-items:center;margin-bottom:12px}.xl-avatar{height:42px;width:42px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,#d8ad52,#8e6827);color:#101827;font-weight:900;border:2px solid rgba(255,220,140,.4)}
 .xl-compose-name{font-size:13px;font-weight:700}.xl-compose-hint{font-size:10px;color:#9ca9ba;margin-top:3px}
 .xl-composer textarea{width:100%;min-height:82px;resize:vertical;border:1px solid var(--xl-line);border-radius:13px;background:#0b1728;color:#fff;padding:13px;font:inherit;font-size:13px;outline:none}.xl-composer textarea:focus{border-color:var(--xl-gold)}
-.xl-compose-tools{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:11px}.xl-media-tools{display:flex;gap:13px;color:#b7c1cf;font-size:11px}.xl-media-tools span{white-space:nowrap}.xl-publish{border:0;border-radius:999px;padding:10px 19px;background:linear-gradient(135deg,#f0d080,#bd8b35);color:#101827;font-weight:900;font-size:12px}.xl-publish:disabled{opacity:.55}.xl-status{min-height:14px;font-size:10px;color:var(--xl-gold);margin-top:7px}
+.xl-compose-tools{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:11px}.xl-media-tools{display:flex;gap:13px;color:#b7c1cf;font-size:11px}.xl-media-tools button{white-space:nowrap;background:none;border:0;color:inherit;font:inherit;font-size:11px;padding:5px 0;cursor:pointer}.xl-publish{border:0;border-radius:999px;padding:10px 19px;background:linear-gradient(135deg,#f0d080,#bd8b35);color:#101827;font-weight:900;font-size:12px}.xl-publish:disabled{opacity:.55}.xl-status{min-height:14px;font-size:10px;color:var(--xl-gold);margin-top:7px}
 .xl-post-head{display:flex;align-items:center;gap:10px}.xl-author{display:flex;flex-direction:column;gap:4px;min-width:0}.xl-author strong{font-size:13px}.xl-author small{font-size:10px;color:#9aa7b9}.xl-verified{display:inline-grid;place-items:center;width:15px;height:15px;background:#d8ad52;color:#142035;border-radius:50%;font-size:10px}.xl-more{margin-left:auto;background:none;border:0;color:#9aa7b9;font-size:17px}
-.xl-post-copy{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;margin:14px 0}.xl-actions{display:flex;justify-content:space-between;gap:3px;border-top:1px solid var(--xl-line);padding-top:10px}.xl-actions button{background:none;border:0;color:#b9c3d1;font:inherit;font-size:11px;padding:7px 4px}.xl-actions button.is-liked{color:#ff7389}.xl-comment-box{display:flex;gap:7px;margin-top:9px}.xl-comment-box input{min-width:0;flex:1;border:1px solid var(--xl-line);border-radius:20px;background:#0b1728;color:white;padding:10px 12px;font:inherit;font-size:11px;outline:none}.xl-comment-box button{border:0;border-radius:20px;background:#d8ad52;color:#152036;padding:0 13px;font-weight:800;font-size:11px}
+.xl-post-media{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:13px;background:#081321;margin:8px 0 12px}.xl-story{border:0;background:transparent;padding:0;cursor:pointer}.xl-post-copy{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;margin:14px 0}.xl-actions{display:flex;justify-content:space-between;gap:3px;border-top:1px solid var(--xl-line);padding-top:10px}.xl-actions button{background:none;border:0;color:#b9c3d1;font:inherit;font-size:11px;padding:7px 4px}.xl-actions button.is-liked{color:#ff7389}.xl-comment-box{display:flex;gap:7px;margin-top:9px}.xl-comment-box input{min-width:0;flex:1;border:1px solid var(--xl-line);border-radius:20px;background:#0b1728;color:white;padding:10px 12px;font:inherit;font-size:11px;outline:none}.xl-comment-box button{border:0;border-radius:20px;background:#d8ad52;color:#152036;padding:0 13px;font-weight:800;font-size:11px}
 .xl-empty{text-align:center;padding:35px 18px;color:#aab5c5;background:#122139;border:1px dashed rgba(216,173,82,.3);border-radius:18px;margin-top:13px}.xl-empty-icon{font-size:30px;color:var(--xl-gold);margin-bottom:9px}.xl-empty strong{display:block;color:#fff;font-size:14px}.xl-empty p{font-size:11px;line-height:1.5;margin-top:6px}
 @media(min-width:700px){#xlSocialHome{max-width:680px;margin:0 auto}.xl-composer,.xl-post{padding:18px}.xl-stories{gap:17px}}
 </style>
 <section id="xlSocialHome">
   <div class="xl-topline"><div><div style="font-size:19px;font-weight:900;letter-spacing:.2px">Home <span style="color:#d8ad52">✦</span></div><div class="xl-greeting" id="xlGreeting">Your world. Your people. Your XLink.</div></div><div style="color:#d8ad52;font-size:19px">◎</div></div>
-  <input class="xl-search" id="xlSearch" type="search" placeholder="Search people, posts and communities…" aria-label="Search XLink">
+  <input class="xl-search" id="xlSearch" type="search" placeholder="Search people, posts and communities…" aria-label="Search XLink" autocomplete="off"><div class="xl-search-results" id="xlSearchResults" role="listbox"></div>
   <div class="xl-section-title"><span>Stories</span><small>SEE ALL →</small></div>
   <div class="xl-stories" id="xlStories">
     <div class="xl-story" data-story-add><div class="xl-story-ring"><div class="xl-story-inner xl-story-add">+</div></div>Your story</div>
@@ -30,8 +45,8 @@
   <div class="xl-composer">
     <div class="xl-compose-row"><div class="xl-avatar" id="xlUserInitials">X</div><div><div class="xl-compose-name" id="xlComposerName">XLink Member</div><div class="xl-compose-hint">Share an update with your community</div></div></div>
     <textarea id="xlPostText" maxlength="5000" placeholder="What would you like to share?"></textarea>
-    <div class="xl-compose-tools"><div class="xl-media-tools"><span>▧ Photo</span><span>▷ Video</span><span>◉ Live</span></div><button class="xl-publish" id="xlPublish">Post ↗</button></div>
-    <div class="xl-status" id="xlComposerStatus" role="status" aria-live="polite"></div>
+    <div class="xl-compose-tools"><div class="xl-media-tools"><button type="button" id="xlPhotoButton">▧ Photo</button><button type="button" id="xlVideoButton">▷ Video</button><button type="button" id="xlStoryButton">◉ Story</button></div><button class="xl-publish" id="xlPublish">Post ↗</button></div>
+    <input id="xlPostMedia" type="file" accept="image/*,video/*" hidden><input id="xlStoryMedia" type="file" accept="image/*,video/*" hidden><div id="xlSelectedMedia" class="xl-compose-hint"></div><div class="xl-status" id="xlComposerStatus" role="status" aria-live="polite"></div>
   </div>
   <div class="xl-section-title"><span>Latest posts</span><small>FOR YOU</small></div>
   <div id="xlFeed" aria-live="polite"><div class="xl-empty"><div class="xl-empty-icon">✦</div><strong>Loading your feed…</strong><p>Connecting to your XLink community.</p></div></div>

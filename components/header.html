@@ -4,13 +4,15 @@
 
 <style>
     .tc-header {
-        height: 56px;
+        min-height: 64px;
+        height: 64px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 0 16px;
         background: var(--tc-primary, #0A1628);
-        border-bottom: 1px solid var(--tc-border, #1E2F4A);
+        border-bottom: 1px solid rgba(216,173,82,.38);
+        box-shadow: 0 4px 18px rgba(0,0,0,.24);
         flex-shrink: 0;
     }
     .tc-header .header-left { display: flex; align-items: center; gap: 10px; }
@@ -46,10 +48,16 @@
     .tc-header .header-left .hamburger-btn.active span:nth-child(3) {
         transform: rotate(-45deg) translate(4px, -4px);
     }
+    .tc-header .header-left .brand-mark {
+        width: 38px; height: 38px; object-fit: contain; margin-right: 2px;
+        border: 1px solid rgba(216,173,82,.65); border-radius: 50%;
+        padding: 2px; background: radial-gradient(circle, #16365d, #071224);
+        box-shadow: 0 0 12px rgba(40,145,255,.24);
+    }
     .tc-header .header-left .brand {
         font-size: 20px;
         font-weight: 800;
-        background: var(--tc-gradient-brand);
+        background: linear-gradient(110deg, #f5d984 0%, #d8ad52 42%, #f4f6fa 76%, #9bb9d8 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -71,8 +79,8 @@
     .tc-header .header-right button {
         background: transparent;
         border: none;
-        color: var(--tc-gray, #8E98A3);
-        font-size: 18px;
+        color: #d8ad52;
+        font-size: 19px;
         cursor: pointer;
         padding: 6px;
         border-radius: var(--tc-radius-sm, 8px);
@@ -113,31 +121,18 @@
         <button class="hamburger-btn" id="tcHamburger" aria-label="Toggle sidebar">
             <span></span><span></span><span></span>
         </button>
-        <span class="brand" >XLink <span class="brand-sub">• TAAGC Social Network</span></span>
+        <img class="brand-mark" src="/xlink-eagle.svg" alt="" width="38" height="38"><span class="brand" >XLink <span class="brand-sub">• TAAGC Social Network</span></span>
     </div>
     <div class="header-right">
-        <span class="header-time" id="tcHeaderTime">9:41</span>
         <button id="tcSearchBtn" title="Search">🔍</button>
+        <button id="tcNotificationsBtn" title="Notifications" style="position:relative">🔔<span id="tcNotificationBadge" style="display:none;position:absolute;top:0;right:0;background:#d94b55;color:#fff;border-radius:99px;font-size:9px;padding:1px 4px">0</span></button>
         <div class="user-avatar" id="tcHeaderAvatar" title="Profile">HA</div>
-        <button id="tcSignOutBtn" title="Sign Out" style="font-size:14px;">🚪</button>
     </div>
 </header>
 
 <script>
     (function() {
         const hamburger = document.getElementById('tcHamburger');
-        const headerTime = document.getElementById('tcHeaderTime');
-
-        // ─── Update Time ───
-        function updateTime() {
-            const now = new Date();
-            const h = now.getHours().toString().padStart(2, '0');
-            const m = now.getMinutes().toString().padStart(2, '0');
-            if (headerTime) headerTime.textContent = `${h}:${m}`;
-        }
-        updateTime();
-        setInterval(updateTime, 30000);
-
         // ─── Hamburger Toggle ───
         hamburger?.addEventListener('click', function() {
             this.classList.toggle('active');
@@ -146,22 +141,17 @@
 
         // ─── Search ───
         document.getElementById('tcSearchBtn')?.addEventListener('click', () => {
-            const query = prompt('🔍 Search:');
-            if (query !== null) {
-                document.dispatchEvent(new CustomEvent('search', { detail: { query } }));
-            }
+            const search = document.getElementById('xlSearch');
+            if (search) { search.focus(); search.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        });
+
+        document.getElementById('tcNotificationsBtn')?.addEventListener('click', () => {
+            document.dispatchEvent(new CustomEvent('viewNotifications'));
         });
 
         // ─── Avatar Click ───
         document.getElementById('tcHeaderAvatar')?.addEventListener('click', () => {
             document.dispatchEvent(new CustomEvent('viewProfile'));
-        });
-
-        // ─── Sign Out ───
-        document.getElementById('tcSignOutBtn')?.addEventListener('click', () => {
-            if (confirm('Sign out?')) {
-                document.dispatchEvent(new CustomEvent('signOut'));
-            }
         });
 
         console.log('📱 Header component loaded');
