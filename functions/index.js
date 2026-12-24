@@ -148,6 +148,54 @@ exports.onNewLike = functions.firestore
         }
     });
 
+// ─── Friend Requests ───
+exports.onFriendRequestCreated = functions.firestore
+    .document('friendRequests/{requestId}')
+    .onCreate(async (snap) => {
+        const request = snap.data();
+        if (!request.recipientId || !request.senderId) return;
+        try {
+            const sender = await db.collection('users').doc(request.senderId).get();
+            await db.collection('notifications').add({
+                userId: request.recipientId,
+                fromId: request.senderId,
+                fromName: sender.data()?.displayName || 'An XLink member',
+                type: 'friend_request',
+                requestId: snap.id,
+                message: (sender.data()?.displayName || 'Someone') + ' sent you a friend request',
+                read: false,
+                createdAt: admin.firestore.FieldValue.serverTimestamp()
+            });
+        } catch (error) {
+            console.error('❌ Friend request notification error:', error);
+        }
+    });
+
+exports.onFriendRequestAccepted = functions.firestore
+    .document('friendRequests/{requestId}')
+    .onUpdate(async (change) => {
+        const before = change.before.data();
+        const after = change.after.data();
+        if (before.status === 'accepted' || after.status !== 'accepted') return;
+        const senderId = after.senderId;
+        const recipientId = after.recipientId;
+        if (!senderId || !recipientId) return;
+        try {
+            const batch = db.batch();
+            batch.set(db.collection('users').doc(senderId), {
+                following: admin.firestore.FieldValue.arrayUnion(recipientId),
+                followers: admin.firestore.FieldValue.arrayUnion(recipientId)
+            }, { merge: true });
+            batch.set(db.collection('users').doc(recipientId), {
+                following: admin.firestore.FieldValue.arrayUnion(senderId),
+                followers: admin.firestore.FieldValue.arrayUnion(senderId)
+            }, { merge: true });
+            await batch.commit();
+        } catch (error) {
+            console.error('❌ Friend acceptance update failed:', error);
+        }
+    });
+
 // ─── User Status ───
 exports.onUserStatusChange = functions.firestore
     .document('users/{userId}')
