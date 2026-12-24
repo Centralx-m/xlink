@@ -354,6 +354,7 @@
             registerBtn.textContent = '⏳ Creating account...';
             registerBtn.disabled = true;
 
+            let createdAuthUser = null;
             try {
                 // ─── Set persistence ───
                 await setPersistence(auth, browserLocalPersistence);
@@ -361,6 +362,7 @@
                 // ─── Create user ───
                 const userCredential = await createUserWithEmailAndPassword(auth, email, password);
                 const user = userCredential.user;
+                createdAuthUser = user;
 
                 // ─── Update profile ───
                 await updateProfile(user, { displayName: name });
@@ -409,17 +411,19 @@
             } catch (error) {
                 console.error('❌ Register error:', error);
 
-                let message = error.message;
-                if (error.code === 'auth/email-already-in-use') {
-                    message = 'This email is already registered';
-                } else if (error.code === 'auth/invalid-email') {
-                    message = 'Invalid email address';
-                } else if (error.code === 'auth/weak-password') {
-                    message = 'Password is too weak. Use at least 6 characters';
-                } else if (error.code === 'auth/operation-not-allowed') {
-                    message = 'Email/password accounts are not enabled. Please contact support.';
-                }
-
+                const messages = {
+                    'auth/email-already-in-use': 'This email already has an XLink account. Please sign in instead.',
+                    'auth/invalid-email': 'Enter a valid email address.',
+                    'auth/weak-password': 'Choose a stronger password with at least 6 characters.',
+                    'auth/operation-not-allowed': 'Email/password registration is not enabled in Firebase Authentication.',
+                    'auth/network-request-failed': 'Network connection failed. Check your internet and try again.',
+                    'auth/invalid-api-key': 'The Firebase application configuration is invalid. Contact XLink support.',
+                    'auth/app-not-authorized': 'This Android app is not authorized for this Firebase project. Check its Firebase Android registration.',
+                    'permission-denied': 'Firebase Authentication created your account, but Firestore rejected the profile save. Your account may already exist; try signing in instead of registering again.'
+                };
+                const message = (createdAuthUser && error.code === 'permission-denied')
+                    ? messages['permission-denied']
+                    : (messages[error.code] || 'Registration failed. Please check your details and try again.');
                 showMessage(registerError, message);
             } finally {
                 registerBtn.textContent = 'Create Account →';
