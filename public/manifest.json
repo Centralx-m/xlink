@@ -1,11 +1,11 @@
 {
-  "name": "TCHAT",
-  "short_name": "TCHAT",
-  "description": "Advanced Communication Platform by TAAGC",
+  "name": "XLink — TAAGC Social Network",
+  "short_name": "XLink",
+  "description": "Connect, share and communicate on the TAAGC Social Network.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0A1628",
-  "theme_color": "#6C63FF",
+  "theme_color": "#D8AD52",
   "orientation": "portrait",
   "icons": [
     {
