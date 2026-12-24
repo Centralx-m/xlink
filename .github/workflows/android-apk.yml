@@ -40,6 +40,9 @@ jobs:
       - name: Validate JavaScript modules
         run: npm run check:js
 
+      - name: Validate Cloud Functions
+        run: npm --prefix functions run lint && npm --prefix functions run build
+
       - name: Prepare web application
         run: npm run prepare:web
 
