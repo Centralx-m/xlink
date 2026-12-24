@@ -108,11 +108,23 @@ service cloud.firestore {
         && request.resource.data.callerId == request.auth.uid
         && request.resource.data.calleeId is string
         && request.resource.data.status == 'ringing';
-      allow update: if signedIn() &&
-        (resource.data.callerId == request.auth.uid || resource.data.calleeId == request.auth.uid)
+      allow update: if signedIn()
+        && (resource.data.callerId == request.auth.uid || resource.data.calleeId == request.auth.uid)
         && request.resource.data.callerId == resource.data.callerId
-        && request.resource.data.calleeId == resource.data.calleeId;
+        && request.resource.data.calleeId == resource.data.calleeId
+        && request.resource.data.status in ['ringing', 'active', 'rejected', 'ended', 'missed'];
       allow delete: if admin();
+
+      match /callerCandidates/{candidateId} {
+        allow read: if signedIn() && (get(/databases/$(database)/documents/calls/$(callId)).data.callerId == request.auth.uid || get(/databases/$(database)/documents/calls/$(callId)).data.calleeId == request.auth.uid);
+        allow create: if signedIn() && get(/databases/$(database)/documents/calls/$(callId)).data.callerId == request.auth.uid;
+        allow update, delete: if false;
+      }
+      match /calleeCandidates/{candidateId} {
+        allow read: if signedIn() && (get(/databases/$(database)/documents/calls/$(callId)).data.callerId == request.auth.uid || get(/databases/$(database)/documents/calls/$(callId)).data.calleeId == request.auth.uid);
+        allow create: if signedIn() && get(/databases/$(database)/documents/calls/$(callId)).data.calleeId == request.auth.uid;
+        allow update, delete: if false;
+      }
     }
 
     match /stories/{storyId} {
