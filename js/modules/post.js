@@ -39,6 +39,7 @@ export async function createPost(userId, content, images = [], privacy = 'public
       content: content,
       images: images,
       privacy: privacy, // 'public', 'friends', 'private'
+      visibility: privacy,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
       likes: [],
