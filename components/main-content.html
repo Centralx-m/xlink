@@ -1,187 +1,38 @@
-<!-- ════════════════════════════════════════════════════════════
-     MAIN CONTENT — TCHAT Dashboard
-     ════════════════════════════════════════════════════════════ -->
-
+<!-- XLink Social Home -->
 <style>
-    .tc-main { flex: 1; overflow-y: auto; padding: 8px 16px; background: var(--tc-primary, #0A1628); }
-
-    .tc-tab-nav { display: flex; gap: 4px; padding: 4px 0 12px 0; border-bottom: 1px solid var(--tc-border, #1E2F4A); margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
-    .tc-tab-nav::-webkit-scrollbar { display: none; }
-    .tc-tab-nav .tab-btn { padding: 8px 16px; background: transparent; border: none; color: var(--tc-gray, #8E98A3); font-size: 13px; font-weight: 500; cursor: pointer; border-radius: var(--tc-radius-full, 9999px); transition: all 0.2s; font-family: var(--tc-font, 'Inter', sans-serif); white-space: nowrap; }
-    .tc-tab-nav .tab-btn:hover { color: var(--tc-white, #FFFFFF); background: rgba(255,255,255,0.05); }
-    .tc-tab-nav .tab-btn.active { color: var(--tc-white, #FFFFFF); background: var(--tc-accent, #6C63FF); }
-    .tc-tab-nav .tab-btn .tab-badge { display: none; background: var(--tc-red, #FF1744); color: #fff; font-size: 9px; padding: 1px 6px; border-radius: var(--tc-radius-full, 9999px); margin-left: 4px; }
-
-    .tc-tab-content { display: none; animation: tcFadeIn 0.3s ease; }
-    .tc-tab-content.active { display: block; }
-    @keyframes tcFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* ─── Stories ─── */
-    .tc-stories { padding: 4px 0 12px 0; border-bottom: 1px solid var(--tc-border, #1E2F4A); margin-bottom: 12px; }
-    .tc-stories .stories-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .tc-stories .stories-header .label { font-size: 13px; font-weight: 600; color: var(--tc-white, #FFFFFF); }
-    .tc-stories .stories-header .view-all { font-size: 11px; color: var(--tc-accent, #6C63FF); cursor: pointer; }
-    .tc-stories-scroll { display: flex; gap: 14px; overflow-x: auto; padding: 4px 0 8px 0; scrollbar-width: none; }
-    .tc-stories-scroll::-webkit-scrollbar { display: none; }
-    .tc-story-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; transition: transform 0.2s; }
-    .tc-story-item:hover { transform: translateY(-2px); }
-    .tc-story-item .story-avatar { width: 58px; height: 58px; border-radius: var(--tc-radius-full, 9999px); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 18px; color: #fff; position: relative; border: 3px solid var(--tc-accent, #6C63FF); padding: 2px; background: var(--tc-card, #162238); }
-    .tc-story-item .story-avatar .inner { width: 100%; height: 100%; border-radius: var(--tc-radius-full, 9999px); display: flex; align-items: center; justify-content: center; background: var(--tc-card, #162238); font-size: 20px; }
-    .tc-story-item .story-avatar .online-ring { position: absolute; bottom: 2px; right: 2px; width: 14px; height: 14px; background: var(--tc-green, #00C853); border-radius: var(--tc-radius-full, 9999px); border: 2px solid var(--tc-primary, #0A1628); }
-    .tc-story-item .story-avatar .add-story { position: absolute; bottom: -2px; right: -2px; width: 22px; height: 22px; background: var(--tc-accent, #6C63FF); border-radius: var(--tc-radius-full, 9999px); border: 2px solid var(--tc-primary, #0A1628); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; font-weight: 700; }
-    .tc-story-item .story-name { font-size: 10px; color: var(--tc-gray, #8E98A3); max-width: 58px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tc-story-item .story-name.active { color: var(--tc-white, #FFFFFF); font-weight: 500; }
-
-    /* ─── Chat List ─── */
-    .tc-chat-list { display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; }
-    .tc-chat-item { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: var(--tc-radius-md, 12px); cursor: pointer; transition: all 0.2s ease; }
-    .tc-chat-item:hover { background: rgba(255,255,255,0.03); }
-    .tc-chat-item:active { transform: scale(0.98); }
-    .tc-chat-item .chat-avatar { width: 48px; height: 48px; border-radius: var(--tc-radius-full, 9999px); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; color: #fff; flex-shrink: 0; position: relative; }
-    .tc-chat-item .chat-avatar .online-dot { position: absolute; bottom: 0; right: 0; width: 12px; height: 12px; background: var(--tc-green, #00C853); border-radius: var(--tc-radius-full, 9999px); border: 2px solid var(--tc-primary, #0A1628); }
-    .tc-chat-item .chat-avatar .online-dot.offline { background: var(--tc-gray-dark, #4A5A7A); }
-    .tc-chat-item .chat-info { flex: 1; min-width: 0; }
-    .tc-chat-item .chat-info .chat-name { font-weight: 600; font-size: 14px; color: var(--tc-white, #FFFFFF); display: flex; align-items: center; gap: 6px; }
-    .tc-chat-item .chat-info .chat-name .chat-status { font-size: 10px; font-weight: 400; color: var(--tc-gray, #8E98A3); }
-    .tc-chat-item .chat-info .chat-name .chat-status.online { color: var(--tc-green, #00C853); }
-    .tc-chat-item .chat-info .chat-message { font-size: 13px; color: var(--tc-gray, #8E98A3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
-    .tc-chat-item .chat-info .chat-message .msg-time { font-size: 10px; color: var(--tc-gray-dark, #4A5A7A); flex-shrink: 0; }
-    .tc-chat-item .chat-meta { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-    .tc-chat-item .chat-meta .time { font-size: 10px; color: var(--tc-gray-dark, #4A5A7A); }
-    .tc-chat-item .chat-meta .unread { display: inline-block; background: var(--tc-accent, #6C63FF); color: #fff; font-size: 10px; font-weight: 600; padding: 1px 8px; border-radius: var(--tc-radius-full, 9999px); min-width: 18px; text-align: center; line-height: 16px; }
-    .tc-chat-divider { display: flex; align-items: center; gap: 12px; padding: 8px 12px; color: var(--tc-gray-dark, #4A5A7A); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .tc-chat-divider::before, .tc-chat-divider::after { content: ''; flex: 1; height: 1px; background: var(--tc-border, #1E2F4A); }
-
-    .xl-composer,.xl-post-card{background:var(--tc-card,#162238);border:1px solid var(--tc-border,#1E2F4A);border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
-    .xl-composer-title{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--tc-white)}
-    .xl-composer textarea{width:100%;min-height:92px;resize:vertical;border:1px solid var(--tc-border);border-radius:12px;background:rgba(255,255,255,.04);color:var(--tc-white);padding:13px;font:inherit;outline:none}
-    .xl-composer textarea:focus,.xl-comment-form input:focus{border-color:var(--tc-accent)}
-    .xl-composer-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--tc-gray);font-size:11px}
-    .xl-composer-footer button,.xl-comment-form button{border:0;border-radius:999px;padding:10px 16px;background:var(--tc-accent);color:white;font-weight:700}
-    .xl-post-head{display:flex;align-items:center;gap:10px}.xl-post-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--tc-accent),#19A7A0);font-weight:800}
-    .xl-post-author{display:flex;flex-direction:column;gap:3px}.xl-post-author small{color:var(--tc-gray);font-size:10px}.xl-post-menu{margin-left:auto;color:var(--tc-gray)}
-    .xl-post-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:14px 0;font-size:14px}
-    .xl-post-actions{display:flex;gap:8px;border-top:1px solid var(--tc-border);padding-top:10px}
-    .xl-post-actions button{border:0;background:transparent;color:var(--tc-gray);padding:7px 10px;border-radius:9px;font:inherit;font-size:12px}.xl-post-actions button.liked{color:#ff6680}
-    .xl-comment-area{margin-top:8px}.xl-comments p{padding:5px 0;font-size:12px;color:var(--tc-gray)}.xl-comment-form{display:flex;gap:8px;margin-top:8px}
-    .xl-comment-form input{flex:1;min-width:0;border:1px solid var(--tc-border);border-radius:999px;background:rgba(255,255,255,.04);color:var(--tc-white);padding:10px 13px;outline:none}
-    .xl-composer button:disabled{opacity:.5}
-    .tc-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; color: var(--tc-gray, #8E98A3); }
-    .tc-empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
-    .tc-empty-state .empty-title { color: var(--tc-white, #FFFFFF); font-size: 15px; font-weight: 500; }
-    .tc-empty-state .empty-sub { font-size: 13px; }
+#xlSocialHome{color:#f5f6fa;--xl-gold:#d8ad52;--xl-line:rgba(255,255,255,.09);padding:2px 0 22px}
+.xl-topline{display:flex;align-items:center;justify-content:space-between;margin:4px 0 15px}
+.xl-greeting{font-size:13px;color:#aeb8c8}.xl-search{width:100%;height:44px;border:1px solid var(--xl-line);border-radius:14px;background:#111f35;color:#fff;padding:0 15px;font:inherit;outline:none;margin-bottom:16px}.xl-search:focus{border-color:var(--xl-gold)}
+.xl-section-title{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;margin:14px 0 10px}.xl-section-title small{font-size:11px;color:var(--xl-gold);font-weight:600}
+.xl-stories{display:flex;gap:12px;overflow-x:auto;padding:3px 1px 14px;scrollbar-width:none}.xl-stories::-webkit-scrollbar{display:none}
+.xl-story{flex:0 0 67px;text-align:center;font-size:10px;color:#b8c1cf}.xl-story-ring{height:62px;width:62px;border-radius:50%;padding:3px;margin:0 auto 6px;background:linear-gradient(135deg,#f2d17c,#9a6c24);display:grid;place-items:center}.xl-story-inner{height:100%;width:100%;border-radius:50%;background:#1b2b45;border:2px solid #0c1728;display:grid;place-items:center;font-size:23px}.xl-story-add{background:#15243b;border:1px solid var(--xl-gold);color:var(--xl-gold);font-size:25px}
+.xl-composer,.xl-post{background:linear-gradient(145deg,#14243b,#101d31);border:1px solid var(--xl-line);border-radius:19px;padding:14px;margin:12px 0;box-shadow:0 10px 26px rgba(0,0,0,.16)}
+.xl-compose-row{display:flex;gap:10px;align-items:center;margin-bottom:12px}.xl-avatar{height:42px;width:42px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,#d8ad52,#8e6827);color:#101827;font-weight:900;border:2px solid rgba(255,220,140,.4)}
+.xl-compose-name{font-size:13px;font-weight:700}.xl-compose-hint{font-size:10px;color:#9ca9ba;margin-top:3px}
+.xl-composer textarea{width:100%;min-height:82px;resize:vertical;border:1px solid var(--xl-line);border-radius:13px;background:#0b1728;color:#fff;padding:13px;font:inherit;font-size:13px;outline:none}.xl-composer textarea:focus{border-color:var(--xl-gold)}
+.xl-compose-tools{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:11px}.xl-media-tools{display:flex;gap:13px;color:#b7c1cf;font-size:11px}.xl-media-tools span{white-space:nowrap}.xl-publish{border:0;border-radius:999px;padding:10px 19px;background:linear-gradient(135deg,#f0d080,#bd8b35);color:#101827;font-weight:900;font-size:12px}.xl-publish:disabled{opacity:.55}.xl-status{min-height:14px;font-size:10px;color:var(--xl-gold);margin-top:7px}
+.xl-post-head{display:flex;align-items:center;gap:10px}.xl-author{display:flex;flex-direction:column;gap:4px;min-width:0}.xl-author strong{font-size:13px}.xl-author small{font-size:10px;color:#9aa7b9}.xl-verified{display:inline-grid;place-items:center;width:15px;height:15px;background:#d8ad52;color:#142035;border-radius:50%;font-size:10px}.xl-more{margin-left:auto;background:none;border:0;color:#9aa7b9;font-size:17px}
+.xl-post-copy{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;margin:14px 0}.xl-actions{display:flex;justify-content:space-between;gap:3px;border-top:1px solid var(--xl-line);padding-top:10px}.xl-actions button{background:none;border:0;color:#b9c3d1;font:inherit;font-size:11px;padding:7px 4px}.xl-actions button.is-liked{color:#ff7389}.xl-comment-box{display:flex;gap:7px;margin-top:9px}.xl-comment-box input{min-width:0;flex:1;border:1px solid var(--xl-line);border-radius:20px;background:#0b1728;color:white;padding:10px 12px;font:inherit;font-size:11px;outline:none}.xl-comment-box button{border:0;border-radius:20px;background:#d8ad52;color:#152036;padding:0 13px;font-weight:800;font-size:11px}
+.xl-empty{text-align:center;padding:35px 18px;color:#aab5c5;background:#122139;border:1px dashed rgba(216,173,82,.3);border-radius:18px;margin-top:13px}.xl-empty-icon{font-size:30px;color:var(--xl-gold);margin-bottom:9px}.xl-empty strong{display:block;color:#fff;font-size:14px}.xl-empty p{font-size:11px;line-height:1.5;margin-top:6px}
+@media(min-width:700px){#xlSocialHome{max-width:680px;margin:0 auto}.xl-composer,.xl-post{padding:18px}.xl-stories{gap:17px}}
 </style>
-
-<div class="tc-main" id="tcMainContent">
-    <!-- Tab Navigation -->
-    <div class="tc-tab-nav" id="tcTabNav">
-        <button class="tab-btn active" data-tab="feed">📰 Feed</button>
-        <button class="tab-btn" data-tab="chats">💬 Chats <span class="tab-badge" id="tcTabChatBadge">0</span></button>
-        <button class="tab-btn" data-tab="stories">📸 Stories</button>
-        <button class="tab-btn" data-tab="notifications">🔔 Notifications <span class="tab-badge" id="tcTabNotifBadge">0</span></button>
-    </div>
-
-    <!-- ─── Tab: Feed ─── -->
-    <div class="tc-tab-content active" id="tcTabFeed">
-        <div id="tcPostsFeed">
-            <div class="tc-empty-state">
-                <div class="empty-icon">📰</div>
-                <div class="empty-title">No posts yet</div>
-                <div class="empty-sub">Be the first to share something!</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ─── Tab: Chats ─── -->
-    <div class="tc-tab-content" id="tcTabChats">
-        <div class="tc-stories">
-            <div class="stories-header">
-                <span class="label">📸 Stories</span>
-                <span class="view-all" id="tcViewAllStories">View all</span>
-            </div>
-            <div class="tc-stories-scroll" id="tcStoriesScroll">
-                <div class="tc-story-item" id="tcMyStory">
-                    <div class="story-avatar" style="border-color:var(--tc-gray);">
-                        <div class="inner" style="background:var(--tc-card);">👤</div>
-                        <span class="add-story">+</span>
-                    </div>
-                    <span class="story-name active">My Story</span>
-                </div>
-            </div>
-        </div>
-        <div class="tc-chat-list" id="tcChatList">
-            <div class="tc-empty-state">
-                <div class="empty-icon">💬</div>
-                <div class="empty-title">Loading chats...</div>
-                <div class="empty-sub">Please wait</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ─── Tab: Stories ─── -->
-    <div class="tc-tab-content" id="tcTabStories">
-        <div class="tc-empty-state">
-            <div class="empty-icon">📸</div>
-            <div class="empty-title">No stories to show</div>
-            <div class="empty-sub">Add your own story!</div>
-        </div>
-    </div>
-
-    <!-- ─── Tab: Notifications ─── -->
-    <div class="tc-tab-content" id="tcTabNotifications">
-        <div id="tcNotificationsList">
-            <div class="tc-empty-state">
-                <div class="empty-icon">🔔</div>
-                <div class="empty-title">No notifications</div>
-                <div class="empty-sub">You're all caught up!</div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-    (function() {
-        console.log('📄 Main content loaded');
-
-        // ─── Tab Navigation ───
-        document.querySelectorAll('.tc-tab-nav .tab-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.tc-tab-nav .tab-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-
-                const tab = this.dataset.tab;
-                document.querySelectorAll('.tc-tab-content').forEach(c => c.classList.remove('active'));
-                const target = document.getElementById(`tcTab${tab.charAt(0).toUpperCase() + tab.slice(1)}`);
-                if (target) target.classList.add('active');
-
-                document.dispatchEvent(new CustomEvent('tabChange', { detail: { tab } }));
-            });
-        });
-
-        // ─── Stories ───
-        document.getElementById('tcViewAllStories')?.addEventListener('click', () => {
-            document.querySelector('.tab-btn[data-tab="stories"]')?.click();
-        });
-
-        document.querySelectorAll('.tc-story-item').forEach(item => {
-            item.addEventListener('click', function() {
-                const name = this.querySelector('.story-name')?.textContent || 'Story';
-                alert(`📸 View ${name}'s story`);
-            });
-        });
-
-        // ─── Listen for navigation ───
-        document.addEventListener('navigate', function(e) {
-            const page = e.detail.page;
-            const tabMap = {
-                'feed': 'feed',
-                'chats': 'chats',
-                'notifications': 'notifications'
-            };
-            if (tabMap[page]) {
-                document.querySelector(`.tab-btn[data-tab="${tabMap[page]}"]`)?.click();
-            }
-        });
-
-    })();
-</script>
+<section id="xlSocialHome">
+  <div class="xl-topline"><div><div style="font-size:19px;font-weight:900;letter-spacing:.2px">Home <span style="color:#d8ad52">✦</span></div><div class="xl-greeting" id="xlGreeting">Your world. Your people. Your XLink.</div></div><div style="color:#d8ad52;font-size:19px">◎</div></div>
+  <input class="xl-search" id="xlSearch" type="search" placeholder="Search people, posts and communities…" aria-label="Search XLink">
+  <div class="xl-section-title"><span>Stories</span><small>SEE ALL →</small></div>
+  <div class="xl-stories" id="xlStories">
+    <div class="xl-story" data-story-add><div class="xl-story-ring"><div class="xl-story-inner xl-story-add">+</div></div>Your story</div>
+    <div class="xl-story"><div class="xl-story-ring"><div class="xl-story-inner">🌍</div></div>TAAGC</div>
+    <div class="xl-story"><div class="xl-story-ring"><div class="xl-story-inner">👨🏽‍💻</div></div>Creators</div>
+    <div class="xl-story"><div class="xl-story-ring"><div class="xl-story-inner">🎓</div></div>Learning</div>
+    <div class="xl-story"><div class="xl-story-ring"><div class="xl-story-inner">🎨</div></div>Design</div>
+  </div>
+  <div class="xl-composer">
+    <div class="xl-compose-row"><div class="xl-avatar" id="xlUserInitials">X</div><div><div class="xl-compose-name" id="xlComposerName">XLink Member</div><div class="xl-compose-hint">Share an update with your community</div></div></div>
+    <textarea id="xlPostText" maxlength="5000" placeholder="What would you like to share?"></textarea>
+    <div class="xl-compose-tools"><div class="xl-media-tools"><span>▧ Photo</span><span>▷ Video</span><span>◉ Live</span></div><button class="xl-publish" id="xlPublish">Post ↗</button></div>
+    <div class="xl-status" id="xlComposerStatus" role="status" aria-live="polite"></div>
+  </div>
+  <div class="xl-section-title"><span>Latest posts</span><small>FOR YOU</small></div>
+  <div id="xlFeed" aria-live="polite"><div class="xl-empty"><div class="xl-empty-icon">✦</div><strong>Loading your feed…</strong><p>Connecting to your XLink community.</p></div></div>
+</section>
