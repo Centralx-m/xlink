@@ -228,24 +228,13 @@
             </div>
 
             <!-- ─── BOTTOM NAV ─── -->
-            <nav class="bottom-nav">
-                <button class="nav-item active" data-tab="feed">
-                    <span class="nav-icon">📰</span>
-                    <span class="nav-label">Feed</span>
-                </button>
-                <button class="nav-item" data-tab="chats">
-                    <span class="nav-icon">💬</span>
-                    <span class="nav-label">Chats</span>
-                    <span class="nav-badge" id="chatBadge">0</span>
-                </button>
-                <button class="nav-item" data-tab="social">
-                    <span class="nav-icon">👥</span>
-                    <span class="nav-label">Social</span>
-                </button>
-                <button class="nav-item" data-tab="profile">
-                    <span class="nav-icon">👤</span>
-                    <span class="nav-label">Profile</span>
-                </button>
+            <nav class="bottom-nav" aria-label="Main navigation">
+                <button class="nav-item active" data-tab="feed"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></button>
+                <button class="nav-item" data-tab="friends"><span class="nav-icon">♧</span><span class="nav-label">Friends</span></button>
+                <button class="nav-item" data-tab="videos"><span class="nav-icon">▷</span><span class="nav-label">Videos</span></button>
+                <button class="nav-item" data-tab="groups"><span class="nav-icon">▦</span><span class="nav-label">Groups</span></button>
+                <button class="nav-item" data-tab="chats"><span class="nav-icon">✉</span><span class="nav-label">Messages</span><span class="nav-badge" id="chatBadge">0</span></button>
+                <button class="nav-item" data-tab="profile"><span class="nav-icon">◉</span><span class="nav-label">Profile</span></button>
             </nav>
 
         </div>
@@ -349,8 +338,9 @@
                 appContainer.style.display = 'flex';
                 
                 // Load main app
-                const appModule = await import('./js/app.js');
-                console.log('🚀 XLink v1.0 loaded');
+                await import('./js/app.js');
+                await import('./js/social-feed.js');
+                console.log('🚀 XLink Social Network loaded');
                 
             } else {
                 // ─── User is not authenticated ───
