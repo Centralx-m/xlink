@@ -13,8 +13,13 @@ service firebase.storage {
     }
     match /posts/{postId}/{fileName} {
       allow read: if request.auth != null;
-      allow write: if request.auth != null && request.resource.size < 20 * 1024 * 1024;
-      allow delete: if request.auth != null;
+      allow write: if request.auth != null && request.resource.size < 20 * 1024 * 1024 && exists(/databases/(default)/documents/posts/$(postId)) && get(/databases/(default)/documents/posts/$(postId)).data.userId == request.auth.uid;
+      allow delete: if request.auth != null && exists(/databases/(default)/documents/posts/$(postId)) && get(/databases/(default)/documents/posts/$(postId)).data.userId == request.auth.uid;
+    }
+    match /stories/{storyId}/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.resource.size < 50 * 1024 * 1024 && exists(/databases/(default)/documents/stories/$(storyId)) && get(/databases/(default)/documents/stories/$(storyId)).data.userId == request.auth.uid;
+      allow delete: if request.auth != null && exists(/databases/(default)/documents/stories/$(storyId)) && get(/databases/(default)/documents/stories/$(storyId)).data.userId == request.auth.uid;
     }
     match /calls/{callId}/{fileName} {
       allow read: if request.auth != null && exists(/databases/(default)/documents/calls/$(callId)) && (request.auth.uid == get(/databases/(default)/documents/calls/$(callId)).data.callerId || request.auth.uid == get(/databases/(default)/documents/calls/$(callId)).data.calleeId);
