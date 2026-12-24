@@ -6,6 +6,7 @@ on:
     branches:
       - android-apk
       - main
+      - xlink-full-upgrade
 
 permissions:
   contents: read
