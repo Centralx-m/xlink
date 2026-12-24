@@ -382,18 +382,19 @@
             } catch (error) {
                 console.error('❌ Login error:', error);
                 
-                let message = error.message;
-                if (error.code === 'auth/user-not-found') {
-                    message = 'No account found with this email';
-                } else if (error.code === 'auth/wrong-password') {
-                    message = 'Incorrect password';
-                } else if (error.code === 'auth/invalid-email') {
-                    message = 'Invalid email address';
-                } else if (error.code === 'auth/user-disabled') {
-                    message = 'This account has been disabled';
-                } else if (error.code === 'auth/too-many-requests') {
-                    message = 'Too many attempts. Please try again later';
-                }
+                const messages = {
+                    'auth/invalid-credential': 'The email or password is incorrect, or this account does not exist. Check your details or create an account.',
+                    'auth/user-not-found': 'No account found with this email. Please create an account.',
+                    'auth/wrong-password': 'Incorrect password. Please try again or reset your password.',
+                    'auth/invalid-email': 'Enter a valid email address.',
+                    'auth/user-disabled': 'This account has been disabled. Contact XLink support.',
+                    'auth/too-many-requests': 'Too many attempts. Please wait before trying again.',
+                    'auth/network-request-failed': 'Network connection failed. Check your internet and try again.',
+                    'auth/operation-not-allowed': 'Email/password sign-in is not enabled for this Firebase project.',
+                    'auth/invalid-api-key': 'The Firebase application configuration is invalid. Contact XLink support.',
+                    'auth/app-not-authorized': 'This Android app is not authorized for this Firebase project. Check the Firebase Android app registration.'
+                };
+                const message = messages[error.code] || 'Sign-in failed. Please check your details and try again.';
                 
                 showMessage(loginError, message);
             } finally {
