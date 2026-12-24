@@ -1,7 +1,7 @@
 import { getCurrentUser, signOutUser, getUserData } from './auth.js';
 import {
   db, collection, doc, getDoc, getDocs, query, where, orderBy, limit, onSnapshot, arrayUnion,
-  addDoc, serverTimestamp, updateDoc, updateProfile, deleteDoc, storage, ref, uploadBytes, getDownloadURL
+  addDoc, setDoc, serverTimestamp, updateDoc, updateProfile, deleteDoc, storage, ref, uploadBytes, getDownloadURL
 } from './firebase/config.js';
 import { createChat, listenToChats, listenToMessages, sendMessage, markAllAsRead } from './chat.js';
 import './calls.js';
@@ -336,15 +336,65 @@ function init() {
       else avatar.textContent = initials(current.displayName || current.email || 'XLink');
     }
   }
-  if (current) getUserData(current.uid).then(async result => {
-    if (!result.data?.privacy) {
-      await updateDoc(doc(db, 'users', current.uid), { privacy: { profileVisibility: 'public', allowFriendRequests: true, showOnlineStatus: true } });
+  if (current) (async () => {
+    const userRef = doc(db, 'users', current.uid);
+    const profileResult = await getUserData(current.uid);
+    let profile = profileResult.data;
+
+    // Accounts created manually in Firebase Authentication may not yet have
+    // a Firestore profile. Provision only the missing document; never replace
+    // an existing profile or overwrite its role and user data.
+    if (!profile) {
+      const displayName = current.displayName || current.email?.split('@')[0] || 'XLink Member';
+      const usernameBase = String(displayName).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'member';
+      const profileData = {
+        uid: current.uid,
+        email: current.email || '',
+        displayName,
+        username: usernameBase + current.uid.slice(0, 5).toLowerCase(),
+        photoURL: current.photoURL || '',
+        bio: '',
+        location: '',
+        role: 'user',
+        status: 'online',
+        online: true,
+        followers: [],
+        following: [],
+        chats: [],
+        privacy: {
+          profileVisibility: 'public',
+          allowFriendRequests: true,
+          showOnlineStatus: true
+        },
+        preferences: { theme: 'dark', notifications: true, language: 'en' },
+        createdAt: serverTimestamp(),
+        lastSeen: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      await setDoc(userRef, profileData);
+      profile = profileData;
+      console.log('XLink Firestore profile provisioned for existing Auth account.');
+    } else if (!profile.privacy) {
+      await updateDoc(userRef, {
+        privacy: {
+          profileVisibility: 'public',
+          allowFriendRequests: true,
+          showOnlineStatus: true
+        },
+        updatedAt: serverTimestamp()
+      });
+      profile.privacy = {
+        profileVisibility: 'public',
+        allowFriendRequests: true,
+        showOnlineStatus: true
+      };
     }
-    if (['admin', 'super_admin'].includes(result.data?.role)) {
+
+    if (['admin', 'super_admin'].includes(profile?.role)) {
       const adminLink = document.getElementById('tcAdminNav');
       if (adminLink) adminLink.style.display = 'flex';
     }
-  }).catch(error => console.warn('Admin role check failed', error));
+  })().catch(error => console.error('XLink account profile initialization failed:', error));
   document.addEventListener('viewUserProfile', e => showUserProfile(e.detail?.userId));
   document.addEventListener('signOut', async () => {
     const result = await signOutUser();
