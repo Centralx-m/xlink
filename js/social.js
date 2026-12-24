@@ -44,6 +44,7 @@ export async function createPost(content, mediaURL = '') {
       content: content,
       mediaURL: mediaURL,
       mediaUrl: mediaURL,
+      visibility: 'public',
       likes: [],
       commentCount: 0,
       shares: [],
