@@ -3,7 +3,7 @@
 // Firebase Configuration - TCHAT by TAAGC
 // ============================================================
 
-import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { 
   getAuth, 
   onAuthStateChanged, 
@@ -24,7 +24,7 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
   indexedDBLocalPersistence
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+} from 'firebase/auth';
 import { 
   getFirestore, 
   collection, 
@@ -50,7 +50,7 @@ import {
   Timestamp,
   enableIndexedDbPersistence,
   enableMultiTabIndexedDbPersistence
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+} from 'firebase/firestore';
 import { 
   getStorage, 
   ref, 
@@ -58,7 +58,7 @@ import {
   getDownloadURL, 
   deleteObject,
   uploadBytesResumable
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+} from 'firebase/storage';
 
 // ─── 🔥 YOUR FIREBASE CONFIG ───
 // IMPORTANT: Replace with your actual Firebase project config
