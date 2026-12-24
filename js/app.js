@@ -357,7 +357,7 @@ function init() {
     const file = e.detail?.file;
     if (!activeChatId || !file) return;
     if (file.size > 20 * 1024 * 1024) { alert('Attachments must be 20 MB or smaller.'); return; }
-    if (!/^(image|video)\\//.test(file.type) && file.type !== 'application/pdf') { alert('Only images, videos and PDF files are supported.'); return; }
+    if (!/^(image|video)\//.test(file.type) && file.type !== 'application/pdf') { alert('Only images, videos and PDF files are supported.'); return; }
     try {
       const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'attachment';
       const objectRef = ref(storage, 'chats/' + activeChatId + '/' + Date.now() + '_' + cleanName);
