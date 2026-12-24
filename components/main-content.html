@@ -52,6 +52,20 @@
     .tc-chat-divider { display: flex; align-items: center; gap: 12px; padding: 8px 12px; color: var(--tc-gray-dark, #4A5A7A); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
     .tc-chat-divider::before, .tc-chat-divider::after { content: ''; flex: 1; height: 1px; background: var(--tc-border, #1E2F4A); }
 
+    .xl-composer,.xl-post-card{background:var(--tc-card,#162238);border:1px solid var(--tc-border,#1E2F4A);border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+    .xl-composer-title{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--tc-white)}
+    .xl-composer textarea{width:100%;min-height:92px;resize:vertical;border:1px solid var(--tc-border);border-radius:12px;background:rgba(255,255,255,.04);color:var(--tc-white);padding:13px;font:inherit;outline:none}
+    .xl-composer textarea:focus,.xl-comment-form input:focus{border-color:var(--tc-accent)}
+    .xl-composer-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--tc-gray);font-size:11px}
+    .xl-composer-footer button,.xl-comment-form button{border:0;border-radius:999px;padding:10px 16px;background:var(--tc-accent);color:white;font-weight:700}
+    .xl-post-head{display:flex;align-items:center;gap:10px}.xl-post-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--tc-accent),#19A7A0);font-weight:800}
+    .xl-post-author{display:flex;flex-direction:column;gap:3px}.xl-post-author small{color:var(--tc-gray);font-size:10px}.xl-post-menu{margin-left:auto;color:var(--tc-gray)}
+    .xl-post-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:14px 0;font-size:14px}
+    .xl-post-actions{display:flex;gap:8px;border-top:1px solid var(--tc-border);padding-top:10px}
+    .xl-post-actions button{border:0;background:transparent;color:var(--tc-gray);padding:7px 10px;border-radius:9px;font:inherit;font-size:12px}.xl-post-actions button.liked{color:#ff6680}
+    .xl-comment-area{margin-top:8px}.xl-comments p{padding:5px 0;font-size:12px;color:var(--tc-gray)}.xl-comment-form{display:flex;gap:8px;margin-top:8px}
+    .xl-comment-form input{flex:1;min-width:0;border:1px solid var(--tc-border);border-radius:999px;background:rgba(255,255,255,.04);color:var(--tc-white);padding:10px 13px;outline:none}
+    .xl-composer button:disabled{opacity:.5}
     .tc-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; color: var(--tc-gray, #8E98A3); }
     .tc-empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
     .tc-empty-state .empty-title { color: var(--tc-white, #FFFFFF); font-size: 15px; font-weight: 500; }
