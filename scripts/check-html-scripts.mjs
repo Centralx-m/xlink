@@ -21,6 +21,7 @@ for (const file of files) {
   for (let index = 0; index < scripts.length; index++) {
     const attributes = scripts[index][1] || '';
     const source = scripts[index][2] || '';
+    if (attributes.includes('type="importmap"') || attributes.includes("type='importmap'")) continue;
     const isModule = /type\s*=\s*["']module["']/i.test(attributes);
     const args = isModule ? ['--input-type=module', '--check'] : ['--check'];
     const result = spawnSync(process.execPath, args, { input: source, encoding: 'utf8' });
