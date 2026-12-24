@@ -233,10 +233,6 @@ function init() {
     if (result.success) location.href = 'login.html';
     else alert('Sign out failed: ' + result.error);
   });
-  document.addEventListener('toggleSidebar', () => {
-    document.querySelector('.tc-sidebar')?.classList.toggle('open');
-    document.querySelector('.tc-sidebar-overlay')?.classList.toggle('active');
-  });
   document.addEventListener('groupCreated', e => handleGroupCreated(e.detail || {}));
   document.addEventListener('chatOpened', e => {
     activeChatId = e.detail?.chatId || null;
