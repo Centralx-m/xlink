@@ -293,9 +293,36 @@
         async function loadComponent(id, path) {
             try {
                 const response = await fetch(path);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const html = await response.text();
                 const el = document.getElementById(id);
-                if (el) el.innerHTML = html;
+                if (!el) return false;
+
+                // Scripts inserted through innerHTML do not execute. Extract them,
+                // insert the component markup, then execute each component script.
+                const template = document.createElement('template');
+                template.innerHTML = html;
+                const scripts = Array.from(template.content.querySelectorAll('script'));
+                scripts.forEach(script => script.remove());
+                el.replaceChildren(template.content);
+
+                for (const original of scripts) {
+                    const executable = document.createElement('script');
+                    for (const attribute of original.attributes) {
+                        executable.setAttribute(attribute.name, attribute.value);
+                    }
+                    if (original.src) {
+                        await new Promise((resolve, reject) => {
+                            executable.onload = resolve;
+                            executable.onerror = () => reject(new Error(`Failed script: ${original.src}`));
+                            executable.src = original.src;
+                            document.body.appendChild(executable);
+                        });
+                    } else {
+                        executable.textContent = original.textContent;
+                        document.body.appendChild(executable);
+                    }
+                }
                 return true;
             } catch (error) {
                 console.error(`❌ Failed to load ${path}:`, error);
