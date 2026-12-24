@@ -42,11 +42,11 @@ export function showLocalNotification(title, body, data = {}) {
   try {
     const notification = new Notification(title, {
       body: body,
-      icon: '/icon-192x192.png',
+      icon: '/xlink-mark.svg',
       data: data,
       requireInteraction: true,
       vibrate: [100, 50, 100],
-      tag: data.chatId || 'tchat'
+      tag: data.chatId || 'xlink'
     });
     notification.onclick = function() {
       window.focus();
