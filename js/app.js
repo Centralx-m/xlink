@@ -176,7 +176,7 @@ async function renderNotifications() {
     const snap = await getDocs(query(collection(db, 'notifications'), where('userId', '==', user.uid), orderBy('createdAt', 'desc'), limit(40)));
     body.innerHTML = snap.empty ? card('You are all caught up.') : snap.docs.map(item => {
       const n = item.data();
-      return card('<div style="display:flex;justify-content:space-between;gap:8px"><div><strong>' + esc(n.fromName || 'XLink') + '</strong><p style="font-size:12px;color:#c2cbd8;margin-top:5px">' + esc(n.message || 'You have a new notification.') + '</p></div><span style="color:#d8ad52;font-size:11px">' + (n.read ? 'Read' : 'New') + '</span></div>' + (!n.read ? actionButton('Mark as read', 'read-notification', item.id) : ''));
+      return card('<div style="display:flex;justify-content:space-between;gap:8px"><div><strong>' + esc(n.fromName || 'XLink') + '</strong><p style="font-size:12px;color:#c2cbd8;margin-top:5px">' + esc(n.message || 'You have a new notification.') + '</p></div><span style="color:#d8ad52;font-size:11px">' + (n.read ? 'Read' : 'New') + '</span></div>' + (n.chatId ? actionButton('Open chat', 'open-notification-chat', n.chatId) : '') + (!n.read ? actionButton('Mark as read', 'read-notification', item.id) : ''));
     }).join('');
   } catch (error) {
     console.error('Notifications load failed', error);
@@ -403,6 +403,18 @@ function init() {
     if (action === 'enable-notifications') {
       const granted = await requestNotificationPermission();
       alert(granted ? 'XLink notifications are enabled on this device.' : 'Notification permission was not granted.');
+    }
+    if (action === 'open-notification-chat') {
+      try {
+        const chatSnap = await getDoc(doc(db, 'chats', value));
+        if (!chatSnap.exists()) throw new Error('Conversation no longer exists');
+        const chat = chatSnap.data();
+        const otherId = (chat.participants || []).find(id => id !== getCurrentUser().uid);
+        const other = otherId ? await getUserData(otherId) : null;
+        activeChatParticipantId = otherId || null;
+        activeChatName = chat.groupName || other?.data?.displayName || 'XLink Member';
+        window.tcChatView?.openChat(value, { name: activeChatName });
+      } catch (error) { console.error('Notification chat open failed', error); alert('Could not open this conversation.'); }
     }
     if (action === 'read-notification') {
       try { await updateDoc(doc(db, 'notifications', value), { read: true, readAt: serverTimestamp() }); await renderNotifications(); }
