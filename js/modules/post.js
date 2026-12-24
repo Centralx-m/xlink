@@ -24,7 +24,6 @@ import {
   arrayRemove,
   increment,
   runTransaction,
-  writeBatch,
   writeBatch
 } from '../firebase/config.js';
 
@@ -221,18 +220,12 @@ export async function followUser(currentUserId, targetUserId) {
 // ============================================================
 export async function unfollowUser(currentUserId, targetUserId) {
   try {
-    const requests = await getDocs(query(
-      collection(db, 'friendRequests'),
-      where('status', '==', 'accepted'),
-      where('senderId', 'in', [currentUserId, targetUserId]),
-      where('recipientId', 'in', [currentUserId, targetUserId])
-    ));
+    const [forward, reverse] = await Promise.all([
+      getDocs(query(collection(db, 'friendRequests'), where('senderId', '==', currentUserId), where('recipientId', '==', targetUserId), where('status', '==', 'accepted'))),
+      getDocs(query(collection(db, 'friendRequests'), where('senderId', '==', targetUserId), where('recipientId', '==', currentUserId), where('status', '==', 'accepted')))
+    ]);
     const batch = writeBatch(db);
-    requests.docs.filter(item => {
-      const data = item.data();
-      return (data.senderId === currentUserId && data.recipientId === targetUserId) ||
-        (data.senderId === targetUserId && data.recipientId === currentUserId);
-    }).forEach(item => batch.delete(item.ref));
+    [...forward.docs, ...reverse.docs].forEach(item => batch.delete(item.ref));
     await batch.commit();
     return { success: true };
   } catch (error) {
