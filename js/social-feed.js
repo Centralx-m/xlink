@@ -212,6 +212,8 @@ function boot() {
   });
 
   feed.addEventListener('click', async e => {
+    const focusComment = e.target.closest('[data-focus-comment]');
+    if (focusComment) { feed.querySelector('[data-comment-input=\"' + focusComment.dataset.focusComment + '\"]')?.focus(); return; }
     const like = e.target.closest('[data-like]');
     const share = e.target.closest('[data-share]');
     const comment = e.target.closest('[data-comment]');
