@@ -49,6 +49,12 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Install Android Firebase configuration
+        run: |
+          test -f google-services.json
+          mkdir -p android/app
+          cp google-services.json android/app/google-services.json
+
       - name: Generate XLink launcher icons
         run: node scripts/generate-android-icons.mjs
 
