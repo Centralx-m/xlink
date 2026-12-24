@@ -213,7 +213,21 @@ function boot() {
 
   feed.addEventListener('click', async e => {
     const focusComment = e.target.closest('[data-focus-comment]');
-    if (focusComment) { feed.querySelector('[data-comment-input=\"' + focusComment.dataset.focusComment + '\"]')?.focus(); return; }
+    if (focusComment) {
+      const id = focusComment.dataset.focusComment;
+      feed.querySelector('[data-comment-input=\"' + id + '\"]')?.focus();
+      const list = feed.querySelector('[data-comments-list=\"' + id + '\"]');
+      if (list) {
+        try {
+          const comments = await getDocs(query(collection(db, 'posts', id, 'comments'), orderBy('createdAt', 'asc'), limit(20)));
+          list.innerHTML = comments.empty ? '<p style=\"font-size:10px;color:#9aa7b9;margin-top:8px\">No comments yet.</p>' : comments.docs.map(item => {
+            const data = item.data();
+            return '<p style=\"font-size:11px;color:#c8d0dc;margin-top:7px\"><strong>' + safe(data.authorName || 'Member') + ':</strong> ' + safe(data.text || '') + '</p>';
+          }).join('');
+        } catch (error) { console.error('Could not load comments', error); }
+      }
+      return;
+    }
     const like = e.target.closest('[data-like]');
     const share = e.target.closest('[data-share]');
     const comment = e.target.closest('[data-comment]');
