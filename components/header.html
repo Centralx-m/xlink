@@ -147,10 +147,8 @@
 
         // ─── Search ───
         document.getElementById('tcSearchBtn')?.addEventListener('click', () => {
-            const query = prompt('🔍 Search:');
-            if (query !== null) {
-                document.dispatchEvent(new CustomEvent('search', { detail: { query } }));
-            }
+            const search = document.getElementById('xlSearch');
+            if (search) { search.focus(); search.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         });
 
         document.getElementById('tcNotificationsBtn')?.addEventListener('click', () => {
