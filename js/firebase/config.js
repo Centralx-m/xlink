@@ -3,7 +3,7 @@
 // Firebase Configuration - TCHAT by TAAGC
 // ============================================================
 
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
 import { 
   getAuth, 
   onAuthStateChanged, 
@@ -72,7 +72,9 @@ const firebaseConfig = {
 };
 
 // ─── Initialize Firebase ───
-const app = initializeApp(firebaseConfig);
+// Reuse the app created by the dashboard bootstrap. This prevents duplicate-app
+// exceptions when legacy and modular XLink modules load together.
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 // ─── Auth ───
 const auth = getAuth(app);
@@ -142,4 +144,4 @@ export {
   uploadBytesResumable
 };
 
-console.log('🔥 Firebase initialized - TAAGC Tchat');
+console.log('🔥 Firebase initialized - XLink by TAAGC');
