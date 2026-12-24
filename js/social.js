@@ -38,6 +38,7 @@ export async function createPost(content, mediaURL = '') {
       userId: user.uid,
       authorId: user.uid,
       authorName: user.displayName || user.email,
+      authorPhoto: user.photoURL || '',
       text: content,
       userAvatar: user.displayName?.slice(0, 2).toUpperCase() || 'U',
       userColor: '#6C63FF',
@@ -58,7 +59,7 @@ export async function createPost(content, mediaURL = '') {
 }
 
 export function listenToPosts(callback) {
-  const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(50));
+  const q = query(collection(db, 'posts'), where('visibility', '==', 'public'), orderBy('createdAt', 'desc'), limit(50));
   const unsubscribe = onSnapshot(q, (snapshot) => {
     const posts = [];
     snapshot.forEach((doc) => {
