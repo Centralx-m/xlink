@@ -1,6 +1,6 @@
-# 🚀 TCHAT — Advanced Communication Platform
+# 🚀 XLink — TAAGC Social Network
 
-**TCHAT** is a powerful, real-time communication platform built for **TAAGC ICT Centre**. It combines messaging, voice/video calls, group management, and AI assistance in one seamless experience.
+**XLink** is TAAGC's social media platform. It brings together social feeds, profiles, stories, communities, messaging, voice/video calls and AI assistance in one connected experience.
 
 ## ✨ Features
 
