@@ -52,22 +52,32 @@ async function openTab(tab) {
   if (tab === 'groups') return renderGroups();
   if (tab === 'chats') return renderChats();
   if (tab === 'profile') return renderProfile();
+  if (tab === 'calls') return renderCalls();
+  if (tab === 'settings') return renderSettings();
   showPanel('XLink', 'Select a section from the navigation.');
 }
 async function renderFriends() {
   const body = showPanel('Friends', 'Discover members and start conversations.');
-  body.innerHTML = '<input id="xlFriendSearch" placeholder="Find XLink members…" style="width:100%;padding:13px;border-radius:12px;border:1px solid #31415a;background:#0b1728;color:white"><div id="xlPeopleList"></div>';
+  body.innerHTML = '<h3 style="font-size:14px;margin:4px 0 10px">Friend requests</h3><div id="xlFriendRequests"></div><input id="xlFriendSearch" placeholder="Find XLink members…" style="width:100%;padding:13px;border-radius:12px;border:1px solid #31415a;background:#0b1728;color:white;margin-top:12px"><div id="xlPeopleList"></div>';
   const list = document.getElementById('xlPeopleList');
+  const requests = document.getElementById('xlFriendRequests');
+  const me = getCurrentUser();
+  try {
+    const incoming = await getDocs(query(collection(db, 'friendRequests'), where('recipientId', '==', me.uid), where('status', '==', 'pending'), orderBy('createdAt', 'desc'), limit(20)));
+    requests.innerHTML = incoming.empty ? '<p style="font-size:12px;color:#9aa7b9">No pending requests.</p>' : incoming.docs.map(item => {
+      const request = item.data();
+      return card('<strong>' + esc(request.senderName || 'XLink member') + '</strong><div style="display:flex;gap:8px">' + actionButton('Accept', 'accept-friend', item.id) + actionButton('Decline', 'decline-friend', item.id) + '</div>');
+    }).join('');
+  } catch (error) { console.warn('Friend requests unavailable', error); requests.innerHTML = ''; }
   async function load(term = '') {
     try {
       let q = query(collection(db, 'users'), orderBy('displayName'), limit(30));
       if (term.length > 1) q = query(collection(db, 'users'), where('displayName', '>=', term), where('displayName', '<=', term + '\uf8ff'), orderBy('displayName'), limit(20));
       const snap = await getDocs(q);
-      const me = getCurrentUser();
       const people = snap.docs.filter(item => item.id !== me?.uid);
       list.innerHTML = people.length ? people.map(item => {
         const p = item.data();
-        return card('<div style="display:flex;align-items:center;gap:10px"><div class="xl-avatar">' + esc(initials(p.displayName || 'Member')) + '</div><div style="flex:1"><strong>' + esc(p.displayName || 'XLink Member') + '</strong><div style="font-size:11px;color:#9aa7b9">@' + esc(p.username || 'member') + '</div></div>' + actionButton('View profile', 'user', item.id) + '</div>');
+        return card('<div style="display:flex;align-items:center;gap:10px"><div class="xl-avatar">' + esc(initials(p.displayName || 'Member')) + '</div><div style="flex:1"><strong>' + esc(p.displayName || 'XLink Member') + '</strong><div style="font-size:11px;color:#9aa7b9">@' + esc(p.username || 'member') + '</div></div>' + actionButton('View profile', 'user', item.id) + actionButton('Add friend', 'add-friend', item.id) + '</div>');
       }).join('') : card('No matching members found yet.');
     } catch (error) {
       console.error('Friends load failed', error);
@@ -147,12 +157,21 @@ async function renderProfile() {
     }
   });
 }
+async function renderCalls() {
+  const body = showPanel('Calls', 'Your recent XLink call activity.');
+  body.innerHTML = card('Call history will appear here after voice and video calling is connected.');
+}
+async function renderSettings() {
+  const body = showPanel('Settings', 'Control your XLink experience.');
+  const theme = localStorage.getItem('xlink-theme') || 'dark';
+  body.innerHTML = card('<strong>Appearance</strong><p style="font-size:12px;color:#aeb8c8;margin:8px 0">Choose your preferred display mode.</p><button data-action="theme-dark" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white">Dark mode</button><button data-action="theme-light" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white;margin-left:8px">Light mode</button><p style="font-size:11px;color:#9aa7b9;margin-top:8px">Current: ' + esc(theme) + '</p>');
+}
 async function showUserProfile(userId) {
   const body = showPanel('Member profile', 'XLink community member.');
   const result = await getUserData(userId);
   if (!result.success) { body.innerHTML = card('Member profile could not be loaded.'); return; }
   const person = result.data;
-  body.innerHTML = card('<div style="display:flex;align-items:center;gap:12px"><div class="xl-avatar">' + esc(initials(person.displayName || 'Member')) + '</div><div><strong>' + esc(person.displayName || 'XLink Member') + '</strong><div style="font-size:11px;color:#9aa7b9">@' + esc(person.username || 'member') + '</div></div></div><p style="font-size:13px;margin-top:12px">' + esc(person.bio || 'No bio added yet.') + '</p><p style="font-size:11px;color:#9aa7b9;margin-top:8px">' + esc(person.location || '') + '</p>' + actionButton('Message', 'message-user', userId));
+  body.innerHTML = card('<div style="display:flex;align-items:center;gap:12px"><div class="xl-avatar">' + esc(initials(person.displayName || 'Member')) + '</div><div><strong>' + esc(person.displayName || 'XLink Member') + '</strong><div style="font-size:11px;color:#9aa7b9">@' + esc(person.username || 'member') + '</div></div></div><p style="font-size:13px;margin-top:12px">' + esc(person.bio || 'No bio added yet.') + '</p><p style="font-size:11px;color:#9aa7b9;margin-top:8px">' + esc(person.location || '') + '</p>' + actionButton('Message', 'message-user', userId) + actionButton('Add friend', 'add-friend', userId));
 }
 async function handleGroupCreated(detail) {
   const user = getCurrentUser();
@@ -216,6 +235,41 @@ function init() {
     if (!button) return;
     const action = button.dataset.action;
     const value = button.dataset.value;
+    if (action === 'add-friend') {
+      try {
+        const user = getCurrentUser();
+        await addDoc(collection(db, 'friendRequests'), {
+          senderId: user.uid,
+          senderName: user.displayName || user.email || 'XLink member',
+          recipientId: value,
+          status: 'pending',
+          createdAt: serverTimestamp()
+        });
+        button.disabled = true;
+        button.textContent = 'Request sent';
+      } catch (error) {
+        console.error('Friend request failed', error);
+        alert('Friend request could not be sent.');
+      }
+    }
+    if (action === 'accept-friend' || action === 'decline-friend') {
+      try {
+        await updateDoc(doc(db, 'friendRequests', value), {
+          status: action === 'accept-friend' ? 'accepted' : 'declined',
+          updatedAt: serverTimestamp()
+        });
+        await renderFriends();
+      } catch (error) {
+        console.error('Friend request update failed', error);
+        alert('Could not update friend request.');
+      }
+    }
+    if (action === 'theme-dark' || action === 'theme-light') {
+      const theme = action === 'theme-light' ? 'light' : 'dark';
+      localStorage.setItem('xlink-theme', theme);
+      document.body.className = 'theme-' + theme;
+      await renderSettings();
+    }
     if (action === 'new-group') document.dispatchEvent(new CustomEvent('newGroup'));
     if (action === 'user') showUserProfile(value);
     if (action === 'message-user') {
