@@ -1,192 +1,232 @@
-// ═══════════════════════════════════════════════════════════
-// AUTH FORM HANDLERS (Updated)
-// ═══════════════════════════════════════════════════════════
+import { getCurrentUser, signOutUser, getUserData } from './auth.js';
+import {
+  db, collection, doc, getDocs, query, where, orderBy, limit,
+  addDoc, serverTimestamp, updateDoc, updateProfile
+} from './firebase/config.js';
+import { createChat, listenToChats, listenToMessages, sendMessage } from './chat.js';
 
-// ─── Login ───
-document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value;
-    const errorEl = document.getElementById('loginError');
-    const successEl = document.getElementById('loginSuccess');
-    
-    // Hide previous messages
-    errorEl.style.display = 'none';
-    successEl.style.display = 'none';
-    
-    // Validate
-    if (!email || !password) {
-        errorEl.textContent = 'Please fill in all fields';
-        errorEl.style.display = 'block';
-        return;
-    }
-    
-    // Show loading state
-    const btn = document.getElementById('loginBtn');
-    const originalText = btn.textContent;
-    btn.textContent = '⏳ Signing in...';
-    btn.disabled = true;
-    
+const panelId = 'xlAppPanel';
+let activeChatId = null;
+let stopChats = null;
+let stopMessages = null;
+
+function esc(value = '') {
+  return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function initials(name = 'Member') {
+  return name.trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase() || 'M';
+}
+function panel() {
+  let el = document.getElementById(panelId);
+  if (!el) {
+    document.getElementById('mainContent')?.insertAdjacentHTML('beforeend', '<section id="' + panelId + '" style="display:none;max-width:680px;margin:0 auto;padding:10px 0 28px"></section>');
+    el = document.getElementById(panelId);
+  }
+  return el;
+}
+function showPanel(title, subtitle = '') {
+  const social = document.getElementById('xlSocialHome');
+  if (social) social.style.display = 'none';
+  const el = panel();
+  el.style.display = 'block';
+  el.innerHTML = '<div style="padding:8px 2px 16px"><h2 style="font-size:20px;color:#fff">' + esc(title) + '</h2><p style="color:#9aa7b9;font-size:12px;margin-top:5px">' + esc(subtitle) + '</p></div><div id="xlPanelBody"></div>';
+  return document.getElementById('xlPanelBody');
+}
+function showFeed() {
+  const social = document.getElementById('xlSocialHome');
+  const el = panel();
+  if (social) social.style.display = 'block';
+  if (el) el.style.display = 'none';
+  document.getElementById('mainContent')?.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function card(content) {
+  return '<div style="background:linear-gradient(145deg,#14243b,#101d31);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px;margin:10px 0;color:#f5f6fa">' + content + '</div>';
+}
+function actionButton(label, action, value = '') {
+  return '<button type="button" data-action="' + esc(action) + '" data-value="' + esc(value) + '" style="border:0;border-radius:20px;background:linear-gradient(135deg,#f0d080,#bd8b35);color:#101827;font-weight:800;padding:9px 14px;margin-top:9px">' + esc(label) + '</button>';
+}
+async function openTab(tab) {
+  if (tab === 'feed') { showFeed(); return; }
+  if (tab === 'friends') return renderFriends();
+  if (tab === 'videos') return renderVideos();
+  if (tab === 'groups') return renderGroups();
+  if (tab === 'chats') return renderChats();
+  if (tab === 'profile') return renderProfile();
+  showPanel('XLink', 'Select a section from the navigation.');
+}
+async function renderFriends() {
+  const body = showPanel('Friends', 'Discover members and start conversations.');
+  body.innerHTML = '<input id="xlFriendSearch" placeholder="Find XLink members…" style="width:100%;padding:13px;border-radius:12px;border:1px solid #31415a;background:#0b1728;color:white"><div id="xlPeopleList"></div>';
+  const list = document.getElementById('xlPeopleList');
+  async function load(term = '') {
     try {
-        const result = await signIn(email, password);
-        
-        if (result.success) {
-            successEl.textContent = '✅ Login successful! Redirecting...';
-            successEl.style.display = 'block';
-            // Auth state change will handle the rest
-        } else {
-            errorEl.textContent = result.error || 'Login failed. Please try again.';
-            errorEl.style.display = 'block';
-        }
+      let q = query(collection(db, 'users'), orderBy('displayName'), limit(30));
+      if (term.length > 1) q = query(collection(db, 'users'), where('displayName', '>=', term), where('displayName', '<=', term + '\uf8ff'), orderBy('displayName'), limit(20));
+      const snap = await getDocs(q);
+      const me = getCurrentUser();
+      const people = snap.docs.filter(item => item.id !== me?.uid);
+      list.innerHTML = people.length ? people.map(item => {
+        const p = item.data();
+        return card('<div style="display:flex;align-items:center;gap:10px"><div class="xl-avatar">' + esc(initials(p.displayName || 'Member')) + '</div><div style="flex:1"><strong>' + esc(p.displayName || 'XLink Member') + '</strong><div style="font-size:11px;color:#9aa7b9">@' + esc(p.username || 'member') + '</div></div>' + actionButton('View profile', 'user', item.id) + '</div>');
+      }).join('') : card('No matching members found yet.');
     } catch (error) {
-        errorEl.textContent = error.message || 'An unexpected error occurred';
-        errorEl.style.display = 'block';
-    } finally {
-        btn.textContent = originalText;
-        btn.disabled = false;
+      console.error('Friends load failed', error);
+      list.innerHTML = card('Members could not be loaded. Check Firestore access and indexes.');
     }
-});
-
-// ─── Signup ───
-document.getElementById('signupForm')?.addEventListener('submit', async (e) => {
+  }
+  document.getElementById('xlFriendSearch').addEventListener('input', e => load(e.target.value.trim()));
+  await load();
+}
+async function renderVideos() {
+  const body = showPanel('Videos', 'Video posts shared by the XLink community.');
+  body.innerHTML = card('Loading videos…');
+  try {
+    const snap = await getDocs(query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(50)));
+    const videos = snap.docs.map(item => ({ id: item.id, ...item.data() })).filter(post => String(post.mediaType || '').startsWith('video/') && post.mediaUrl);
+    body.innerHTML = videos.length ? videos.map(post => card('<strong>' + esc(post.authorName || 'XLink Member') + '</strong><p style="font-size:12px;margin:8px 0">' + esc(post.text || '') + '</p><video controls playsinline preload="metadata" style="width:100%;border-radius:12px" src="' + esc(post.mediaUrl) + '"></video>')).join('') : card('No videos have been shared yet. Use the Video button when creating a post.');
+  } catch (error) {
+    console.error('Video feed failed', error);
+    body.innerHTML = card('Videos are temporarily unavailable.');
+  }
+}
+async function renderGroups() {
+  const body = showPanel('Groups', 'Communities for interests, teams and projects.');
+  body.innerHTML = actionButton('＋ Create a group', 'new-group') + '<div id="xlGroupList">' + card('Loading your groups…') + '</div>';
+  try {
+    const user = getCurrentUser();
+    const snap = await getDocs(query(collection(db, 'groups'), where('members', 'array-contains', user.uid), orderBy('createdAt', 'desc'), limit(50)));
+    const list = document.getElementById('xlGroupList');
+    list.innerHTML = snap.empty ? card('You have not joined a group yet. Create one to start a community.') : snap.docs.map(item => {
+      const g = item.data();
+      return card('<div style="font-size:24px">' + esc(g.icon || '👥') + '</div><strong>' + esc(g.name || 'Community') + '</strong><p style="font-size:12px;color:#aeb8c8;margin-top:6px">' + esc(g.description || '') + '</p><small style="color:#d8ad52">' + (g.members?.length || 0) + ' members</small>');
+    }).join('');
+  } catch (error) {
+    console.error('Groups load failed', error);
+    document.getElementById('xlGroupList').innerHTML = card('Groups are temporarily unavailable.');
+  }
+}
+async function renderChats() {
+  const body = showPanel('Messages', 'Your private and group conversations.');
+  body.innerHTML = '<div style="color:#aeb8c8;font-size:12px">Loading conversations…</div><div id="xlChatList"></div>';
+  if (stopChats) stopChats();
+  stopChats = listenToChats(async chats => {
+    const list = document.getElementById('xlChatList');
+    if (!list) return;
+    if (!chats.length) { list.innerHTML = card('No conversations yet. Find a member from Friends to start chatting.'); return; }
+    const user = getCurrentUser();
+    const rows = await Promise.all(chats.map(async chat => {
+      const otherId = (chat.participants || []).find(id => id !== user?.uid);
+      const other = otherId ? await getUserData(otherId) : null;
+      const name = chat.groupName || other?.data?.displayName || 'XLink Member';
+      const last = chat.lastMessage?.content || 'Start a conversation';
+      return card('<button type="button" data-action="open-chat" data-value="' + esc(chat.id) + '" data-name="' + esc(name) + '" style="display:flex;width:100%;text-align:left;align-items:center;gap:12px;background:none;border:0;color:inherit"><div class="xl-avatar">' + esc(initials(name)) + '</div><div style="min-width:0"><strong>' + esc(name) + '</strong><div style="font-size:12px;color:#9aa7b9;margin-top:4px;overflow:hidden;text-overflow:ellipsis">' + esc(last) + '</div></div></button>');
+    }));
+    if (document.getElementById('xlChatList')) list.innerHTML = rows.join('');
+  });
+}
+async function renderProfile() {
+  const body = showPanel('My Profile', 'Manage your public XLink identity.');
+  const user = getCurrentUser();
+  const result = await getUserData(user.uid);
+  const profile = result.data || {};
+  body.innerHTML = card('<form id="xlProfileForm"><label style="display:block;font-size:12px;color:#aeb8c8;margin:8px 0">Display name<input name="displayName" required maxlength="60" value="' + esc(profile.displayName || user.displayName || '') + '" style="display:block;width:100%;padding:12px;margin-top:5px;border-radius:10px;border:1px solid #31415a;background:#0b1728;color:#fff"></label><label style="display:block;font-size:12px;color:#aeb8c8;margin:8px 0">Bio<textarea name="bio" maxlength="300" style="display:block;width:100%;padding:12px;margin-top:5px;border-radius:10px;border:1px solid #31415a;background:#0b1728;color:#fff">' + esc(profile.bio || '') + '</textarea></label><label style="display:block;font-size:12px;color:#aeb8c8;margin:8px 0">Location<input name="location" maxlength="80" value="' + esc(profile.location || '') + '" style="display:block;width:100%;padding:12px;margin-top:5px;border-radius:10px;border:1px solid #31415a;background:#0b1728;color:#fff"></label><button type="submit" style="border:0;border-radius:20px;background:linear-gradient(135deg,#f0d080,#bd8b35);color:#101827;font-weight:800;padding:11px 16px;margin-top:10px">Save profile</button><p id="xlProfileStatus" role="status" style="color:#d8ad52;font-size:12px;margin-top:9px"></p></form>');
+  document.getElementById('xlProfileForm').addEventListener('submit', async e => {
     e.preventDefault();
-    
-    const name = document.getElementById('signupName').value.trim();
-    const email = document.getElementById('signupEmail').value.trim();
-    const phone = document.getElementById('signupPhone').value.trim();
-    const password = document.getElementById('signupPassword').value;
-    const confirmPassword = document.getElementById('signupConfirmPassword').value;
-    const errorEl = document.getElementById('signupError');
-    const successEl = document.getElementById('signupSuccess');
-    
-    // Hide previous messages
-    errorEl.style.display = 'none';
-    successEl.style.display = 'none';
-    
-    // Validate
-    if (!name || !email || !password || !confirmPassword) {
-        errorEl.textContent = 'Please fill in all required fields';
-        errorEl.style.display = 'block';
-        return;
-    }
-    
-    if (password !== confirmPassword) {
-        errorEl.textContent = 'Passwords do not match';
-        errorEl.style.display = 'block';
-        return;
-    }
-    
-    if (password.length < 6) {
-        errorEl.textContent = 'Password must be at least 6 characters';
-        errorEl.style.display = 'block';
-        return;
-    }
-    
-    // Show loading state
-    const btn = document.getElementById('signupBtn');
-    const originalText = btn.textContent;
-    btn.textContent = '⏳ Creating account...';
-    btn.disabled = true;
-    
+    const form = new FormData(e.currentTarget);
+    const displayName = String(form.get('displayName') || '').trim();
+    const bio = String(form.get('bio') || '').trim();
+    const location = String(form.get('location') || '').trim();
+    const status = document.getElementById('xlProfileStatus');
     try {
-        const result = await signUp(email, password, name, phone);
-        
-        if (result.success) {
-            successEl.textContent = '✅ Account created! Redirecting...';
-            successEl.style.display = 'block';
-            
-            // Show login form after short delay
-            setTimeout(() => {
-                document.getElementById('loginForm').style.display = 'block';
-                document.getElementById('signupForm').style.display = 'none';
-                document.getElementById('loginEmail').value = email;
-                successEl.textContent = '✅ Account created! Please sign in.';
-                successEl.style.display = 'block';
-            }, 1500);
-        } else {
-            errorEl.textContent = result.error || 'Signup failed. Please try again.';
-            errorEl.style.display = 'block';
-        }
+      await updateDoc(doc(db, 'users', user.uid), { displayName, bio, location, updatedAt: serverTimestamp() });
+      await updateProfile(user, { displayName });
+      status.textContent = 'Profile updated.';
     } catch (error) {
-        errorEl.textContent = error.message || 'An unexpected error occurred';
-        errorEl.style.display = 'block';
-    } finally {
-        btn.textContent = originalText;
-        btn.disabled = false;
+      console.error('Profile update failed', error);
+      status.textContent = 'Could not save profile. Please try again.';
     }
-});
-
-// ─── Google Sign In ───
-document.getElementById('googleSignIn')?.addEventListener('click', async () => {
-    const errorEl = document.getElementById('loginError');
-    errorEl.style.display = 'none';
-    
-    const btn = document.getElementById('googleSignIn');
-    const originalText = btn.textContent;
-    btn.textContent = '⏳ Connecting...';
-    btn.disabled = true;
-    
-    try {
-        const result = await signInWithGoogle();
-        if (!result.success) {
-            errorEl.textContent = result.error || 'Google sign in failed';
-            errorEl.style.display = 'block';
-        }
-    } catch (error) {
-        errorEl.textContent = error.message || 'Google sign in failed';
-        errorEl.style.display = 'block';
-    } finally {
-        btn.textContent = originalText;
-        btn.disabled = false;
+  });
+}
+async function showUserProfile(userId) {
+  const body = showPanel('Member profile', 'XLink community member.');
+  const result = await getUserData(userId);
+  if (!result.success) { body.innerHTML = card('Member profile could not be loaded.'); return; }
+  const person = result.data;
+  body.innerHTML = card('<div style="display:flex;align-items:center;gap:12px"><div class="xl-avatar">' + esc(initials(person.displayName || 'Member')) + '</div><div><strong>' + esc(person.displayName || 'XLink Member') + '</strong><div style="font-size:11px;color:#9aa7b9">@' + esc(person.username || 'member') + '</div></div></div><p style="font-size:13px;margin-top:12px">' + esc(person.bio || 'No bio added yet.') + '</p><p style="font-size:11px;color:#9aa7b9;margin-top:8px">' + esc(person.location || '') + '</p>' + actionButton('Message', 'message-user', userId));
+}
+async function handleGroupCreated(detail) {
+  const user = getCurrentUser();
+  try {
+    await addDoc(collection(db, 'groups'), {
+      name: detail.name, icon: detail.icon || '👥', description: detail.description || '',
+      ownerId: user.uid, admins: [user.uid], members: [user.uid], createdAt: serverTimestamp()
+    });
+    await renderGroups();
+  } catch (error) {
+    console.error('Group creation failed', error);
+    alert('Could not create group. Check Firestore rules and connection.');
+  }
+}
+function renderMessages(messages) {
+  const area = document.getElementById('tcChatMessages');
+  if (!area) return;
+  if (!messages.length) {
+    area.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-title">No messages yet</div><div class="empty-sub">Say hello!</div></div>';
+    return;
+  }
+  const uid = getCurrentUser()?.uid;
+  area.innerHTML = messages.map(message => {
+    const mine = message.senderId === uid;
+    const time = message.createdAt?.toDate ? message.createdAt.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    return '<div style="display:flex;justify-content:' + (mine ? 'flex-end' : 'flex-start') + ';margin:7px 0"><div style="max-width:82%;padding:10px 13px;border-radius:14px;background:' + (mine ? '#5c4822' : '#172943') + ';color:#fff"><div style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(message.content || '') + '</div><small style="display:block;text-align:right;color:#c2b48e;margin-top:5px">' + esc(time) + '</small></div></div>';
+  }).join('');
+  area.scrollTop = area.scrollHeight;
+}
+function init() {
+  document.addEventListener('tabChange', e => openTab(e.detail?.tab || 'feed'));
+  document.addEventListener('viewProfile', () => openTab('profile'));
+  document.addEventListener('viewUserProfile', e => showUserProfile(e.detail?.userId));
+  document.addEventListener('signOut', async () => {
+    const result = await signOutUser();
+    if (result.success) location.href = 'login.html';
+    else alert('Sign out failed: ' + result.error);
+  });
+  document.addEventListener('toggleSidebar', () => {
+    document.querySelector('.tc-sidebar')?.classList.toggle('open');
+    document.querySelector('.tc-sidebar-overlay')?.classList.toggle('active');
+  });
+  document.addEventListener('groupCreated', e => handleGroupCreated(e.detail || {}));
+  document.addEventListener('chatOpened', e => {
+    activeChatId = e.detail?.chatId || null;
+    if (stopMessages) stopMessages();
+    if (activeChatId) stopMessages = listenToMessages(activeChatId, renderMessages);
+  });
+  document.addEventListener('chatClosed', () => {
+    activeChatId = null;
+    if (stopMessages) stopMessages();
+    stopMessages = null;
+  });
+  document.addEventListener('sendChatMessage', async e => {
+    if (!activeChatId) return;
+    const result = await sendMessage(activeChatId, e.detail?.content || '');
+    if (!result.success) alert('Message could not be sent: ' + result.error);
+  });
+  document.getElementById('mainContent')?.addEventListener('click', async e => {
+    const button = e.target.closest('[data-action]');
+    if (!button) return;
+    const action = button.dataset.action;
+    const value = button.dataset.value;
+    if (action === 'new-group') document.dispatchEvent(new CustomEvent('newGroup'));
+    if (action === 'user') showUserProfile(value);
+    if (action === 'message-user') {
+      const result = await createChat([value]);
+      if (!result.success) { alert('Could not start chat: ' + result.error); return; }
+      const person = await getUserData(value);
+      window.tcChatView?.openChat(result.chatId, { name: person.data?.displayName || 'XLink Member', online: person.data?.online });
+      openTab('chats');
     }
-});
-
-// ─── Forgot Password ───
-document.getElementById('forgotPassword')?.addEventListener('click', async () => {
-    const email = document.getElementById('loginEmail').value.trim();
-    const errorEl = document.getElementById('loginError');
-    const successEl = document.getElementById('loginSuccess');
-    
-    errorEl.style.display = 'none';
-    successEl.style.display = 'none';
-    
-    if (!email) {
-        errorEl.textContent = 'Please enter your email address first';
-        errorEl.style.display = 'block';
-        return;
-    }
-    
-    try {
-        const result = await resetPassword(email);
-        if (result.success) {
-            successEl.textContent = '✅ Password reset email sent! Check your inbox.';
-            successEl.style.display = 'block';
-        } else {
-            errorEl.textContent = result.error || 'Failed to send reset email';
-            errorEl.style.display = 'block';
-        }
-    } catch (error) {
-        errorEl.textContent = error.message || 'Failed to send reset email';
-        errorEl.style.display = 'block';
-    }
-});
-
-// ─── Auth Toggle ───
-document.getElementById('showSignup')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    document.getElementById('loginForm').style.display = 'none';
-    document.getElementById('signupForm').style.display = 'block';
-    // Clear any messages
-    document.getElementById('loginError').style.display = 'none';
-    document.getElementById('loginSuccess').style.display = 'none';
-});
-
-document.getElementById('showLogin')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    document.getElementById('loginForm').style.display = 'block';
-    document.getElementById('signupForm').style.display = 'none';
-    // Clear any messages
-    document.getElementById('signupError').style.display = 'none';
-    document.getElementById('signupSuccess').style.display = 'none';
-});
+    if (action === 'open-chat') window.tcChatView?.openChat(value, { name: button.dataset.name || 'XLink Member' });
+  });
+  console.log('🚀 XLink app router initialized');
+}
+init();
