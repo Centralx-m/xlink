@@ -315,6 +315,8 @@
                 // Load main app
                 await import('./js/app.js');
                 await import('./js/social-feed.js');
+                const ads = await import('./js/admob.bundle.js');
+                ads.startXLinkAds();
                 console.log('🚀 XLink Social Network loaded');
                 
             } else {
