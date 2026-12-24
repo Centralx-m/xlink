@@ -46,6 +46,7 @@
     .tc-header .header-left .hamburger-btn.active span:nth-child(3) {
         transform: rotate(-45deg) translate(4px, -4px);
     }
+    .tc-header .header-left .brand-mark { font-size: 19px; margin-right: 2px; }
     .tc-header .header-left .brand {
         font-size: 20px;
         font-weight: 800;
@@ -113,32 +114,18 @@
         <button class="hamburger-btn" id="tcHamburger" aria-label="Toggle sidebar">
             <span></span><span></span><span></span>
         </button>
-        <span class="brand" >XLink <span class="brand-sub">• TAAGC Social Network</span></span>
+        <span class="brand-mark" aria-hidden="true">🦅🌍</span><span class="brand" >XLink <span class="brand-sub">• TAAGC Social Network</span></span>
     </div>
     <div class="header-right">
-        <span class="header-time" id="tcHeaderTime">9:41</span>
         <button id="tcSearchBtn" title="Search">🔍</button>
         <button id="tcNotificationsBtn" title="Notifications" style="position:relative">🔔<span id="tcNotificationBadge" style="display:none;position:absolute;top:0;right:0;background:#d94b55;color:#fff;border-radius:99px;font-size:9px;padding:1px 4px">0</span></button>
         <div class="user-avatar" id="tcHeaderAvatar" title="Profile">HA</div>
-        <button id="tcSignOutBtn" title="Sign Out" style="font-size:14px;">🚪</button>
     </div>
 </header>
 
 <script>
     (function() {
         const hamburger = document.getElementById('tcHamburger');
-        const headerTime = document.getElementById('tcHeaderTime');
-
-        // ─── Update Time ───
-        function updateTime() {
-            const now = new Date();
-            const h = now.getHours().toString().padStart(2, '0');
-            const m = now.getMinutes().toString().padStart(2, '0');
-            if (headerTime) headerTime.textContent = `${h}:${m}`;
-        }
-        updateTime();
-        setInterval(updateTime, 30000);
-
         // ─── Hamburger Toggle ───
         hamburger?.addEventListener('click', function() {
             this.classList.toggle('active');
@@ -158,13 +145,6 @@
         // ─── Avatar Click ───
         document.getElementById('tcHeaderAvatar')?.addEventListener('click', () => {
             document.dispatchEvent(new CustomEvent('viewProfile'));
-        });
-
-        // ─── Sign Out ───
-        document.getElementById('tcSignOutBtn')?.addEventListener('click', () => {
-            if (confirm('Sign out?')) {
-                document.dispatchEvent(new CustomEvent('signOut'));
-            }
         });
 
         console.log('📱 Header component loaded');
