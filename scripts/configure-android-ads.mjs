@@ -21,10 +21,13 @@ try {
   strings = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n';
 }
 const value = '<string name="admob_app_id">' + appId + '</string>';
-if (strings.includes('name="admob_app_id"')) {
-  strings = strings.replace(/<string name="admob_app_id">[\\s\\S]*?<\\/string>/, value);
+const existingStart = strings.indexOf('<string name="admob_app_id">');
+if (existingStart >= 0) {
+  const existingEnd = strings.indexOf('</string>', existingStart);
+  if (existingEnd < 0) throw new Error('Malformed admob_app_id string resource.');
+  strings = strings.slice(0, existingStart) + value + strings.slice(existingEnd + '</string>'.length);
 } else {
-  strings = strings.replace('</resources>', '    ' + value + '\n</resources>');
+  strings = strings.replace('</resources>', '    ' + value + '\\n</resources>');
 }
 await writeFile(stringsPath, strings);
 console.log('Google AdMob application ID configured in Android.');
