@@ -4,9 +4,12 @@ import {
   addDoc, serverTimestamp, updateDoc, updateProfile, storage, ref, uploadBytes, getDownloadURL
 } from './firebase/config.js';
 import { createChat, listenToChats, listenToMessages, sendMessage } from './chat.js';
+import './calls.js';
 
 const panelId = 'xlAppPanel';
 let activeChatId = null;
+let activeChatParticipantId = null;
+let activeChatName = 'XLink Member';
 let stopChats = null;
 let stopMessages = null;
 
@@ -129,7 +132,7 @@ async function renderChats() {
       const other = otherId ? await getUserData(otherId) : null;
       const name = chat.groupName || other?.data?.displayName || 'XLink Member';
       const last = chat.lastMessage?.content || 'Start a conversation';
-      return card('<button type="button" data-action="open-chat" data-value="' + esc(chat.id) + '" data-name="' + esc(name) + '" style="display:flex;width:100%;text-align:left;align-items:center;gap:12px;background:none;border:0;color:inherit"><div class="xl-avatar">' + esc(initials(name)) + '</div><div style="min-width:0"><strong>' + esc(name) + '</strong><div style="font-size:12px;color:#9aa7b9;margin-top:4px;overflow:hidden;text-overflow:ellipsis">' + esc(last) + '</div></div></button>');
+      return card('<button type="button" data-action="open-chat" data-value="' + esc(chat.id) + '" data-name="' + esc(name) + '" data-other-id="' + esc(otherId || '') + '" style="display:flex;width:100%;text-align:left;align-items:center;gap:12px;background:none;border:0;color:inherit"><div class="xl-avatar">' + esc(initials(name)) + '</div><div style="min-width:0"><strong>' + esc(name) + '</strong><div style="font-size:12px;color:#9aa7b9;margin-top:4px;overflow:hidden;text-overflow:ellipsis">' + esc(last) + '</div></div></button>');
     }));
     if (document.getElementById('xlChatList')) list.innerHTML = rows.join('');
   });
@@ -262,6 +265,10 @@ function init() {
       alert('Attachment upload failed. Check Storage permissions and connection.');
     }
   });
+  document.addEventListener('startXLinkCall', e => {
+    if (!activeChatParticipantId) { alert('Voice and video calls are available in direct conversations.'); return; }
+    document.dispatchEvent(new CustomEvent('startXLinkCallInternal', { detail: { calleeId: activeChatParticipantId, displayName: activeChatName, type: e.detail?.type || 'voice' } }));
+  });
   document.addEventListener('sendChatMessage', async e => {
     if (!activeChatId) return;
     const result = await sendMessage(activeChatId, e.detail?.content || '');
@@ -317,10 +324,17 @@ function init() {
       const result = await createChat([value]);
       if (!result.success) { alert('Could not start chat: ' + result.error); return; }
       const person = await getUserData(value);
-      window.tcChatView?.openChat(result.chatId, { name: person.data?.displayName || 'XLink Member', online: person.data?.online });
+      activeChatParticipantId = value;
+      activeChatName = person.data?.displayName || 'XLink Member';
+      window.tcChatView?.openChat(result.chatId, { name: activeChatName, online: person.data?.online });
       openTab('chats');
     }
-    if (action === 'open-chat') window.tcChatView?.openChat(value, { name: button.dataset.name || 'XLink Member' });
+    if (action === 'open-chat') {
+      activeChatId = value;
+      activeChatParticipantId = button.dataset.otherId || null;
+      activeChatName = button.dataset.name || 'XLink Member';
+      window.tcChatView?.openChat(value, { name: activeChatName, online: false });
+    }
   });
   console.log('🚀 XLink app router initialized');
 }
