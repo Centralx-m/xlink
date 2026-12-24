@@ -18,7 +18,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && (!('role' in request.resource.data) || request.resource.data.role == 'user');
       allow update: if self(userId)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'role', 'balance', 'totalEarned', 'admin', 'permissions']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'bio', 'location', 'photoURL', 'privacy', 'preferences', 'online', 'lastSeen', 'status', 'updatedAt', 'posts', 'phone']);
       allow delete: if self(userId) || admin();
     }
 
@@ -43,7 +43,10 @@ service cloud.firestore {
       allow update: if chatParticipant(resource.data.chatId)
         && request.resource.data.chatId == resource.data.chatId
         && request.resource.data.senderId == resource.data.senderId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy', 'deliveredTo', 'reactions', 'isDeleted']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy', 'deliveredTo', 'isDeleted'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readBy']) || request.resource.data.readBy.toSet().difference(resource.data.readBy.toSet()).hasOnly([request.auth.uid]))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['deliveredTo']) || request.resource.data.deliveredTo.toSet().difference(resource.data.deliveredTo.toSet()).hasOnly([request.auth.uid]))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['isDeleted']) || (resource.data.senderId == request.auth.uid && request.resource.data.isDeleted == true));
       allow delete: if signedIn() && (resource.data.senderId == request.auth.uid || admin());
     }
 
