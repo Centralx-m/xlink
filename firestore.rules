@@ -13,7 +13,7 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read: if signedIn();
+      allow read: if signedIn() && (self(userId) || admin() || !('privacy' in resource.data) || resource.data.privacy.profileVisibility == 'public' || (resource.data.privacy.profileVisibility == 'friends' && ((('followers' in resource.data) && request.auth.uid in resource.data.followers) || (('following' in resource.data) && request.auth.uid in resource.data.following))));
       allow create: if self(userId)
         && request.resource.data.uid == request.auth.uid
         && (!('role' in request.resource.data) || request.resource.data.role == 'user');
@@ -48,7 +48,7 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      allow read: if signedIn();
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || !('visibility' in resource.data) || resource.data.visibility == 'public' || (resource.data.visibility == 'friends' && request.auth.uid in get(/databases/$(database)/documents/users/$(resource.data.userId)).data.followers));
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.authorId == request.auth.uid
@@ -155,7 +155,8 @@ service cloud.firestore {
         && request.resource.data.senderId == request.auth.uid
         && request.resource.data.recipientId is string
         && request.resource.data.recipientId != request.auth.uid
-        && request.resource.data.status == 'pending';
+        && request.resource.data.status == 'pending'
+        && (!('privacy' in get(/databases/$(database)/documents/users/$(request.resource.data.recipientId)).data) || get(/databases/$(database)/documents/users/$(request.resource.data.recipientId)).data.privacy.allowFriendRequests != false);
       allow read: if signedIn() && (resource.data.senderId == request.auth.uid || resource.data.recipientId == request.auth.uid);
       allow update: if signedIn()
         && resource.data.recipientId == request.auth.uid
