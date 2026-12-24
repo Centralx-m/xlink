@@ -17,11 +17,11 @@ for (const file of files) {
   let html;
   try { html = readFileSync(file, 'utf8'); }
   catch (error) { console.error(file + ': ' + error.message); failures++; continue; }
-  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   for (let index = 0; index < scripts.length; index++) {
     const attributes = scripts[index][1] || '';
     const source = scripts[index][2] || '';
-    const isModule = /type\\s*=\\s*["']module["']/i.test(attributes);
+    const isModule = /type\s*=\s*["']module["']/i.test(attributes);
     const args = isModule ? ['--input-type=module', '--check'] : ['--check'];
     const result = spawnSync(process.execPath, args, { input: source, encoding: 'utf8' });
     if (result.status !== 0) {
