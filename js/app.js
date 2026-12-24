@@ -76,7 +76,7 @@ async function renderFriends() {
   } catch (error) { console.warn('Friend requests unavailable', error); requests.innerHTML = ''; }
   async function load(term = '') {
     try {
-      let q = query(collection(db, 'users'), orderBy('displayName'), limit(30));
+      let q = query(collection(db, 'users'), where('privacy.profileVisibility', '==', 'public'), orderBy('displayName'), limit(30));
       if (term.length > 1) q = query(collection(db, 'users'), where('displayName', '>=', term), where('displayName', '<=', term + '\uf8ff'), orderBy('displayName'), limit(20));
       const snap = await getDocs(q);
       const people = snap.docs.filter(item => item.id !== me?.uid);
@@ -225,7 +225,16 @@ async function renderCalls() {
 async function renderSettings() {
   const body = showPanel('Settings', 'Control your XLink experience.');
   const theme = localStorage.getItem('xlink-theme') || 'dark';
-  body.innerHTML = card('<strong>Appearance</strong><p style="font-size:12px;color:#aeb8c8;margin:8px 0">Choose your preferred display mode.</p><button data-action="theme-dark" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white">Dark mode</button><button data-action="theme-light" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white;margin-left:8px">Light mode</button><p style="font-size:11px;color:#9aa7b9;margin-top:8px">Current: ' + esc(theme) + '</p>');
+  const profile = await getUserData(getCurrentUser().uid);
+  const privacy = profile.data?.privacy || { profileVisibility: 'public', allowFriendRequests: true, showOnlineStatus: true };
+  body.innerHTML = card('<strong>Appearance</strong><p style="font-size:12px;color:#aeb8c8;margin:8px 0">Choose your preferred display mode.</p><button data-action="theme-dark" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white">Dark mode</button><button data-action="theme-light" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white;margin-left:8px">Light mode</button><p style="font-size:11px;color:#9aa7b9;margin-top:8px">Current: ' + esc(theme) + '</p><hr style="border-color:#31415a;margin:15px 0"><form id="xlPrivacyForm"><strong>Privacy</strong><label style="display:block;font-size:12px;margin-top:10px">Profile visibility<select name="profileVisibility" style="display:block;width:100%;padding:10px;margin-top:5px;background:#0b1728;color:white;border:1px solid #31415a;border-radius:10px"><option value="public" ' + (privacy.profileVisibility === 'public' ? 'selected' : '') + '>Public</option><option value="friends" ' + (privacy.profileVisibility === 'friends' ? 'selected' : '') + '>Friends only</option><option value="private" ' + (privacy.profileVisibility === 'private' ? 'selected' : '') + '>Private</option></select></label><label style="display:flex;gap:8px;align-items:center;font-size:12px;margin-top:12px"><input type="checkbox" name="allowFriendRequests" ' + (privacy.allowFriendRequests !== false ? 'checked' : '') + '> Allow friend requests</label><label style="display:flex;gap:8px;align-items:center;font-size:12px;margin-top:8px"><input type="checkbox" name="showOnlineStatus" ' + (privacy.showOnlineStatus !== false ? 'checked' : '') + '> Show online status</label><button type="submit" style="padding:10px 15px;border:0;border-radius:20px;background:#d8ad52;color:#101827;font-weight:800;margin-top:12px">Save privacy settings</button><p id="xlPrivacyStatus" style="font-size:11px;color:#d8ad52;margin-top:8px"></p></form>');
+  document.getElementById('xlPrivacyForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const nextPrivacy = { profileVisibility: String(form.get('profileVisibility')), allowFriendRequests: form.get('allowFriendRequests') === 'on', showOnlineStatus: form.get('showOnlineStatus') === 'on' };
+    try { await updateDoc(doc(db, 'users', getCurrentUser().uid), { privacy: nextPrivacy, updatedAt: serverTimestamp() }); document.getElementById('xlPrivacyStatus').textContent = 'Privacy settings saved.'; }
+    catch (error) { console.error('Privacy update failed', error); document.getElementById('xlPrivacyStatus').textContent = 'Could not save privacy settings.'; }
+  });
 }
 async function showUserProfile(userId) {
   const body = showPanel('Member profile', 'XLink community member.');
@@ -275,7 +284,10 @@ function init() {
   document.addEventListener('viewProfile', () => openTab('profile'));
   document.addEventListener('viewNotifications', () => renderNotifications());
   const current = getCurrentUser();
-  if (current) getUserData(current.uid).then(result => {
+  if (current) getUserData(current.uid).then(async result => {
+    if (!result.data?.privacy) {
+      await updateDoc(doc(db, 'users', current.uid), { privacy: { profileVisibility: 'public', allowFriendRequests: true, showOnlineStatus: true } });
+    }
     if (['admin', 'super_admin'].includes(result.data?.role)) {
       const adminLink = document.getElementById('tcAdminNav');
       if (adminLink) adminLink.style.display = 'flex';
