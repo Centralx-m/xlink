@@ -23,7 +23,9 @@ import {
   arrayUnion,
   arrayRemove,
   increment,
-  runTransaction
+  runTransaction,
+  writeBatch,
+  writeBatch
 } from '../firebase/config.js';
 
 // ============================================================
@@ -73,6 +75,7 @@ export function getPosts(userId, callbackOrLimit = () => {}, maybeLimit = 20) {
   const limitCount = typeof callbackOrLimit === 'number' ? callbackOrLimit : maybeLimit;
   const q = query(
     collection(db, 'posts'),
+    where('visibility', '==', 'public'),
     orderBy('createdAt', 'desc'),
     limit(limitCount)
   );
@@ -191,26 +194,23 @@ export async function deletePost(postId, userId) {
 // ============================================================
 export async function followUser(currentUserId, targetUserId) {
   try {
-    // Add to followers collection
-    const followerRef = doc(db, 'followers', `${targetUserId}_${currentUserId}`);
-    await setDoc(followerRef, {
-      followerId: currentUserId,
-      followingId: targetUserId,
+    if (!currentUserId || !targetUserId || currentUserId === targetUserId) throw new Error('Invalid member');
+    const pending = await getDocs(query(
+      collection(db, 'friendRequests'),
+      where('senderId', '==', currentUserId),
+      where('recipientId', '==', targetUserId),
+      where('status', '==', 'pending'),
+      limit(1)
+    ));
+    if (!pending.empty) return { success: true, pending: true };
+    const request = await addDoc(collection(db, 'friendRequests'), {
+      senderId: currentUserId,
+      senderName: currentUserId,
+      recipientId: targetUserId,
+      status: 'pending',
       createdAt: serverTimestamp()
     });
-    
-    // Update counts
-    const targetRef = doc(db, 'users', targetUserId);
-    await updateDoc(targetRef, {
-      followers: increment(1)
-    });
-    
-    const currentRef = doc(db, 'users', currentUserId);
-    await updateDoc(currentRef, {
-      following: increment(1)
-    });
-    
-    return { success: true };
+    return { success: true, pending: true, requestId: request.id };
   } catch (error) {
     return { success: false, error: error.message };
   }
@@ -221,19 +221,19 @@ export async function followUser(currentUserId, targetUserId) {
 // ============================================================
 export async function unfollowUser(currentUserId, targetUserId) {
   try {
-    const followerRef = doc(db, 'followers', `${targetUserId}_${currentUserId}`);
-    await deleteDoc(followerRef);
-    
-    const targetRef = doc(db, 'users', targetUserId);
-    await updateDoc(targetRef, {
-      followers: increment(-1)
-    });
-    
-    const currentRef = doc(db, 'users', currentUserId);
-    await updateDoc(currentRef, {
-      following: increment(-1)
-    });
-    
+    const requests = await getDocs(query(
+      collection(db, 'friendRequests'),
+      where('status', '==', 'accepted'),
+      where('senderId', 'in', [currentUserId, targetUserId]),
+      where('recipientId', 'in', [currentUserId, targetUserId])
+    ));
+    const batch = writeBatch(db);
+    requests.docs.filter(item => {
+      const data = item.data();
+      return (data.senderId === currentUserId && data.recipientId === targetUserId) ||
+        (data.senderId === targetUserId && data.recipientId === currentUserId);
+    }).forEach(item => batch.delete(item.ref));
+    await batch.commit();
     return { success: true };
   } catch (error) {
     return { success: false, error: error.message };
@@ -245,9 +245,8 @@ export async function unfollowUser(currentUserId, targetUserId) {
 // ============================================================
 export async function isFollowing(currentUserId, targetUserId) {
   try {
-    const followerRef = doc(db, 'followers', `${targetUserId}_${currentUserId}`);
-    const docSnap = await getDoc(followerRef);
-    return docSnap.exists();
+    const current = await getDoc(doc(db, 'users', currentUserId));
+    return current.exists() && (current.data().following || []).includes(targetUserId);
   } catch (error) {
     return false;
   }
