@@ -1,25 +1,10 @@
-import { getApps, initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
 import {
-  getFirestore, collection, addDoc, onSnapshot, query, orderBy, limit,
+  auth, db, storage,
+  collection, addDoc, onSnapshot, query, orderBy, limit,
   serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, getDocs, where, getDoc, setDoc, deleteDoc,
-  Timestamp
-} from 'firebase/firestore';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+  Timestamp, ref, uploadBytes, getDownloadURL
+} from './firebase/config.js';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyB19fKuMp_E2fXJeoPDK7EhUeTE80SIYnU",
-  authDomain: "tchat-26536.firebaseapp.com",
-  projectId: "tchat-26536",
-  storageBucket: "tchat-26536.firebasestorage.app",
-  messagingSenderId: "880145634022",
-  appId: "1:880145634022:web:38f3bbe5f60487075ae127",
-  measurementId: "G-Y1DTZ1CQ23"
-};
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const storage = getStorage(app);
 const root = document.getElementById('xlSocialHome');
 if (root) boot();
 
