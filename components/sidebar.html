@@ -275,16 +275,9 @@
                 closeSidebar();
 
                 const page = this.dataset.page;
-                document.dispatchEvent(new CustomEvent('navigate', { detail: { page } }));
-
-                if (page === 'profile' || page === 'settings') {
-                    alert(`👤 ${page.charAt(0).toUpperCase() + page.slice(1)} coming soon!`);
-                } else if (page === 'friends') {
-                    alert('👤 Friends list coming soon!');
-                } else if (page === 'groups') {
-                    alert('👥 Groups coming soon!');
-                } else if (page === 'calls') {
-                    alert('📞 Calls coming soon!');
+                const tabMap = { home: 'feed', feed: 'feed', friends: 'friends', groups: 'groups', calls: 'calls', chats: 'chats', messages: 'chats', profile: 'profile', settings: 'settings' };
+                if (tabMap[page]) {
+                    document.dispatchEvent(new CustomEvent('tabChange', { detail: { tab: tabMap[page] } }));
                 }
             });
         });
