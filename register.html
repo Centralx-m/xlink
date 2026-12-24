@@ -280,6 +280,7 @@
             getFirestore, 
             doc, 
             setDoc, 
+            getDoc,
             serverTimestamp 
         } from 'firebase/firestore';
 
@@ -437,7 +438,6 @@
                 const user = result.user;
 
                 // ─── Check if user document exists ───
-                import { getDoc } from 'firebase/firestore';
                 const userDoc = await getDoc(doc(db, 'users', user.uid));
 
                 if (!userDoc.exists()) {
