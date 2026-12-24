@@ -50,9 +50,7 @@ jobs:
         run: npx cap add android
 
       - name: Generate XLink launcher icons
-        run: |
-          npm install --no-save --no-package-lock sharp@0.34.5
-          node scripts/generate-android-icons.mjs
+        run: node scripts/generate-android-icons.mjs
 
       - name: Configure Android media permissions
         run: |
