@@ -1,6 +1,6 @@
 import { getCurrentUser, signOutUser, getUserData } from './auth.js';
 import {
-  db, collection, doc, getDocs, query, where, orderBy, limit, onSnapshot,
+  db, collection, doc, getDoc, getDocs, query, where, orderBy, limit, onSnapshot, arrayUnion,
   addDoc, serverTimestamp, updateDoc, updateProfile, deleteDoc, storage, ref, uploadBytes, getDownloadURL
 } from './firebase/config.js';
 import { createChat, listenToChats, listenToMessages, sendMessage } from './chat.js';
@@ -113,7 +113,7 @@ async function renderGroups() {
     const list = document.getElementById('xlGroupList');
     list.innerHTML = snap.empty ? card('You have not joined a group yet. Create one to start a community.') : snap.docs.map(item => {
       const g = item.data();
-      return card('<div style="font-size:24px">' + esc(g.icon || '👥') + '</div><strong>' + esc(g.name || 'Community') + '</strong><p style="font-size:12px;color:#aeb8c8;margin-top:6px">' + esc(g.description || '') + '</p><small style="color:#d8ad52">' + (g.members?.length || 0) + ' members</small>');
+      return card('<div style="font-size:24px">' + esc(g.icon || '👥') + '</div><strong>' + esc(g.name || 'Community') + '</strong><p style="font-size:12px;color:#aeb8c8;margin-top:6px">' + esc(g.description || '') + '</p><small style="color:#d8ad52">' + (g.members?.length || 0) + ' members</small><div>' + actionButton('Open group chat', 'group-chat', item.id) + actionButton('Invite member', 'invite-member', item.id) + '</div>');
     }).join('');
   } catch (error) {
     console.error('Groups load failed', error);
@@ -391,6 +391,31 @@ function init() {
       localStorage.setItem('xlink-theme', theme);
       document.body.className = 'theme-' + theme;
       await renderSettings();
+    }
+    if (action === 'group-chat') {
+      try {
+        const snap = await getDoc(doc(db, 'groups', value));
+        if (!snap.exists()) throw new Error('Group not found');
+        const group = snap.data();
+        const members = (group.members || []).filter(id => id !== getCurrentUser().uid);
+        if (!members.length) { alert('Invite members to this group before starting its group chat.'); return; }
+        const result = await createChat(members, 'group', group.name || 'XLink Group');
+        if (!result.success) throw new Error(result.error);
+        activeChatId = result.chatId;
+        activeChatParticipantId = null;
+        activeChatName = group.name || 'XLink Group';
+        window.tcChatView?.openChat(result.chatId, { name: activeChatName });
+      } catch (error) { console.error('Group chat failed', error); alert(error.message || 'Could not open group chat.'); }
+    }
+    if (action === 'invite-member') {
+      const username = window.prompt('Enter the XLink username of the member to invite:');
+      if (!username) return;
+      try {
+        const matches = await getDocs(query(collection(db, 'users'), where('username', '==', username.trim()), where('privacy.profileVisibility', '==', 'public'), limit(1)));
+        if (matches.empty) { alert('No public member found with that username.'); return; }
+        await updateDoc(doc(db, 'groups', value), { members: arrayUnion(matches.docs[0].id) });
+        await renderGroups();
+      } catch (error) { console.error('Group invite failed', error); alert('Could not invite this member.'); }
     }
     if (action === 'new-group') document.dispatchEvent(new CustomEvent('newGroup'));
     if (action === 'user') showUserProfile(value);
