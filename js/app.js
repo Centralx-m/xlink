@@ -5,6 +5,7 @@ import {
 } from './firebase/config.js';
 import { createChat, listenToChats, listenToMessages, sendMessage } from './chat.js';
 import './calls.js';
+import { requestNotificationPermission, registerServiceWorker, showLocalNotification } from './notifications.js';
 
 const panelId = 'xlAppPanel';
 let activeChatId = null;
@@ -227,7 +228,7 @@ async function renderSettings() {
   const theme = localStorage.getItem('xlink-theme') || 'dark';
   const profile = await getUserData(getCurrentUser().uid);
   const privacy = profile.data?.privacy || { profileVisibility: 'public', allowFriendRequests: true, showOnlineStatus: true };
-  body.innerHTML = card('<strong>Appearance</strong><p style="font-size:12px;color:#aeb8c8;margin:8px 0">Choose your preferred display mode.</p><button data-action="theme-dark" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white">Dark mode</button><button data-action="theme-light" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white;margin-left:8px">Light mode</button><p style="font-size:11px;color:#9aa7b9;margin-top:8px">Current: ' + esc(theme) + '</p><hr style="border-color:#31415a;margin:15px 0"><form id="xlPrivacyForm"><strong>Privacy</strong><label style="display:block;font-size:12px;margin-top:10px">Profile visibility<select name="profileVisibility" style="display:block;width:100%;padding:10px;margin-top:5px;background:#0b1728;color:white;border:1px solid #31415a;border-radius:10px"><option value="public" ' + (privacy.profileVisibility === 'public' ? 'selected' : '') + '>Public</option><option value="friends" ' + (privacy.profileVisibility === 'friends' ? 'selected' : '') + '>Friends only</option><option value="private" ' + (privacy.profileVisibility === 'private' ? 'selected' : '') + '>Private</option></select></label><label style="display:flex;gap:8px;align-items:center;font-size:12px;margin-top:12px"><input type="checkbox" name="allowFriendRequests" ' + (privacy.allowFriendRequests !== false ? 'checked' : '') + '> Allow friend requests</label><label style="display:flex;gap:8px;align-items:center;font-size:12px;margin-top:8px"><input type="checkbox" name="showOnlineStatus" ' + (privacy.showOnlineStatus !== false ? 'checked' : '') + '> Show online status</label><button type="submit" style="padding:10px 15px;border:0;border-radius:20px;background:#d8ad52;color:#101827;font-weight:800;margin-top:12px">Save privacy settings</button><p id="xlPrivacyStatus" style="font-size:11px;color:#d8ad52;margin-top:8px"></p></form>');
+  body.innerHTML = card('<strong>Notifications</strong><p style="font-size:12px;color:#aeb8c8;margin:8px 0">Allow this device to show XLink alerts while the app is open.</p><button data-action="enable-notifications" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white">Enable notifications</button><hr style="border-color:#31415a;margin:15px 0"><strong>Appearance</strong><p style="font-size:12px;color:#aeb8c8;margin:8px 0">Choose your preferred display mode.</p><button data-action="theme-dark" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white">Dark mode</button><button data-action="theme-light" style="padding:10px;border-radius:10px;border:1px solid #d8ad52;background:#14243b;color:white;margin-left:8px">Light mode</button><p style="font-size:11px;color:#9aa7b9;margin-top:8px">Current: ' + esc(theme) + '</p><hr style="border-color:#31415a;margin:15px 0"><form id="xlPrivacyForm"><strong>Privacy</strong><label style="display:block;font-size:12px;margin-top:10px">Profile visibility<select name="profileVisibility" style="display:block;width:100%;padding:10px;margin-top:5px;background:#0b1728;color:white;border:1px solid #31415a;border-radius:10px"><option value="public" ' + (privacy.profileVisibility === 'public' ? 'selected' : '') + '>Public</option><option value="friends" ' + (privacy.profileVisibility === 'friends' ? 'selected' : '') + '>Friends only</option><option value="private" ' + (privacy.profileVisibility === 'private' ? 'selected' : '') + '>Private</option></select></label><label style="display:flex;gap:8px;align-items:center;font-size:12px;margin-top:12px"><input type="checkbox" name="allowFriendRequests" ' + (privacy.allowFriendRequests !== false ? 'checked' : '') + '> Allow friend requests</label><label style="display:flex;gap:8px;align-items:center;font-size:12px;margin-top:8px"><input type="checkbox" name="showOnlineStatus" ' + (privacy.showOnlineStatus !== false ? 'checked' : '') + '> Show online status</label><button type="submit" style="padding:10px 15px;border:0;border-radius:20px;background:#d8ad52;color:#101827;font-weight:800;margin-top:12px">Save privacy settings</button><p id="xlPrivacyStatus" style="font-size:11px;color:#d8ad52;margin-top:8px"></p></form>');
   document.getElementById('xlPrivacyForm').addEventListener('submit', async e => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
@@ -275,10 +276,15 @@ function renderMessages(messages) {
 function init() {
   document.addEventListener('tabChange', e => openTab(e.detail?.tab || 'feed'));
   const me = getCurrentUser();
+  registerServiceWorker().catch(error => console.warn('Service worker registration failed', error));
   if (me) {
     onSnapshot(query(collection(db, 'notifications'), where('userId', '==', me.uid), where('read', '==', false)), snap => {
       const badge = document.getElementById('tcNotificationBadge');
       if (badge) { badge.textContent = String(snap.size > 99 ? '99+' : snap.size); badge.style.display = snap.size ? 'block' : 'none'; }
+      snap.docChanges().filter(change => change.type === 'added').forEach(change => {
+        const notification = change.doc.data();
+        if (document.visibilityState === 'hidden') showLocalNotification('XLink', notification.message || 'You have a new notification.');
+      });
     }, error => console.warn('Notification badge unavailable', error));
   }
   document.addEventListener('viewProfile', () => openTab('profile'));
@@ -385,6 +391,10 @@ function init() {
         await updateDoc(doc(db, 'reports', reportId), { status: 'resolved', reviewedBy: getCurrentUser().uid, reviewedAt: serverTimestamp() });
         await renderAdmin();
       } catch (error) { console.error('Moderation removal failed', error); alert('Could not remove the post.'); }
+    }
+    if (action === 'enable-notifications') {
+      const granted = await requestNotificationPermission();
+      alert(granted ? 'XLink notifications are enabled on this device.' : 'Notification permission was not granted.');
     }
     if (action === 'read-notification') {
       try { await updateDoc(doc(db, 'notifications', value), { read: true, readAt: serverTimestamp() }); await renderNotifications(); }
