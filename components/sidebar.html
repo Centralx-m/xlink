@@ -224,6 +224,7 @@
         <span class="nav-label">Social</span>
         <button class="nav-item" data-page="notifications"><span class="ni-icon">🔔</span> Notifications <span class="ni-badge red">0</span></button>
         <button class="nav-item" data-page="friends"><span class="ni-icon">👤</span> Friends</button>
+        <button class="nav-item" data-page="admin" id="tcAdminNav" style="display:none"><span class="ni-icon">🛡️</span> Admin Console</button>
 
         <span class="nav-label">Settings</span>
         <button class="nav-item" data-page="profile"><span class="ni-icon">⚙️</span> Profile</button>
@@ -275,7 +276,7 @@
                 closeSidebar();
 
                 const page = this.dataset.page;
-                const tabMap = { home: 'feed', feed: 'feed', friends: 'friends', groups: 'groups', calls: 'calls', chats: 'chats', messages: 'chats', profile: 'profile', settings: 'settings' };
+                const tabMap = { home: 'feed', feed: 'feed', friends: 'friends', groups: 'groups', calls: 'calls', chats: 'chats', messages: 'chats', notifications: 'notifications', admin: 'admin', profile: 'profile', settings: 'settings' };
                 if (tabMap[page]) {
                     document.dispatchEvent(new CustomEvent('tabChange', { detail: { tab: tabMap[page] } }));
                 }
