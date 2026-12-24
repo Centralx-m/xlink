@@ -110,6 +110,7 @@ try {
   await assertSucceeds(uploadString(ref(aliceStorage, 'profiles/alice/photo.jpg'), 'image-bytes', 'raw', { contentType: 'image/jpeg' }));
   await assertFails(uploadString(ref(bobStorage, 'profiles/alice/photo.jpg'), 'bad-image', 'raw', { contentType: 'image/jpeg' }));
   await assertSucceeds(uploadString(ref(bobStorage, 'posts/public-post/photo.jpg'), 'public-image', 'raw', { contentType: 'image/jpeg' }));
+  await assertSucceeds(uploadString(ref(aliceStorage, 'posts/private-post/private.jpg'), 'private-image', 'raw', { contentType: 'image/jpeg' }));
   await assertSucceeds(getBytes(ref(aliceStorage, 'posts/public-post/photo.jpg')));
   await assertFails(getBytes(ref(bobStorage, 'posts/private-post/private.jpg')));
 
