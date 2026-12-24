@@ -1,7 +1,7 @@
 import { getCurrentUser, signOutUser, getUserData } from './auth.js';
 import {
   db, collection, doc, getDocs, query, where, orderBy, limit, onSnapshot,
-  addDoc, serverTimestamp, updateDoc, updateProfile
+  addDoc, serverTimestamp, updateDoc, updateProfile, storage, ref, uploadBytes, getDownloadURL
 } from './firebase/config.js';
 import { createChat, listenToChats, listenToMessages, sendMessage } from './chat.js';
 
@@ -212,7 +212,8 @@ function renderMessages(messages) {
   area.innerHTML = messages.map(message => {
     const mine = message.senderId === uid;
     const time = message.createdAt?.toDate ? message.createdAt.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-    return '<div style="display:flex;justify-content:' + (mine ? 'flex-end' : 'flex-start') + ';margin:7px 0"><div style="max-width:82%;padding:10px 13px;border-radius:14px;background:' + (mine ? '#5c4822' : '#172943') + ';color:#fff"><div style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(message.content || '') + '</div><small style="display:block;text-align:right;color:#c2b48e;margin-top:5px">' + esc(time) + '</small></div></div>';
+    const media = message.mediaURL ? (String(message.type || '').startsWith('image/') ? '<img src="' + esc(message.mediaURL) + '" alt="Shared image" style="max-width:100%;border-radius:10px">' : (String(message.type || '').startsWith('video/') ? '<video controls playsinline src="' + esc(message.mediaURL) + '" style="max-width:100%;border-radius:10px"></video>' : '<a href="' + esc(message.mediaURL) + '" target="_blank" rel="noopener" style="color:#f0d080">Open attachment</a>')) : '';
+    return '<div style="display:flex;justify-content:' + (mine ? 'flex-end' : 'flex-start') + ';margin:7px 0"><div style="max-width:82%;padding:10px 13px;border-radius:14px;background:' + (mine ? '#5c4822' : '#172943') + ';color:#fff">' + media + '<div style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(message.content || '') + '</div><small style="display:block;text-align:right;color:#c2b48e;margin-top:5px">' + esc(time) + '</small></div></div>';
   }).join('');
   area.scrollTop = area.scrollHeight;
 }
@@ -243,6 +244,23 @@ function init() {
     activeChatId = null;
     if (stopMessages) stopMessages();
     stopMessages = null;
+  });
+  document.addEventListener('sendChatMedia', async e => {
+    const file = e.detail?.file;
+    if (!activeChatId || !file) return;
+    if (file.size > 20 * 1024 * 1024) { alert('Attachments must be 20 MB or smaller.'); return; }
+    if (!/^(image|video)\\//.test(file.type) && file.type !== 'application/pdf') { alert('Only images, videos and PDF files are supported.'); return; }
+    try {
+      const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'attachment';
+      const objectRef = ref(storage, 'chats/' + activeChatId + '/' + Date.now() + '_' + cleanName);
+      await uploadBytes(objectRef, file, { contentType: file.type });
+      const url = await getDownloadURL(objectRef);
+      const result = await sendMessage(activeChatId, file.name, file.type, url);
+      if (!result.success) alert('Attachment could not be sent: ' + result.error);
+    } catch (error) {
+      console.error('Chat attachment failed', error);
+      alert('Attachment upload failed. Check Storage permissions and connection.');
+    }
   });
   document.addEventListener('sendChatMessage', async e => {
     if (!activeChatId) return;
