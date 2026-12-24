@@ -1,0 +1,8 @@
+{
+  "appId": "site.taagc.xlink",
+  "appName": "XLink",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
