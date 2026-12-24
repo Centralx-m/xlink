@@ -58,13 +58,41 @@
             min-height: 100vh;
             background: var(--tc-primary);
         }
+        #loadingContainer { gap: 12px; }
         #loadingContainer .loader {
-            width: 40px;
-            height: 40px;
-            border: 3px solid var(--tc-border);
-            border-top-color: var(--tc-accent);
+            width: 104px;
+            height: 104px;
+            border: 3px solid rgba(216,173,82,.35);
+            border-top-color: #36a9ff;
+            border-right-color: #e8c66f;
             border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            animation: spin 2.2s linear infinite;
+            position: relative;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 24px rgba(38,145,255,.18), inset 0 0 18px rgba(216,173,82,.10);
+        }
+        #loadingContainer .loader::after {
+            content: "X";
+            width: 78px;
+            height: 78px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #f1d17b;
+            font-size: 40px;
+            font-weight: 900;
+            letter-spacing: -4px;
+            text-shadow: 0 0 14px rgba(216,173,82,.6);
+            border: 1px solid rgba(255,255,255,.18);
+            background: radial-gradient(circle at 35% 25%, #183e70, #071224 72%);
+        }
+        #loadingContainer .loading-text {
+            color: #e9c66e;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 12px rgba(216,173,82,.3);
         }
         @keyframes spin {
             to { transform: rotate(360deg); }
@@ -109,6 +137,16 @@
             min-width: 52px;
         }
         .bottom-nav .nav-item .nav-icon { font-size: 22px; transition: transform 0.2s; }
+        .bottom-nav .nav-item.nav-brand-item { margin-top: -17px; gap: 0; }
+        .bottom-nav .nav-brand-mark {
+            width: 48px; height: 48px; display: grid; place-items: center;
+            border-radius: 50%; border: 2px solid #e7bd60;
+            color: #f4d57f; font-size: 27px; font-weight: 900;
+            background: radial-gradient(circle at 35% 25%, #174b83, #071224 72%);
+            box-shadow: 0 0 16px rgba(38,145,255,.32), 0 0 12px rgba(216,173,82,.25);
+            text-shadow: 0 0 10px rgba(216,173,82,.55);
+        }
+        .bottom-nav .nav-item.nav-brand-item .nav-label { color: #e9c66e; font-weight: 800; }
         .bottom-nav .nav-item .nav-label { font-size: 9px; font-weight: 500; letter-spacing: 0.3px; text-transform: uppercase; }
         .bottom-nav .nav-item:hover { color: var(--tc-white); }
         .bottom-nav .nav-item:active .nav-icon { transform: scale(0.9); }
@@ -179,7 +217,7 @@
             <nav class="bottom-nav" aria-label="Main navigation">
                 <button class="nav-item active" data-tab="feed"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></button>
                 <button class="nav-item" data-tab="friends"><span class="nav-icon">♧</span><span class="nav-label">Friends</span></button>
-                <button class="nav-item" data-tab="videos"><span class="nav-icon">▷</span><span class="nav-label">Videos</span></button>
+                <button class="nav-item nav-brand-item" data-tab="feed" aria-label="XLink Home"><span class="nav-brand-mark">X</span><span class="nav-label">XLink</span></button>
                 <button class="nav-item" data-tab="groups"><span class="nav-icon">▦</span><span class="nav-label">Groups</span></button>
                 <button class="nav-item" data-tab="chats"><span class="nav-icon">✉</span><span class="nav-label">Messages</span><span class="nav-badge" id="chatBadge">0</span></button>
                 <button class="nav-item" data-tab="profile"><span class="nav-icon">◉</span><span class="nav-label">Profile</span></button>
