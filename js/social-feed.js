@@ -2,7 +2,7 @@ import { getApps, initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy,
-  serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove
+  serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, limit
 } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -53,7 +53,7 @@ function boot() {
     publish.disabled = true; status.textContent = 'Publishing…';
     try {
       await addDoc(collection(db, 'posts'), {
-        text, authorId: auth.currentUser.uid, authorName: displayName,
+        text, userId: auth.currentUser.uid, authorId: auth.currentUser.uid, authorName: displayName,
         authorPhoto: auth.currentUser.photoURL || '', createdAt: serverTimestamp(),
         likes: [], commentCount: 0, visibility: 'public'
       });
@@ -63,7 +63,7 @@ function boot() {
       status.textContent = 'Could not publish. Check your connection and Firestore permissions.';
     } finally { publish.disabled = false; }
   });
-  const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
+  const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(50));
   onSnapshot(postsQuery, snapshot => {
     if (snapshot.empty) {
       feed.innerHTML = '<div class="xl-empty"><div class="xl-empty-icon">✦</div><strong>Your feed starts here</strong><p>Share your first update or connect with people to see what they post.</p></div>';
@@ -99,7 +99,7 @@ function boot() {
       comment.disabled = true;
       try {
         await addDoc(collection(db, 'posts', id, 'comments'), {
-          text: value, authorId: auth.currentUser.uid, authorName: displayName, createdAt: serverTimestamp()
+          text: value, userId: auth.currentUser.uid, authorId: auth.currentUser.uid, authorName: displayName, createdAt: serverTimestamp()
         });
         field.value = ''; status.textContent = 'Comment posted.';
       } catch (err) { console.error(err); status.textContent = 'Comment could not be saved.'; }
