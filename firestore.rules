@@ -18,9 +18,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && (!('role' in request.resource.data) || request.resource.data.role == 'user');
       allow update: if self(userId)
-        && request.resource.data.role == resource.data.role
-        && request.resource.data.balance == resource.data.balance
-        && request.resource.data.totalEarned == resource.data.totalEarned;
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'role', 'balance', 'totalEarned', 'admin', 'permissions']);
       allow delete: if self(userId) || admin();
     }
 
