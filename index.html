@@ -313,11 +313,20 @@
                 appContainer.style.display = 'flex';
                 
                 // Load main app
-                await import('./js/app.js');
-                await import('./js/social-feed.js');
-                const ads = await import('./js/admob.bundle.js');
-                ads.startXLinkAds();
-                console.log('🚀 XLink Social Network loaded');
+                try {
+                    await import('./js/app.js');
+                    await import('./js/social-feed.js');
+                    console.log('🚀 XLink Social Network loaded');
+                } catch (startupError) {
+                    console.error('XLink application startup failed:', startupError);
+                    appContainer.style.display = 'none';
+                    loadingContainer.style.display = 'flex';
+                    const message = loadingContainer.querySelector('.loading-text');
+                    if (message) message.textContent = 'XLink could not start. Please try again after an update.';
+                }
+
+                // AdMob is deliberately disabled in this diagnostic build.
+                // A native ad-plugin failure must not prevent the social app from opening.
                 
             } else {
                 // ─── User is not authenticated ───
