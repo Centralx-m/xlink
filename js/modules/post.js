@@ -33,13 +33,16 @@ export async function createPost(userId, content, images = [], privacy = 'public
   try {
     const postData = {
       userId: userId,
+      authorId: userId,
+      authorName: userId,
+      text: content,
       content: content,
       images: images,
       privacy: privacy, // 'public', 'friends', 'private'
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-      likes: 0,
-      comments: 0,
+      likes: [],
+      commentCount: 0,
       shares: 0,
       saves: 0,
       likedBy: [],
@@ -86,29 +89,14 @@ export function getPosts(userId, limitCount = 20) {
 export async function likePost(postId, userId) {
   try {
     const postRef = doc(db, 'posts', postId);
-    
     await runTransaction(db, async (transaction) => {
       const postDoc = await transaction.get(postRef);
-      if (!postDoc.exists()) return;
-      
-      const data = postDoc.data();
-      const liked = data.likedBy?.includes(userId) || false;
-      
-      if (liked) {
-        // Unlike
-        transaction.update(postRef, {
-          likes: increment(-1),
-          likedBy: arrayRemove(userId)
-        });
-      } else {
-        // Like
-        transaction.update(postRef, {
-          likes: increment(1),
-          likedBy: arrayUnion(userId)
-        });
-      }
+      if (!postDoc.exists()) throw new Error('Post not found');
+      const likes = Array.isArray(postDoc.data().likes) ? postDoc.data().likes : [];
+      transaction.update(postRef, {
+        likes: likes.includes(userId) ? arrayRemove(userId) : arrayUnion(userId)
+      });
     });
-    
     return { success: true };
   } catch (error) {
     return { success: false, error: error.message };
@@ -120,29 +108,11 @@ export async function likePost(postId, userId) {
 // ============================================================
 export async function savePost(postId, userId) {
   try {
-    const postRef = doc(db, 'posts', postId);
-    
-    await runTransaction(db, async (transaction) => {
-      const postDoc = await transaction.get(postRef);
-      if (!postDoc.exists()) return;
-      
-      const data = postDoc.data();
-      const saved = data.savedBy?.includes(userId) || false;
-      
-      if (saved) {
-        transaction.update(postRef, {
-          saves: increment(-1),
-          savedBy: arrayRemove(userId)
-        });
-      } else {
-        transaction.update(postRef, {
-          saves: increment(1),
-          savedBy: arrayUnion(userId)
-        });
-      }
-    });
-    
-    return { success: true };
+    const saveRef = doc(db, 'posts', postId, 'saves', userId);
+    const existing = await getDoc(saveRef);
+    if (existing.exists()) await deleteDoc(saveRef);
+    else await setDoc(saveRef, { userId, createdAt: serverTimestamp() });
+    return { success: true, saved: !existing.exists() };
   } catch (error) {
     return { success: false, error: error.message };
   }
@@ -153,15 +123,10 @@ export async function savePost(postId, userId) {
 // ============================================================
 export async function sharePost(postId, userId) {
   try {
-    const postRef = doc(db, 'posts', postId);
-    await updateDoc(postRef, {
-      shares: increment(1),
-      sharedBy: arrayUnion(userId)
+    await setDoc(doc(db, 'posts', postId, 'shares', userId), {
+      userId,
+      createdAt: serverTimestamp()
     });
-    
-    // Create a share notification
-    // (implement notification system)
-    
     return { success: true };
   } catch (error) {
     return { success: false, error: error.message };
@@ -173,23 +138,14 @@ export async function sharePost(postId, userId) {
 // ============================================================
 export async function addComment(postId, userId, comment, userName, userPhoto) {
   try {
-    const commentsRef = collection(db, 'posts', postId, 'comments');
-    await addDoc(commentsRef, {
-      userId: userId,
-      userName: userName,
+    await addDoc(collection(db, 'posts', postId, 'comments'), {
+      userId,
+      authorId: userId,
+      authorName: userName || 'XLink Member',
       userPhoto: userPhoto || null,
-      comment: comment,
-      createdAt: serverTimestamp(),
-      likes: 0,
-      likedBy: []
+      text: comment,
+      createdAt: serverTimestamp()
     });
-    
-    // Update post comment count
-    const postRef = doc(db, 'posts', postId);
-    await updateDoc(postRef, {
-      comments: increment(1)
-    });
-    
     return { success: true };
   } catch (error) {
     return { success: false, error: error.message };
