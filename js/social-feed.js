@@ -147,7 +147,7 @@ function boot() {
     }
   });
 
-  const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(50));
+  const postsQuery = query(collection(db, 'posts'), where('visibility', '==', 'public'), orderBy('createdAt', 'desc'), limit(50));
   onSnapshot(postsQuery, snapshot => {
     if (snapshot.empty) {
       feed.innerHTML = '<div class="xl-empty"><div class="xl-empty-icon">✦</div><strong>Your feed starts here</strong><p>Share your first update or connect with people to see what they post.</p></div>';
@@ -188,6 +188,7 @@ function boot() {
       try {
         const peopleQuery = query(
           collection(db, 'users'),
+          where('privacy.profileVisibility', '==', 'public'),
           where('displayName', '>=', term),
           where('displayName', '<=', term + '\uf8ff'),
           orderBy('displayName'),
