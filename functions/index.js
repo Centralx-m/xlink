@@ -48,7 +48,8 @@ exports.onNewPost = functions.firestore
     .document('posts/{postId}')
     .onCreate(async (snap, context) => {
         const post = snap.data();
-        const { userId, content } = post;
+        const userId = post.userId;
+        const content = String(post.text || post.content || '');
 
         try {
             const userDoc = await db.collection('users').doc(userId).get();
@@ -79,37 +80,29 @@ exports.onNewPost = functions.firestore
 
 // ─── On New Comment ───
 exports.onNewComment = functions.firestore
-    .document('posts/{postId}')
-    .onUpdate(async (change, context) => {
-        const before = change.before.data();
-        const after = change.after.data();
-        
-        const oldComments = before.comments || [];
-        const newComments = after.comments || [];
-        
-        if (newComments.length === oldComments.length) return;
-        
-        const newComment = newComments[newComments.length - 1];
-        if (!newComment) return;
-
+    .document('posts/{postId}/comments/{commentId}')
+    .onCreate(async (snap, context) => {
+        const comment = snap.data();
         try {
-            const post = after;
+            const postSnap = await db.collection('posts').doc(context.params.postId).get();
+            if (!postSnap.exists) return;
+            const post = postSnap.data();
+            const commenterId = comment.userId || comment.authorId;
             const postOwnerId = post.userId;
-            const commenterId = newComment.userId;
-            
-            if (commenterId === postOwnerId) return;
-
+            if (!postOwnerId || !commenterId || commenterId === postOwnerId) return;
+            const commenter = await db.collection('users').doc(commenterId).get();
+            const commenterName = commenter.data()?.displayName || comment.authorName || 'Someone';
+            const text = String(comment.text || comment.comment || '');
             await db.collection('notifications').add({
                 userId: postOwnerId,
                 fromId: commenterId,
-                fromName: newComment.userName || 'Someone',
+                fromName: commenterName,
                 type: 'comment',
                 postId: context.params.postId,
-                message: `${newComment.userName || 'Someone'} commented: ${newComment.text.slice(0, 50)}${newComment.text.length > 50 ? '...' : ''}`,
+                message: commenterName + ' commented: ' + text.slice(0, 50),
                 read: false,
                 createdAt: admin.firestore.FieldValue.serverTimestamp()
             });
-
         } catch (error) {
             console.error('❌ Comment notification error:', error);
         }
