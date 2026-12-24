@@ -2,7 +2,7 @@ import { getApps, initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy, limit,
-  serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, getDocs, where,
+  serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, getDocs, where, getDoc, setDoc, deleteDoc,
   Timestamp
 } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -217,6 +217,7 @@ function boot() {
     const like = e.target.closest('[data-like]');
     const share = e.target.closest('[data-share]');
     const comment = e.target.closest('[data-comment]');
+    const save = e.target.closest('[data-save]');
     if (like) {
       if (!auth.currentUser) return;
       const postRef = doc(db, 'posts', like.dataset.like);
@@ -224,6 +225,15 @@ function boot() {
       try {
         await updateDoc(postRef, { likes: liked ? arrayRemove(auth.currentUser.uid) : arrayUnion(auth.currentUser.uid) });
       } catch (err) { console.error(err); setStatus('Like could not be saved.'); }
+    }
+    if (save) {
+      if (!auth.currentUser) return;
+      const savedRef = doc(db, 'posts', save.dataset.save, 'saves', auth.currentUser.uid);
+      try {
+        const existing = await getDoc(savedRef);
+        if (existing.exists()) { await deleteDoc(savedRef); save.textContent = '⌑ Save'; }
+        else { await setDoc(savedRef, { userId: auth.currentUser.uid, createdAt: serverTimestamp() }); save.textContent = '✓ Saved'; }
+      } catch (error) { console.error('Save post failed', error); setStatus('Could not save this post.'); }
     }
     if (share) {
       const url = location.origin + location.pathname + '#post-' + share.dataset.share;
@@ -266,6 +276,6 @@ function renderPost(id, post, uid) {
   return '<article class="xl-post" id="post-' + safe(id) + '">' +
     '<header class="xl-post-head"><div class="xl-avatar">' + safe(initials(name)) + '</div><div class="xl-author"><strong>' + safe(name) + (post.authorId === 'taagc-official' ? ' <span class="xl-verified">✓</span>' : '') + '</strong><small>' + safe(date) + ' · 🌐 Public</small></div><button class="xl-more" aria-label="More options">•••</button></header>' +
     (post.text ? '<p class="xl-post-copy">' + safe(post.text) + '</p>' : '') + media +
-    '<footer class="xl-actions"><button data-like="' + safe(id) + '" data-liked="' + !!liked + '" class="' + (liked ? 'is-liked' : '') + '">♥ <span>' + likes.length + '</span> Like</button><button type="button" data-focus-comment="' + safe(id) + '">▢ Comment</button><button data-share="' + safe(id) + '">↗ Share</button></footer>' +
+    '<footer class="xl-actions"><button data-like="' + safe(id) + '" data-liked="' + !!liked + '" class="' + (liked ? 'is-liked' : '') + '">♥ <span>' + likes.length + '</span> Like</button><button type="button" data-focus-comment="' + safe(id) + '">▢ Comment</button><button data-share="' + safe(id) + '">↗ Share</button><button data-save="' + safe(id) + '">⌑ Save</button></footer>' +
     '<div class="xl-comment-box"><input data-comment-input="' + safe(id) + '" placeholder="Write a comment…" maxlength="500" aria-label="Write a comment"><button data-comment="' + safe(id) + '">Send</button></div></article>';
 }
