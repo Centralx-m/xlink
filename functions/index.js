@@ -210,6 +210,27 @@ exports.onFriendRequestAccepted = functions.firestore
         }
     });
 
+exports.onFriendRequestDeleted = functions.firestore
+    .document('friendRequests/{requestId}')
+    .onDelete(async (snap) => {
+        const request = snap.data();
+        if (request.status !== 'accepted' || !request.senderId || !request.recipientId) return;
+        try {
+            const batch = db.batch();
+            batch.set(db.collection('users').doc(request.senderId), {
+                following: admin.firestore.FieldValue.arrayRemove(request.recipientId),
+                followers: admin.firestore.FieldValue.arrayRemove(request.recipientId)
+            }, { merge: true });
+            batch.set(db.collection('users').doc(request.recipientId), {
+                following: admin.firestore.FieldValue.arrayRemove(request.senderId),
+                followers: admin.firestore.FieldValue.arrayRemove(request.senderId)
+            }, { merge: true });
+            await batch.commit();
+        } catch (error) {
+            console.error('❌ Friend removal update failed:', error);
+        }
+    });
+
 // ─── User Status ───
 exports.onUserStatusChange = functions.firestore
     .document('users/{userId}')
