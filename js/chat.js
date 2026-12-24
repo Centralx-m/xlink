@@ -22,7 +22,8 @@ import {
   arrayUnion,
   arrayRemove,
   increment,
-  runTransaction
+  runTransaction,
+  writeBatch
 } from './firebase/config.js';
 import { getCurrentUser } from './auth.js';
 
@@ -55,11 +56,8 @@ export async function createChat(participantIds, type = 'direct', groupName = ''
     }
 
     const docRef = await addDoc(collection(db, 'chats'), chatData);
-    for (const uid of [currentUser.uid, ...participantIds]) {
-      await updateDoc(doc(db, 'users', uid), {
-        chats: arrayUnion(docRef.id)
-      });
-    }
+    // Chat membership is indexed on the chat document itself; do not write
+    // into another participant's private user document.
 
     return { success: true, chatId: docRef.id };
   } catch (error) {
@@ -72,7 +70,6 @@ async function findExistingDirectChat(userId1, userId2) {
   try {
     const q = query(
       collection(db, 'chats'),
-      where('type', '==', 'direct'),
       where('participants', 'array-contains', userId1)
     );
     const snapshot = await getDocs(q);
@@ -171,7 +168,7 @@ export async function markAllAsRead(chatId) {
 
     const q = query(collection(db, 'messages'), where('chatId', '==', chatId));
     const snapshot = await getDocs(q);
-    const batch = db.batch();
+    const batch = writeBatch(db);
     snapshot.forEach((doc) => {
       const data = doc.data();
       if (!data.readBy?.includes(currentUser.uid)) {
