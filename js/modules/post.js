@@ -67,20 +67,18 @@ export async function createPost(userId, content, images = [], privacy = 'public
 // ============================================================
 // GET POSTS (Feed)
 // ============================================================
-export function getPosts(userId, limitCount = 20) {
+export function getPosts(userId, callbackOrLimit = () => {}, maybeLimit = 20) {
+  const callback = typeof callbackOrLimit === 'function' ? callbackOrLimit : () => {};
+  const limitCount = typeof callbackOrLimit === 'number' ? callbackOrLimit : maybeLimit;
   const q = query(
     collection(db, 'posts'),
     orderBy('createdAt', 'desc'),
     limit(limitCount)
   );
-  
-  return onSnapshot(q, (snapshot) => {
-    const posts = [];
-    snapshot.forEach((doc) => {
-      posts.push({ id: doc.id, ...doc.data() });
-    });
-    return posts;
-  });
+  return onSnapshot(q, snapshot => {
+    const posts = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    callback(posts);
+  }, error => console.error('Post feed listener failed:', error));
 }
 
 // ============================================================
@@ -155,19 +153,16 @@ export async function addComment(postId, userId, comment, userName, userPhoto) {
 // ============================================================
 // GET COMMENTS
 // ============================================================
-export function getComments(postId) {
+export function getComments(postId, callback = () => {}) {
   const q = query(
     collection(db, 'posts', postId, 'comments'),
-    orderBy('createdAt', 'asc')
+    orderBy('createdAt', 'asc'),
+    limit(100)
   );
-  
-  return onSnapshot(q, (snapshot) => {
-    const comments = [];
-    snapshot.forEach((doc) => {
-      comments.push({ id: doc.id, ...doc.data() });
-    });
-    return comments;
-  });
+  return onSnapshot(q, snapshot => {
+    const comments = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    callback(comments);
+  }, error => console.error('Comment listener failed:', error));
 }
 
 // ============================================================
