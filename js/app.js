@@ -150,7 +150,29 @@ async function renderProfile() {
   const user = getCurrentUser();
   const result = await getUserData(user.uid);
   const profile = result.data || {};
-  body.innerHTML = card('<form id="xlProfileForm"><label style="display:block;font-size:12px;color:#aeb8c8;margin:8px 0">Display name<input name="displayName" required maxlength="60" value="' + esc(profile.displayName || user.displayName || '') + '" style="display:block;width:100%;padding:12px;margin-top:5px;border-radius:10px;border:1px solid #31415a;background:#0b1728;color:#fff"></label><label style="display:block;font-size:12px;color:#aeb8c8;margin:8px 0">Bio<textarea name="bio" maxlength="300" style="display:block;width:100%;padding:12px;margin-top:5px;border-radius:10px;border:1px solid #31415a;background:#0b1728;color:#fff">' + esc(profile.bio || '') + '</textarea></label><label style="display:block;font-size:12px;color:#aeb8c8;margin:8px 0">Location<input name="location" maxlength="80" value="' + esc(profile.location || '') + '" style="display:block;width:100%;padding:12px;margin-top:5px;border-radius:10px;border:1px solid #31415a;background:#0b1728;color:#fff"></label><button type="submit" style="border:0;border-radius:20px;background:linear-gradient(135deg,#f0d080,#bd8b35);color:#101827;font-weight:800;padding:11px 16px;margin-top:10px">Save profile</button><p id="xlProfileStatus" role="status" style="color:#d8ad52;font-size:12px;margin-top:9px"></p></form>');
+  body.innerHTML = card('<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><img id="xlProfilePhotoPreview" src="' + esc(profile.photoURL || '/xlink-mark.svg') + '" alt="Profile photo" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #d8ad52"><div><strong>' + esc(profile.displayName || user.displayName || 'XLink Member') + '</strong><div style="font-size:11px;color:#9aa7b9">Profile photo</div></div></div><label style="display:block;font-size:12px;color:#aeb8c8;margin:8px 0">Choose profile photo<input id="xlProfilePhoto" type="file" accept="image/*" style="display:block;width:100%;margin-top:6px;color:#fff"></label><button type="button" id="xlUploadProfilePhoto" style="padding:9px 13px;border:1px solid #d8ad52;border-radius:18px;background:#14243b;color:#fff">Upload photo</button><p id="xlPhotoStatus" style="font-size:11px;color:#d8ad52;margin:6px 0"></p><form id="xlProfileForm"><label style="display:block;font-size:12px;color:#aeb8c8;margin:8px 0">Display name<input name="displayName" required maxlength="60" value="' + esc(profile.displayName || user.displayName || '') + '" style="display:block;width:100%;padding:12px;margin-top:5px;border-radius:10px;border:1px solid #31415a;background:#0b1728;color:#fff"></label><label style="display:block;font-size:12px;color:#aeb8c8;margin:8px 0">Bio<textarea name="bio" maxlength="300" style="display:block;width:100%;padding:12px;margin-top:5px;border-radius:10px;border:1px solid #31415a;background:#0b1728;color:#fff">' + esc(profile.bio || '') + '</textarea></label><label style="display:block;font-size:12px;color:#aeb8c8;margin:8px 0">Location<input name="location" maxlength="80" value="' + esc(profile.location || '') + '" style="display:block;width:100%;padding:12px;margin-top:5px;border-radius:10px;border:1px solid #31415a;background:#0b1728;color:#fff"></label><button type="submit" style="border:0;border-radius:20px;background:linear-gradient(135deg,#f0d080,#bd8b35);color:#101827;font-weight:800;padding:11px 16px;margin-top:10px">Save profile</button><p id="xlProfileStatus" role="status" style="color:#d8ad52;font-size:12px;margin-top:9px"></p></form>');
+  document.getElementById('xlUploadProfilePhoto').addEventListener('click', async () => {
+    const input = document.getElementById('xlProfilePhoto');
+    const file = input.files?.[0];
+    const status = document.getElementById('xlPhotoStatus');
+    if (!file) { status.textContent = 'Choose an image first.'; return; }
+    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) { status.textContent = 'Choose an image under 5 MB.'; return; }
+    try {
+      status.textContent = 'Uploading photo…';
+      const photoRef = ref(storage, 'profiles/' + user.uid + '/photo.jpg');
+      await uploadBytes(photoRef, file, { contentType: file.type });
+      const photoURL = await getDownloadURL(photoRef);
+      await updateDoc(doc(db, 'users', user.uid), { photoURL, updatedAt: serverTimestamp() });
+      await updateProfile(user, { photoURL });
+      document.getElementById('xlProfilePhotoPreview').src = photoURL;
+      const avatar = document.getElementById('tcHeaderAvatar');
+      if (avatar) avatar.innerHTML = '<img src="' + esc(photoURL) + '" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+      status.textContent = 'Profile photo updated.';
+    } catch (error) {
+      console.error('Profile photo upload failed', error);
+      status.textContent = 'Could not upload photo. Check Storage permissions.';
+    }
+  });
   document.getElementById('xlProfileForm').addEventListener('submit', async e => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
@@ -297,7 +319,10 @@ function init() {
   const current = getCurrentUser();
   if (current) {
     const avatar = document.getElementById('tcHeaderAvatar');
-    if (avatar) avatar.textContent = initials(current.displayName || current.email || 'XLink');
+    if (avatar) {
+      if (current.photoURL) avatar.innerHTML = '<img src="' + esc(current.photoURL) + '" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+      else avatar.textContent = initials(current.displayName || current.email || 'XLink');
+    }
   }
   if (current) getUserData(current.uid).then(async result => {
     if (!result.data?.privacy) {
