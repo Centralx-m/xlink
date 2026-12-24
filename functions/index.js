@@ -87,6 +87,7 @@ exports.onNewComment = functions.firestore
             const postSnap = await db.collection('posts').doc(context.params.postId).get();
             if (!postSnap.exists) return;
             const post = postSnap.data();
+            await postSnap.ref.update({ commentCount: admin.firestore.FieldValue.increment(1) });
             const commenterId = comment.userId || comment.authorId;
             const postOwnerId = post.userId;
             if (!postOwnerId || !commenterId || commenterId === postOwnerId) return;
