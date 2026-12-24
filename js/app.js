@@ -3,7 +3,7 @@ import {
   db, collection, doc, getDoc, getDocs, query, where, orderBy, limit, onSnapshot, arrayUnion,
   addDoc, serverTimestamp, updateDoc, updateProfile, deleteDoc, storage, ref, uploadBytes, getDownloadURL
 } from './firebase/config.js';
-import { createChat, listenToChats, listenToMessages, sendMessage } from './chat.js';
+import { createChat, listenToChats, listenToMessages, sendMessage, markAllAsRead } from './chat.js';
 import './calls.js';
 import { requestNotificationPermission, registerServiceWorker, showLocalNotification } from './notifications.js';
 
@@ -130,6 +130,11 @@ async function renderChats() {
     if (!list) return;
     if (!chats.length) { list.innerHTML = card('No conversations yet. Find a member from Friends to start chatting.'); return; }
     const user = getCurrentUser();
+    const unreadTotal = chats.reduce((sum, chat) => sum + Number(chat.unreadCount?.[user.uid] || 0), 0);
+    ['chatBadge', 'tcSidebarChatBadge'].forEach(id => {
+      const badge = document.getElementById(id);
+      if (badge) { badge.textContent = String(unreadTotal > 99 ? '99+' : unreadTotal); badge.style.display = unreadTotal ? 'inline-block' : 'none'; }
+    });
     const rows = await Promise.all(chats.map(async chat => {
       const otherId = (chat.participants || []).find(id => id !== user?.uid);
       const other = otherId ? await getUserData(otherId) : null;
@@ -313,7 +318,10 @@ function init() {
   document.addEventListener('chatOpened', e => {
     activeChatId = e.detail?.chatId || null;
     if (stopMessages) stopMessages();
-    if (activeChatId) stopMessages = listenToMessages(activeChatId, renderMessages);
+    if (activeChatId) {
+      stopMessages = listenToMessages(activeChatId, renderMessages);
+      markAllAsRead(activeChatId).catch(error => console.warn('Could not mark messages read', error));
+    }
   });
   document.addEventListener('chatClosed', () => {
     activeChatId = null;
