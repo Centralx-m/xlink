@@ -71,6 +71,9 @@ jobs:
           path.write_text(text)
           PY
 
+      - name: Configure Google AdMob
+        run: node scripts/configure-android-ads.mjs
+
       - name: Sync XLink into Android
         run: npx cap sync android
 
