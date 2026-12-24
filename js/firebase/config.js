@@ -135,6 +135,7 @@ export {
   arrayRemove,
   increment,
   runTransaction,
+  writeBatch,
   Timestamp,
   enableIndexedDbPersistence,
   enableMultiTabIndexedDbPersistence,
