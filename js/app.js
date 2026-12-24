@@ -64,7 +64,7 @@ async function openTab(tab) {
 }
 async function renderFriends() {
   const body = showPanel('Friends', 'Discover members and start conversations.');
-  body.innerHTML = '<h3 style="font-size:14px;margin:4px 0 10px">Friend requests</h3><div id="xlFriendRequests"></div><input id="xlFriendSearch" placeholder="Find XLink members…" style="width:100%;padding:13px;border-radius:12px;border:1px solid #31415a;background:#0b1728;color:white;margin-top:12px"><div id="xlPeopleList"></div>';
+  body.innerHTML = '<h3 style="font-size:14px;margin:4px 0 10px">Friend requests</h3><div id="xlFriendRequests"></div><h3 style="font-size:14px;margin:16px 0 10px">My friends</h3><div id="xlMyFriends">Loading friends…</div><input id="xlFriendSearch" placeholder="Find XLink members…" style="width:100%;padding:13px;border-radius:12px;border:1px solid #31415a;background:#0b1728;color:white;margin-top:12px"><div id="xlPeopleList"></div>';
   const list = document.getElementById('xlPeopleList');
   const requests = document.getElementById('xlFriendRequests');
   const me = getCurrentUser();
@@ -75,6 +75,18 @@ async function renderFriends() {
       return card('<strong>' + esc(request.senderName || 'XLink member') + '</strong><div style="display:flex;gap:8px">' + actionButton('Accept', 'accept-friend', item.id) + actionButton('Decline', 'decline-friend', item.id) + '</div>');
     }).join('');
   } catch (error) { console.warn('Friend requests unavailable', error); requests.innerHTML = ''; }
+  const myFriends = document.getElementById('xlMyFriends');
+  try {
+    const myProfile = await getUserData(me.uid);
+    const friendIds = myProfile.data?.following || [];
+    const friends = await Promise.all(friendIds.map(async id => ({ id, result: await getUserData(id) })));
+    const visibleFriends = friends.filter(item => item.result.success && item.result.data);
+    myFriends.innerHTML = visibleFriends.length ? visibleFriends.map(item => {
+      const person = item.result.data;
+      const name = person.displayName || 'XLink Member';
+      return card('<div style="display:flex;align-items:center;gap:10px"><div class="xl-avatar">' + (person.photoURL ? '<img src="' + esc(person.photoURL) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : esc(initials(name))) + '</div><div style="flex:1"><strong>' + esc(name) + '</strong><div style="font-size:11px;color:#9aa7b9">@' + esc(person.username || 'member') + '</div></div>' + actionButton('Profile', 'user', item.id) + actionButton('Message', 'message-user', item.id) + '</div>');
+    }).join('') : '<p style="font-size:12px;color:#9aa7b9">Your accepted friends will appear here.</p>';
+  } catch (error) { console.warn('Friends list unavailable', error); myFriends.textContent = 'Friends list could not be loaded.'; }
   async function load(term = '') {
     try {
       let q = query(collection(db, 'users'), where('privacy.profileVisibility', '==', 'public'), orderBy('displayName'), limit(30));
@@ -97,7 +109,7 @@ async function renderVideos() {
   const body = showPanel('Videos', 'Video posts shared by the XLink community.');
   body.innerHTML = card('Loading videos…');
   try {
-    const snap = await getDocs(query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(50)));
+    const snap = await getDocs(query(collection(db, 'posts'), where('visibility', '==', 'public'), orderBy('createdAt', 'desc'), limit(50)));
     const videos = snap.docs.map(item => ({ id: item.id, ...item.data() })).filter(post => String(post.mediaType || '').startsWith('video/') && post.mediaUrl);
     body.innerHTML = videos.length ? videos.map(post => card('<strong>' + esc(post.authorName || 'XLink Member') + '</strong><p style="font-size:12px;margin:8px 0">' + esc(post.text || '') + '</p><video controls playsinline preload="metadata" style="width:100%;border-radius:12px" src="' + esc(post.mediaUrl) + '"></video>')).join('') : card('No videos have been shared yet. Use the Video button when creating a post.');
   } catch (error) {
