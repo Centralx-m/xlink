@@ -38,6 +38,19 @@ exports.onNewMessage = functions.firestore
             
             await db.collection('chats').doc(chatId).update(unreadUpdates);
 
+            await Promise.all(participants.filter(uid => uid !== senderId).map(uid =>
+                db.collection('notifications').add({
+                    userId: uid,
+                    fromId: senderId,
+                    fromName: message.senderName || 'XLink member',
+                    type: 'message',
+                    chatId: chatId,
+                    message: (message.senderName || 'Someone') + ' sent you a message',
+                    read: false,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp()
+                })
+            ));
+
         } catch (error) {
             console.error('❌ Message processing error:', error);
         }
