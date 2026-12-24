@@ -78,8 +78,9 @@ service cloud.firestore {
       }
 
       match /comments/{commentId} {
-        allow read: if signedIn();
+        allow read: if signedIn() && (get(/databases/$(database)/documents/posts/$(postId)).data.userId == request.auth.uid || !('visibility' in get(/databases/$(database)/documents/posts/$(postId)).data) || get(/databases/$(database)/documents/posts/$(postId)).data.visibility == 'public' || (get(/databases/$(database)/documents/posts/$(postId)).data.visibility == 'friends' && request.auth.uid in get(/databases/$(database)/documents/users/$(get(/databases/$(database)/documents/posts/$(postId)).data.userId)).data.followers)));
         allow create: if signedIn()
+          && (get(/databases/$(database)/documents/posts/$(postId)).data.userId == request.auth.uid || get(/databases/$(database)/documents/posts/$(postId)).data.visibility == 'public' || (get(/databases/$(database)/documents/posts/$(postId)).data.visibility == 'friends' && request.auth.uid in get(/databases/$(database)/documents/users/$(get(/databases/$(database)/documents/posts/$(postId)).data.userId)).data.followers))
           && request.resource.data.userId == request.auth.uid
           && request.resource.data.authorId == request.auth.uid
           && request.resource.data.text is string
