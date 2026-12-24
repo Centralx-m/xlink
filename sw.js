@@ -1,154 +1,164 @@
-// ============================================================
-// sw.js
-// Service Worker - XLink Push Notifications
-// ============================================================
-
-const CACHE_NAME = 'xlink-v3';
+// XLink service worker — static asset cache and push notifications.
+const CACHE_NAME = 'xlink-static-v4';
 const STATIC_ASSETS = [
-    '/',
-    '/index.html',
-    '/theme-colors.css',
-    '/js/app.js',
-    '/manifest.json',
-    '/xlink-mark.svg',
-    '/login.html',
-    '/register.html',
-    '/js/social-feed.js'
+  '/',
+  '/index.html',
+  '/login.html',
+  '/register.html',
+  '/manifest.json',
+  '/theme-colors.css',
+  '/css/style.css',
+  '/css/components/auth.css',
+  '/css/components/chat.css',
+  '/css/components/footer.css',
+  '/css/components/header.css',
+  '/css/components/profile.css',
+  '/css/components/settings.css',
+  '/css/components/sidebar.css',
+  '/css/themes/taagc-theme.css',
+  '/xlink-mark.svg',
+  '/xlink-eagle.svg',
+  '/components/header.html',
+  '/components/sidebar.html',
+  '/components/main-content.html',
+  '/components/footer.html',
+  '/components/bottom-nav.html',
+  '/components/dashboard.html',
+  '/components/profile.html',
+  '/components/chat-view.html',
+  '/components/group-management.html',
+  '/components/call.html',
+  '/js/app.js',
+  '/js/auth.js',
+  '/js/chat.js',
+  '/js/calls.js',
+  '/js/notifications.js',
+  '/js/profile.js',
+  '/js/social.js',
+  '/js/social-feed.js',
+  '/js/encryption.js',
+  '/js/modules/auth.js',
+  '/js/modules/navigation.js',
+  '/js/modules/post.js',
+  '/js/modules/sidebar.js',
+  '/js/firebase/config.js'
 ];
+const STATIC_PATHS = new Set(STATIC_ASSETS);
 
-// ─── Install ───
-self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then((cache) => {
-                console.log('📦 Caching assets');
-                return cache.addAll(STATIC_ASSETS);
-            })
-            .then(() => self.skipWaiting())
-    );
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(STATIC_ASSETS))
+      .then(() => self.skipWaiting())
+  );
 });
 
-// ─── Activate ───
-self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys()
-            .then((cacheNames) => {
-                return Promise.all(
-                    cacheNames.map((cacheName) => {
-                        if (cacheName !== CACHE_NAME) {
-                            console.log('🗑️ Removing old cache:', cacheName);
-                            return caches.delete(cacheName);
-                        }
-                    })
-                );
-            })
-            .then(() => self.clients.claim())
-    );
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(names => Promise.all(
+        names.filter(name => name.startsWith('xlink-') && name !== CACHE_NAME)
+          .map(name => caches.delete(name))
+      ))
+      .then(() => self.clients.claim())
+  );
 });
 
-// ─── Fetch ───
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Always prefer fresh HTML so deployments and authentication screens update.
+  if (request.mode === 'navigate') {
     event.respondWith(
-        caches.match(event.request)
-            .then((response) => {
-                // Return cached version or fetch from network
-                return response || fetch(event.request)
-                    .then((networkResponse) => {
-                        // Cache new responses
-                        if (networkResponse && networkResponse.status === 200) {
-                            const responseClone = networkResponse.clone();
-                            caches.open(CACHE_NAME)
-                                .then((cache) => {
-                                    cache.put(event.request, responseClone);
-                                });
-                        }
-                        return networkResponse;
-                    })
-                    .catch(() => {
-                        // Offline fallback
-                        return new Response('Offline', { status: 503 });
-                    });
-            })
-    );
-});
-
-// ─── Push Notification ───
-self.addEventListener('push', (event) => {
-    let data = { title: 'XLink', body: 'New message', icon: '/xlink-mark.svg' };
-    
-    try {
-        if (event.data) {
-            data = event.data.json();
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
         }
-    } catch (error) {
-        console.error('❌ Push data parse error:', error);
-    }
-
-    const options = {
-        body: data.body || 'New message from XLink',
-        icon: data.icon || '/icon-192x192.png',
-        badge: '/icon-192x192.png',
-        vibrate: [100, 50, 100],
-        data: data.data || {},
-        actions: [
-            {
-                action: 'open',
-                title: 'Open',
-                icon: '/icon-192x192.png'
-            },
-            {
-                action: 'close',
-                title: 'Dismiss',
-                icon: '/icon-192x192.png'
-            }
-        ],
-        requireInteraction: true,
-        tag: data.data?.chatId || 'xlink',
-        renotify: true
-    };
-
-    event.waitUntil(
-        self.registration.showNotification(data.title || 'XLink', options)
+        return response;
+      }).catch(async () => {
+        return (await caches.match(request)) ||
+          (await caches.match(url.pathname)) ||
+          (await caches.match('/index.html')) ||
+          new Response('You are offline. Reconnect and try again.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+      })
     );
+    return;
+  }
+
+  // Cache only known application assets. Never cache user-specific/API responses.
+  if (!STATIC_PATHS.has(url.pathname)) return;
+  event.respondWith(
+    caches.match(request).then(cached => {
+      if (cached) return cached;
+      return fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      });
+    })
+  );
 });
 
-// ─── Notification Click ───
-self.addEventListener('notificationclick', (event) => {
-    event.notification.close();
-
-    if (event.action === 'close') {
-        return;
+self.addEventListener('push', event => {
+  let data = { title: 'XLink', body: 'You have a new notification.' };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === 'object') data = { ...data, ...parsed };
     }
+  } catch (error) {
+    console.warn('XLink push payload could not be parsed.', error);
+  }
 
-    event.waitUntil(
-        clients.matchAll({ type: 'window', includeUncontrolled: true })
-            .then((clientList) => {
-                // If a window is already open, focus it
-                for (const client of clientList) {
-                    if (client.url === '/' && 'focus' in client) {
-                        return client.focus();
-                    }
-                }
-                // Otherwise open a new window
-                return clients.openWindow('/');
-            })
-            .then((client) => {
-                // Send data to the client
-                if (client) {
-                    client.postMessage({
-                        type: 'notification-click',
-                        data: event.notification.data
-                    });
-                }
-            })
-    );
+  const options = {
+    body: data.body || 'You have a new notification.',
+    icon: data.icon || '/xlink-mark.svg',
+    badge: '/xlink-mark.svg',
+    data: { url: data.url || '/', ...(data.data || {}) },
+    tag: data.data?.chatId || data.tag || 'xlink-notification',
+    renotify: Boolean(data.renotify),
+    requireInteraction: Boolean(data.requireInteraction)
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'XLink', options)
+  );
 });
 
-// ─── Message from Client ───
-self.addEventListener('message', (event) => {
-    if (event.data && event.data.type === 'skipWaiting') {
-        self.skipWaiting();
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  if (event.action === 'close') return;
+
+  event.waitUntil((async () => {
+    let target = new URL(event.notification.data?.url || '/', self.location.origin);
+    if (target.origin !== self.location.origin) target = new URL('/', self.location.origin);
+
+    const windows = await self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    });
+    for (const client of windows) {
+      if ('focus' in client) {
+        if (client.url !== target.href && 'navigate' in client) {
+          await client.navigate(target.href);
+        }
+        return client.focus();
+      }
     }
+    return self.clients.openWindow(target.href);
+  })());
 });
 
-console.log('📨 Service Worker loaded');
+self.addEventListener('message', event => {
+  if (event.data?.type === 'skipWaiting') self.skipWaiting();
+});
