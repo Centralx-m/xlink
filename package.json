@@ -6,13 +6,16 @@
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
     "build:android": "npm run prepare:web && cap sync android",
-    "check:js": "for f in js/*.js js/modules/*.js js/firebase/*.js scripts/*.mjs; do node --input-type=module --check < \"$f\"; done && node scripts/check-html-scripts.mjs"
+    "check:js": "for f in js/*.js js/modules/*.js js/firebase/*.js scripts/*.mjs; do node --input-type=module --check < \"$f\"; done && node scripts/check-html-scripts.mjs",
+    "test:rules": "npx --yes firebase-tools@latest emulators:exec --only firestore,storage --project demo-xlink-rules \"node scripts/test-rules.mjs\""
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.4.3",
+    "@firebase/rules-unit-testing": "^3.0.3",
+    "firebase": "^10.7.1"
   }
 }
