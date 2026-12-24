@@ -56,7 +56,9 @@ function boot() {
   const publish = document.getElementById('xlPublish');
   const displayName = currentName();
   const user = auth.currentUser;
-  document.getElementById('xlUserInitials').textContent = initials(displayName);
+  const composerAvatar = document.getElementById('xlUserInitials');
+  if (user?.photoURL) composerAvatar.innerHTML = '<img src="' + safe(user.photoURL) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+  else composerAvatar.textContent = initials(displayName);
   document.getElementById('xlComposerName').textContent = displayName;
   document.getElementById('xlGreeting').textContent = 'Your world. Your people. Your XLink.';
 
