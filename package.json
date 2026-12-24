@@ -4,7 +4,7 @@
   "private": true,
   "description": "XLink — TAAGC Social Network Android build",
   "scripts": {
-    "prepare:web": "node scripts/prepare-web.mjs && node scripts/bundle-admob.mjs",
+    "prepare:web": "node scripts/prepare-web.mjs && node scripts/bundle-android-entrypoints.mjs && node scripts/bundle-admob.mjs",
     "build:android": "npm run prepare:web && cap sync android",
     "check:js": "for f in js/*.js js/modules/*.js js/firebase/*.js scripts/*.mjs; do node --input-type=module --check < \"$f\"; done && node scripts/check-html-scripts.mjs",
     "test:rules": "npx --yes firebase-tools@13.35.1 emulators:exec --only firestore,storage --project demo-xlink-rules \"node scripts/test-rules.mjs\""
