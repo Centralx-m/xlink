@@ -5,7 +5,8 @@ import {
 
 const rtcConfig = {
   iceServers: [
-    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    ...(Array.isArray(window.XLINK_TURN_SERVERS) ? window.XLINK_TURN_SERVERS : [])
   ]
 };
 let peer = null;
@@ -17,6 +18,7 @@ let remoteCandidateStop = null;
 let callDocStop = null;
 let callTimer = null;
 let seconds = 0;
+let pendingCandidates = [];
 const handledIncoming = new Set();
 
 function byId(id) { return document.getElementById(id); }
@@ -91,18 +93,30 @@ function setupPeer(callId, role, type) {
     snapshot.docChanges().forEach(change => {
       if (change.type !== 'added' || seen.has(change.doc.id)) return;
       seen.add(change.doc.id);
-      peer?.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(error => {
-        console.warn('Unable to add remote ICE candidate', error);
-      });
+      const candidate = new RTCIceCandidate(change.doc.data());
+      if (peer?.remoteDescription) {
+        peer.addIceCandidate(candidate).catch(error => console.warn('Unable to add remote ICE candidate', error));
+      } else {
+        pendingCandidates.push(candidate);
+      }
     });
   });
+}
+async function flushPendingCandidates() {
+  if (!peer?.remoteDescription || !pendingCandidates.length) return;
+  const candidates = pendingCandidates;
+  pendingCandidates = [];
+  for (const candidate of candidates) {
+    try { await peer.addIceCandidate(candidate); }
+    catch (error) { console.warn('Queued ICE candidate could not be added', error); }
+  }
 }
 function watchCall(callId, role) {
   callDocStop = onSnapshot(doc(db, 'calls', callId), async snapshot => {
     if (!snapshot.exists()) return;
     const data = snapshot.data();
     if (role === 'caller' && data.answer && peer && !peer.currentRemoteDescription) {
-      try { await peer.setRemoteDescription(new RTCSessionDescription(data.answer)); }
+      try { await peer.setRemoteDescription(new RTCSessionDescription(data.answer)); await flushPendingCandidates(); }
       catch (error) { console.error('Unable to apply call answer', error); }
     }
     if (['ended', 'rejected', 'missed'].includes(data.status)) {
@@ -153,6 +167,7 @@ export async function acceptIncomingCall(callId, displayName = 'XLink Member') {
   byId('tcLocalVideo').muted = true;
   setupPeer(callId, 'callee', data.type || 'voice');
   await peer.setRemoteDescription(new RTCSessionDescription(data.offer));
+  await flushPendingCandidates();
   const answer = await peer.createAnswer();
   await peer.setLocalDescription(answer);
   await updateDoc(callRef, { answer: { type: answer.type, sdp: answer.sdp }, status: 'active' });
@@ -174,6 +189,7 @@ function cleanupCall(updateServer = true) {
   remoteStream = null;
   activeCallId = null;
   activeRole = null;
+  pendingCandidates = [];
   if (byId('tcLocalVideo')) byId('tcLocalVideo').srcObject = null;
   if (byId('tcRemoteVideo')) byId('tcRemoteVideo').srcObject = null;
   byId('tcCallContainer')?.classList.remove('active');
