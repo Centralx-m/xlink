@@ -176,8 +176,28 @@ async function renderNotifications() {
   }
 }
 async function renderCalls() {
-  const body = showPanel('Calls', 'Your recent XLink call activity.');
-  body.innerHTML = card('Call history will appear here after voice and video calling is connected.');
+  const body = showPanel('Calls', 'Your recent voice and video call activity.');
+  body.innerHTML = card('Loading call history…');
+  try {
+    const user = getCurrentUser();
+    const [outgoing, incoming] = await Promise.all([
+      getDocs(query(collection(db, 'calls'), where('callerId', '==', user.uid), orderBy('createdAt', 'desc'), limit(20))),
+      getDocs(query(collection(db, 'calls'), where('calleeId', '==', user.uid), orderBy('createdAt', 'desc'), limit(20)))
+    ]);
+    const calls = [...outgoing.docs, ...incoming.docs].map(item => ({ id: item.id, ...item.data() }));
+    calls.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    const unique = [...new Map(calls.map(item => [item.id, item])).values()].slice(0, 30);
+    body.innerHTML = unique.length ? (await Promise.all(unique.map(async call => {
+      const otherId = call.callerId === user.uid ? call.calleeId : call.callerId;
+      const other = await getUserData(otherId);
+      const name = other.data?.displayName || 'XLink Member';
+      const when = call.createdAt?.toDate ? call.createdAt.toDate().toLocaleString() : 'Recent call';
+      return card('<div style="display:flex;justify-content:space-between;gap:8px"><div><strong>' + esc(name) + '</strong><p style="font-size:11px;color:#9aa7b9;margin-top:5px">' + (call.type === 'video' ? '📹 Video' : '📞 Voice') + ' · ' + esc(when) + '</p></div><span style="color:#d8ad52;font-size:11px;text-transform:capitalize">' + esc(call.status || 'ended') + '</span></div>');
+    }))).join('') : card('No calls yet. Open a direct conversation to start a voice or video call.');
+  } catch (error) {
+    console.error('Call history load failed', error);
+    body.innerHTML = card('Call history is temporarily unavailable.');
+  }
 }
 async function renderSettings() {
   const body = showPanel('Settings', 'Control your XLink experience.');
