@@ -1,7 +1,7 @@
 import { getCurrentUser, signOutUser, getUserData } from './auth.js';
 import {
   db, collection, doc, getDocs, query, where, orderBy, limit, onSnapshot,
-  addDoc, serverTimestamp, updateDoc, updateProfile, storage, ref, uploadBytes, getDownloadURL
+  addDoc, serverTimestamp, updateDoc, updateProfile, deleteDoc, storage, ref, uploadBytes, getDownloadURL
 } from './firebase/config.js';
 import { createChat, listenToChats, listenToMessages, sendMessage } from './chat.js';
 import './calls.js';
@@ -57,6 +57,8 @@ async function openTab(tab) {
   if (tab === 'profile') return renderProfile();
   if (tab === 'calls') return renderCalls();
   if (tab === 'settings') return renderSettings();
+  if (tab === 'notifications') return renderNotifications();
+  if (tab === 'admin') return renderAdmin();
   showPanel('XLink', 'Select a section from the navigation.');
 }
 async function renderFriends() {
@@ -175,6 +177,27 @@ async function renderNotifications() {
     body.innerHTML = card('Notifications are temporarily unavailable.');
   }
 }
+async function renderAdmin() {
+  const body = showPanel('Admin Console', 'Moderation and platform oversight.');
+  const user = getCurrentUser();
+  const profile = await getUserData(user.uid);
+  if (!['admin', 'super_admin'].includes(profile.data?.role)) {
+    body.innerHTML = card('Administrator access is required.');
+    return;
+  }
+  body.innerHTML = card('Loading moderation queue…');
+  try {
+    const reports = await getDocs(query(collection(db, 'reports'), where('status', '==', 'open'), orderBy('createdAt', 'desc'), limit(50)));
+    body.innerHTML = '<h3 style="font-size:14px;margin:6px 0">Open reports (' + reports.size + ')</h3>' +
+      (reports.empty ? card('No open reports. The moderation queue is clear.') : reports.docs.map(item => {
+        const report = item.data();
+        return card('<strong>Report: ' + esc(report.reason || 'Content report') + '</strong><p style="font-size:11px;color:#9aa7b9;margin:6px 0">Post ID: ' + esc(report.postId || 'N/A') + '</p><p style="font-size:11px;color:#9aa7b9">Reporter: ' + esc(report.reporterId || 'N/A') + '</p>' + actionButton('Resolve report', 'resolve-report', item.id) + (report.postId ? actionButton('Remove reported post', 'remove-reported-post', item.id + '|' + report.postId) : ''));
+      }).join(''));
+  } catch (error) {
+    console.error('Admin queue load failed', error);
+    body.innerHTML = card('Moderation queue could not be loaded.');
+  }
+}
 async function renderCalls() {
   const body = showPanel('Calls', 'Your recent voice and video call activity.');
   body.innerHTML = card('Loading call history…');
@@ -251,6 +274,13 @@ function init() {
   }
   document.addEventListener('viewProfile', () => openTab('profile'));
   document.addEventListener('viewNotifications', () => renderNotifications());
+  const current = getCurrentUser();
+  if (current) getUserData(current.uid).then(result => {
+    if (['admin', 'super_admin'].includes(result.data?.role)) {
+      const adminLink = document.getElementById('tcAdminNav');
+      if (adminLink) adminLink.style.display = 'flex';
+    }
+  }).catch(error => console.warn('Admin role check failed', error));
   document.addEventListener('viewUserProfile', e => showUserProfile(e.detail?.userId));
   document.addEventListener('signOut', async () => {
     const result = await signOutUser();
@@ -327,6 +357,18 @@ function init() {
         console.error('Friend request update failed', error);
         alert('Could not update friend request.');
       }
+    }
+    if (action === 'resolve-report') {
+      try { await updateDoc(doc(db, 'reports', value), { status: 'resolved', reviewedBy: getCurrentUser().uid, reviewedAt: serverTimestamp() }); await renderAdmin(); }
+      catch (error) { console.error('Report resolution failed', error); alert('Could not resolve report.'); }
+    }
+    if (action === 'remove-reported-post') {
+      try {
+        const [reportId, postId] = value.split('|');
+        await deleteDoc(doc(db, 'posts', postId));
+        await updateDoc(doc(db, 'reports', reportId), { status: 'resolved', reviewedBy: getCurrentUser().uid, reviewedAt: serverTimestamp() });
+        await renderAdmin();
+      } catch (error) { console.error('Moderation removal failed', error); alert('Could not remove the post.'); }
     }
     if (action === 'read-notification') {
       try { await updateDoc(doc(db, 'notifications', value), { read: true, readAt: serverTimestamp() }); await renderNotifications(); }
