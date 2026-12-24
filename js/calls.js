@@ -233,8 +233,9 @@ function listenForIncomingCalls() {
   onSnapshot(incomingQuery, async snapshot => {
     for (const item of snapshot.docs) {
       if (handledIncoming.has(item.id) || activeCallId) continue;
-      handledIncoming.add(item.id);
       const call = item.data();
+      if (!call.offer) continue;
+      handledIncoming.add(item.id);
       const caller = await getDoc(doc(db, 'users', call.callerId));
       const name = caller.data()?.displayName || 'XLink member';
       const typeLabel = call.type === 'video' ? 'video' : 'voice';
