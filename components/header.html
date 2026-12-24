@@ -118,6 +118,7 @@
     <div class="header-right">
         <span class="header-time" id="tcHeaderTime">9:41</span>
         <button id="tcSearchBtn" title="Search">🔍</button>
+        <button id="tcNotificationsBtn" title="Notifications" style="position:relative">🔔<span id="tcNotificationBadge" style="display:none;position:absolute;top:0;right:0;background:#d94b55;color:#fff;border-radius:99px;font-size:9px;padding:1px 4px">0</span></button>
         <div class="user-avatar" id="tcHeaderAvatar" title="Profile">HA</div>
         <button id="tcSignOutBtn" title="Sign Out" style="font-size:14px;">🚪</button>
     </div>
@@ -150,6 +151,10 @@
             if (query !== null) {
                 document.dispatchEvent(new CustomEvent('search', { detail: { query } }));
             }
+        });
+
+        document.getElementById('tcNotificationsBtn')?.addEventListener('click', () => {
+            document.dispatchEvent(new CustomEvent('viewNotifications'));
         });
 
         // ─── Avatar Click ───
