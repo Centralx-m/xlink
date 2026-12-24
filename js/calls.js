@@ -235,7 +235,7 @@ function listenForIncomingCalls() {
   }, error => console.error('Incoming call listener failed', error));
 }
 
-document.addEventListener('startXLinkCall', async event => {
+document.addEventListener('startXLinkCallInternal', async event => {
   try {
     await startOutgoingCall(event.detail?.calleeId, event.detail?.type || 'voice', event.detail?.displayName);
   } catch (error) {
