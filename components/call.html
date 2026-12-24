@@ -1,165 +1,34 @@
-<!-- ════════════════════════════════════════════════════════════
-     CALL COMPONENT — TCHAT
-     ════════════════════════════════════════════════════════════ -->
-
+<!-- XLink WebRTC voice/video call surface -->
 <style>
-    .tc-call-container {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0,0,0,0.9);
-        backdrop-filter: blur(20px);
-        z-index: 4000;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        animation: tcFadeIn 0.3s ease;
-        max-width: 430px;
-        margin: 0 auto;
-    }
-    .tc-call-container.active { display: flex; }
-
-    .tc-call-container .call-info { text-align: center; margin-bottom: 30px; }
-    .tc-call-container .call-info .caller-name { font-size: var(--tc-xl, 22px); font-weight: 600; color: var(--tc-white, #FFFFFF); }
-    .tc-call-container .call-info .call-status { font-size: var(--tc-sm, 13px); color: var(--tc-gray, #8E98A3); margin-top: 4px; }
-    .tc-call-container .call-info .call-duration { font-size: var(--tc-lg, 18px); font-weight: 500; color: var(--tc-accent, #6C63FF); margin-top: 8px; font-variant-numeric: tabular-nums; }
-
-    .tc-call-container .call-avatar {
-        width: 120px;
-        height: 120px;
-        border-radius: var(--tc-radius-full, 9999px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 48px;
-        font-weight: 700;
-        color: #fff;
-        margin-bottom: 20px;
-        background: var(--tc-accent, #6C63FF);
-    }
-
-    .tc-call-container .call-controls {
-        display: flex;
-        gap: 16px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-    .tc-call-container .call-controls .call-btn {
-        width: 60px;
-        height: 60px;
-        border-radius: var(--tc-radius-full, 9999px);
-        border: none;
-        font-size: 26px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--tc-card, #162238);
-        color: var(--tc-white, #FFFFFF);
-        border: 1px solid var(--tc-border, #1E2F4A);
-    }
-    .tc-call-container .call-controls .call-btn:hover { transform: translateY(-2px); box-shadow: var(--tc-shadow); }
-    .tc-call-container .call-controls .call-btn:active { transform: scale(0.92); }
-    .tc-call-container .call-controls .call-btn.danger { background: var(--tc-red, #FF1744); border-color: var(--tc-red, #FF1744); }
-    .tc-call-container .call-controls .call-btn.muted { background: var(--tc-gold, #FFB300); border-color: var(--tc-gold, #FFB300); }
-    .tc-call-container .call-controls .call-btn.active { background: var(--tc-accent, #6C63FF); border-color: var(--tc-accent, #6C63FF); }
-
-    @media (max-width: 480px) {
-        .tc-call-container .call-avatar { width: 80px; height: 80px; font-size: 32px; }
-        .tc-call-container .call-controls .call-btn { width: 48px; height: 48px; font-size: 20px; }
-    }
+.tc-call-container{display:none;position:fixed;inset:0;z-index:4000;background:rgba(4,10,20,.97);align-items:center;justify-content:center;flex-direction:column;padding:20px;max-width:430px;margin:0 auto}
+.tc-call-container.active{display:flex}
+.tc-call-container .call-stage{position:relative;width:100%;max-width:390px;min-height:260px;display:grid;place-items:center;background:#101d31;border:1px solid rgba(216,173,82,.3);border-radius:22px;overflow:hidden}
+.tc-call-container video{width:100%;height:100%;max-height:65vh;object-fit:cover}
+.tc-call-container #tcLocalVideo{position:absolute;right:12px;top:12px;width:104px;height:138px;border:2px solid #d8ad52;border-radius:14px;z-index:2;background:#0b1728}
+.tc-call-container .call-info{text-align:center;margin:18px 0}
+.tc-call-container .caller-name{font-size:21px;font-weight:800;color:#fff}
+.tc-call-container .call-status{font-size:13px;color:#b6c1d0;margin-top:5px}
+.tc-call-container .call-duration{font-size:17px;color:#d8ad52;margin-top:8px;font-variant-numeric:tabular-nums}
+.tc-call-container .call-controls{display:flex;gap:13px;justify-content:center;flex-wrap:wrap}
+.tc-call-container .call-btn{width:56px;height:56px;border-radius:50%;border:1px solid #34445d;background:#182943;color:#fff;font-size:22px}
+.tc-call-container .call-btn.danger{background:#c9364b;border-color:#c9364b}
+.tc-call-container .call-btn.muted,.tc-call-container .call-btn.active{background:#b88b37;color:#101827}
+@media(max-width:360px){.tc-call-container{padding:12px}.tc-call-container .call-stage{min-height:220px}.tc-call-container #tcLocalVideo{width:82px;height:112px}}
 </style>
-
-<div class="tc-call-container" id="tcCallContainer">
-    <div class="call-avatar" id="tcCallAvatar">📞</div>
-    <div class="call-info">
-        <div class="caller-name" id="tcCallName">User</div>
-        <div class="call-status" id="tcCallStatus">Connecting...</div>
-        <div class="call-duration" id="tcCallDuration">00:00</div>
-    </div>
-    <div class="call-controls">
-        <button class="call-btn" id="tcCallMute">🎙️</button>
-        <button class="call-btn danger" id="tcCallEnd">📴</button>
-        <button class="call-btn" id="tcCallSpeaker">🔊</button>
-    </div>
+<div class="tc-call-container" id="tcCallContainer" role="dialog" aria-modal="true" aria-label="XLink call">
+  <div class="call-stage">
+    <video id="tcRemoteVideo" autoplay playsinline></video>
+    <video id="tcLocalVideo" autoplay muted playsinline></video>
+  </div>
+  <div class="call-info">
+    <div class="caller-name" id="tcCallName">XLink Member</div>
+    <div class="call-status" id="tcCallStatus">Connecting…</div>
+    <div class="call-duration" id="tcCallDuration">00:00</div>
+  </div>
+  <div class="call-controls">
+    <button class="call-btn" id="tcCallMute" type="button" aria-label="Mute microphone">🎙️</button>
+    <button class="call-btn" id="tcCallCamera" type="button" aria-label="Toggle camera">📹</button>
+    <button class="call-btn" id="tcCallSpeaker" type="button" aria-label="Toggle speaker">🔊</button>
+    <button class="call-btn danger" id="tcCallEnd" type="button" aria-label="End call">📴</button>
+  </div>
 </div>
-
-<script>
-    (function() {
-        const container = document.getElementById('tcCallContainer');
-        const callName = document.getElementById('tcCallName');
-        const callStatus = document.getElementById('tcCallStatus');
-        const callDuration = document.getElementById('tcCallDuration');
-        const callAvatar = document.getElementById('tcCallAvatar');
-
-        let callTimer = null;
-        let callSeconds = 0;
-
-        function startCall(name, type = 'voice') {
-            container.classList.add('active');
-            callName.textContent = name || 'User';
-            callStatus.textContent = 'Connecting...';
-            callAvatar.textContent = type === 'video' ? '📹' : '📞';
-            callDuration.textContent = '00:00';
-            callSeconds = 0;
-
-            setTimeout(() => {
-                callStatus.textContent = 'Connected';
-                startTimer();
-            }, 1500);
-
-            document.body.style.overflow = 'hidden';
-            console.log('📞 Call started:', name, type);
-        }
-
-        function endCall() {
-            if (callTimer) { clearInterval(callTimer); callTimer = null; }
-            container.classList.remove('active');
-            document.body.style.overflow = '';
-            callSeconds = 0;
-            callDuration.textContent = '00:00';
-            console.log('📞 Call ended');
-        }
-
-        function startTimer() {
-            callTimer = setInterval(() => {
-                callSeconds++;
-                const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-                const secs = String(callSeconds % 60).padStart(2, '0');
-                callDuration.textContent = `${mins}:${secs}`;
-            }, 1000);
-        }
-
-        function toggleMute() {
-            document.getElementById('tcCallMute').classList.toggle('muted');
-            const isMuted = document.getElementById('tcCallMute').classList.contains('muted');
-            document.getElementById('tcCallMute').textContent = isMuted ? '🔇' : '🎙️';
-        }
-
-        function toggleSpeaker() {
-            document.getElementById('tcCallSpeaker').classList.toggle('active');
-        }
-
-        document.getElementById('tcCallMute')?.addEventListener('click', toggleMute);
-        document.getElementById('tcCallEnd')?.addEventListener('click', endCall);
-        document.getElementById('tcCallSpeaker')?.addEventListener('click', toggleSpeaker);
-
-        document.addEventListener('keydown', (e) => {
-            if (!container.classList.contains('active')) return;
-            if (e.key === 'Escape') endCall();
-            if (e.key === 'm' || e.key === 'M') toggleMute();
-        });
-
-        document.addEventListener('startCall', (e) => {
-            const { name, type } = e.detail || {};
-            startCall(name, type);
-        });
-
-        window.tcCall = { startCall, endCall, toggleMute, toggleSpeaker };
-        console.log('📞 Call component loaded');
-    })();
-</script>
