@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: xlink-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build installable debug APK
@@ -41,6 +45,28 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Configure Android media permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('android/app/src/main/AndroidManifest.xml')
+          text = path.read_text()
+          permissions = [
+              'android.permission.INTERNET',
+              'android.permission.CAMERA',
+              'android.permission.RECORD_AUDIO',
+              'android.permission.MODIFY_AUDIO_SETTINGS',
+              'android.permission.POST_NOTIFICATIONS'
+          ]
+          for permission in permissions:
+              tag = f'<uses-permission android:name=\"{permission}\" />'
+              if tag not in text:
+                  text = text.replace('<application', f'    {tag}\\n    <application', 1)
+          if 'android.hardware.camera' not in text:
+              text = text.replace('<application', '    <uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />\\n    <application', 1)
+          path.write_text(text)
+          PY
 
       - name: Sync XLink into Android
         run: npx cap sync android
