@@ -284,6 +284,10 @@ function init() {
   document.addEventListener('viewProfile', () => openTab('profile'));
   document.addEventListener('viewNotifications', () => renderNotifications());
   const current = getCurrentUser();
+  if (current) {
+    const avatar = document.getElementById('tcHeaderAvatar');
+    if (avatar) avatar.textContent = initials(current.displayName || current.email || 'XLink');
+  }
   if (current) getUserData(current.uid).then(async result => {
     if (!result.data?.privacy) {
       await updateDoc(doc(db, 'users', current.uid), { privacy: { profileVisibility: 'public', allowFriendRequests: true, showOnlineStatus: true } });
