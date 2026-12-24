@@ -77,7 +77,7 @@ async function renderFriends() {
   async function load(term = '') {
     try {
       let q = query(collection(db, 'users'), where('privacy.profileVisibility', '==', 'public'), orderBy('displayName'), limit(30));
-      if (term.length > 1) q = query(collection(db, 'users'), where('displayName', '>=', term), where('displayName', '<=', term + '\uf8ff'), orderBy('displayName'), limit(20));
+      if (term.length > 1) q = query(collection(db, 'users'), where('privacy.profileVisibility', '==', 'public'), where('displayName', '>=', term), where('displayName', '<=', term + '\uf8ff'), orderBy('displayName'), limit(20));
       const snap = await getDocs(q);
       const people = snap.docs.filter(item => item.id !== me?.uid);
       list.innerHTML = people.length ? people.map(item => {
