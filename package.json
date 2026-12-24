@@ -5,7 +5,8 @@
   "description": "XLink — TAAGC Social Network Android build",
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
-    "build:android": "npm run prepare:web && cap sync android"
+    "build:android": "npm run prepare:web && cap sync android",
+    "check:js": "for f in js/*.js js/modules/*.js js/firebase/*.js; do node --input-type=module --check < \"$f\"; done"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
